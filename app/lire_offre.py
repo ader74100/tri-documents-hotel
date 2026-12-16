@@ -3,16 +3,15 @@
 Le fournisseur, la date, la validité, et chaque ligne : désignation, quantité, prix
 (prix = montant de la ligne ; une reprise ou un rabais a un prix négatif),
 et le total hors TVA imprimé, pour que le module 4 le compare à la somme des lignes.
-Technique : gpt-6-luna, API Responses, PDF en input_file, schéma JSON strict.
+Technique : Claude, PDF envoyé tel quel, schéma JSON imposé.
 Le résultat est enregistré à côté du PDF : documents/offres/<nom>.json
 """
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-import httpx
-
 from . import config
+from .claude import nullable
 from .extraction import date_suisse, extraire, lire_dossier
 
 INSTRUCTIONS = (
@@ -28,11 +27,9 @@ SCHEMA = {
     "additionalProperties": False,
     "properties": {
         "fournisseur": {"type": "string", "description": "Raison sociale de l'émetteur"},
-        "date": {"type": ["string", "null"], "description": "Date de l'offre, JJ.MM.AAAA"},
-        "validite": {"type": ["string", "null"],
-                     "description": "Date jusqu'à laquelle l'offre est valable, JJ.MM.AAAA"},
-        "total_ht": {"type": ["number", "null"],
-                     "description": "Total hors TVA de l'offre, tel qu'imprimé"},
+        "date": nullable("string", "Date de l'offre, JJ.MM.AAAA"),
+        "validite": nullable("string", "Date jusqu'à laquelle l'offre est valable, JJ.MM.AAAA"),
+        "total_ht": nullable("number", "Total hors TVA de l'offre, tel qu'imprimé"),
         "lignes": {
             "type": "array",
             "items": {
@@ -40,9 +37,8 @@ SCHEMA = {
                 "additionalProperties": False,
                 "properties": {
                     "designation": {"type": "string"},
-                    "quantite": {"type": ["number", "null"]},
-                    "prix": {"type": ["number", "null"],
-                             "description": "Montant de la ligne (quantité × prix unitaire)"},
+                    "quantite": nullable("number"),
+                    "prix": nullable("number", "Montant de la ligne (quantité × prix unitaire)"),
                 },
                 "required": ["designation", "quantite", "prix"],
             },
@@ -52,12 +48,12 @@ SCHEMA = {
 }
 
 
-def lire_offre(nom: str, pdf_bytes: bytes, client: httpx.Client | None = None) -> dict:
+def lire_offre(nom: str, pdf_bytes: bytes, client=None) -> dict:
     resultat = {"fichier": nom, "type": "offre",
                 "lu_le": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "extraction": None, "erreurs": []}
     try:
-        ext = extraire(nom, pdf_bytes, INSTRUCTIONS, SCHEMA, "offre", client)
+        ext = extraire(nom, pdf_bytes, INSTRUCTIONS, SCHEMA, client)
         ext["date"] = date_suisse(ext.get("date"))
         ext["validite"] = date_suisse(ext.get("validite"))
         resultat["extraction"] = ext
@@ -66,7 +62,7 @@ def lire_offre(nom: str, pdf_bytes: bytes, client: httpx.Client | None = None) -
     return resultat
 
 
-def lire_dossier_offres(racine: Path, client: httpx.Client | None = None,
+def lire_dossier_offres(racine: Path, client=None,
                         relire: bool = False) -> list[dict]:
     return lire_dossier(racine / "offres", lambda n, b: lire_offre(n, b, client), relire)
 

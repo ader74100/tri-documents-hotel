@@ -3,14 +3,13 @@ import shutil
 from datetime import date
 from pathlib import Path
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, controler, extraction, main, trier
+from app import claude, config, controler, main
 from app.controler import A_VERIFIER, OK, construire_tableau, controler_facture, controler_offre
 
-from . import faux_openai
+from .faux_claude import FauxClient
 
 EXEMPLES = Path(__file__).parent / "exemples"
 AUJOURDHUI = date(2026, 12, 16)
@@ -71,15 +70,13 @@ def test_offre_somme_des_lignes():
 
 @pytest.fixture
 def documents(tmp_path, monkeypatch):
-    """Boîte de réception remplie avec les 8 exemples + un PDF illisible, faux serveur OpenAI."""
-    monkeypatch.setattr(config, "OPENAI_API_KEY", "test")
+    """Boîte de réception remplie avec les 8 exemples + un PDF illisible, faux client Claude."""
     monkeypatch.setattr(config, "DOSSIER_DOCUMENTS", str(tmp_path))
     for p in EXEMPLES.glob("*.pdf"):
         shutil.copy(p, tmp_path / p.name)
     (tmp_path / "scan.pdf").write_bytes(b"pas un pdf")
-    fabrique = lambda *a, **k: faux_openai.client()
-    monkeypatch.setattr(trier.httpx, "Client", fabrique)
-    monkeypatch.setattr(extraction.httpx, "Client", fabrique)
+    faux = FauxClient()
+    monkeypatch.setattr(claude, "nouveau_client", lambda: faux)
     return tmp_path
 
 

@@ -1,14 +1,13 @@
-"""Tests du module 2 : QR-facture réel (sans IA) et extraction avec un faux serveur."""
-import json
+"""Tests du module 2 : QR-facture réel (librairie, sans IA) et extraction avec un faux Claude."""
 import shutil
 from pathlib import Path
 
-import httpx
 import pytest
 
-from app import config
 from app.lire_facture import SCHEMA, lire_dossier_factures, lire_facture
 from app.qr_facture import lire_qr, parser_spc
+
+from .faux_claude import FauxClient, _reponse
 
 EXEMPLES = Path(__file__).parent / "exemples"
 
@@ -36,63 +35,44 @@ def test_parser_refuse_un_autre_qr():
     assert parser_spc("https://exemple.ch") is None
 
 
-def faux_modele(champs):
-    def serveur(request: httpx.Request):
-        corps = json.loads(request.content)
-        assert request.url.path.endswith("/responses")
-        assert corps["model"] == "gpt-6-luna"
-        contenu = corps["input"][0]["content"]
-        assert contenu[0]["type"] == "input_file"
-        assert contenu[0]["file_data"].startswith("data:application/pdf;base64,JVBER")  # %PDF
-        fmt = corps["text"]["format"]
-        assert fmt["type"] == "json_schema" and fmt["strict"] is True
-        return httpx.Response(200, json={"output": [{"type": "message", "content": [
-            {"type": "output_text", "text": json.dumps(champs)}]}]})
-    return httpx.Client(transport=httpx.MockTransport(serveur))
-
-
-CHAMPS_MENUISERIE = {
-    "fournisseur": "Menuiserie Berthoud & Fils SA", "date": "2026-12-07", "numero": "MB-1207",
-    "montant_ht": 2733.00, "montant_tva": 221.37, "montant_ttc": 2954.35,
-}
-
-
-def test_schema_strict_tous_les_champs_requis():
+def test_schema_tous_les_champs_requis():
     assert set(SCHEMA["required"]) == set(SCHEMA["properties"])
+    assert set(SCHEMA["properties"]) == {"fournisseur", "date", "numero",
+                                         "montant_ht", "montant_tva", "montant_ttc"}
 
 
-def test_lire_facture_combine_qr_et_modele(monkeypatch):
-    monkeypatch.setattr(config, "OPENAI_API_KEY", "test")
+def test_lire_facture_combine_qr_et_claude():
+    client = FauxClient()
     pdf = (EXEMPLES / "05-facture-menuiserie.pdf").read_bytes()
-    res = lire_facture("05-facture-menuiserie.pdf", pdf, faux_modele(CHAMPS_MENUISERIE))
+    res = lire_facture("05-facture-menuiserie.pdf", pdf, client)
     assert res["erreurs"] == []
     assert res["qr"]["montant"] == 2932.65            # lu dans le QR, sans IA
-    assert res["extraction"]["montant_ttc"] == 2954.35  # lu par le modèle
+    assert res["extraction"]["montant_ttc"] == 2954.35  # lu par Claude
+    bloc = client.requetes[0]["messages"][0]["content"][0]
+    assert bloc["type"] == "document" and bloc["source"]["media_type"] == "application/pdf"
 
 
-def test_erreur_modele_garde_le_qr(monkeypatch):
-    monkeypatch.setattr(config, "OPENAI_API_KEY", "test")
-    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500)))
-    res = lire_facture("x.pdf", (EXEMPLES / "01-facture-laiterie.pdf").read_bytes(), client)
+def test_date_au_format_suisse():
+    """Même si Claude répond 2026-12-07, la date est enregistrée en 07.12.2026."""
+    rep = _reponse({"fournisseur": "X", "date": "2026-12-07", "numero": "1",
+                    "montant_ht": 1, "montant_tva": 0, "montant_ttc": 1})
+    res = lire_facture("x.pdf", (EXEMPLES / "05-facture-menuiserie.pdf").read_bytes(),
+                       FauxClient(reponse_fixe=rep))
+    assert res["extraction"]["date"] == "07.12.2026"
+
+
+def test_erreur_claude_garde_le_qr():
+    res = lire_facture("x.pdf", (EXEMPLES / "01-facture-laiterie.pdf").read_bytes(),
+                       FauxClient(erreur=RuntimeError("panne")))
     assert res["qr"]["montant"] == 1568.95
     assert res["extraction"] is None and "extraction impossible" in res["erreurs"][0]
 
 
-def test_dossier_factures_ecrit_un_json(monkeypatch, tmp_path):
-    monkeypatch.setattr(config, "OPENAI_API_KEY", "test")
+def test_dossier_factures_ecrit_un_json(tmp_path):
     (tmp_path / "factures").mkdir()
     shutil.copy(EXEMPLES / "05-facture-menuiserie.pdf", tmp_path / "factures")
-    res = lire_dossier_factures(tmp_path, faux_modele(CHAMPS_MENUISERIE))
-    sortie = tmp_path / "factures" / "05-facture-menuiserie.json"
-    assert sortie.exists() and len(res) == 1
-    # 2e passage : le JSON existant est réutilisé, sans rappeler le modèle
-    bloque = httpx.Client(transport=httpx.MockTransport(lambda r: pytest.fail("appel inutile")))
+    res = lire_dossier_factures(tmp_path, FauxClient())
+    assert (tmp_path / "factures" / "05-facture-menuiserie.json").exists() and len(res) == 1
+    # 2e passage : le JSON existant est réutilisé, sans rappeler Claude
+    bloque = FauxClient(erreur=AssertionError("appel inutile"))
     assert lire_dossier_factures(tmp_path, bloque)[0]["qr"]["montant"] == 2932.65
-
-
-def test_date_au_format_suisse(monkeypatch):
-    """Même si le modèle répond 2026-12-07, la date est enregistrée en 07.12.2026."""
-    monkeypatch.setattr(config, "OPENAI_API_KEY", "test")
-    pdf = (EXEMPLES / "05-facture-menuiserie.pdf").read_bytes()
-    res = lire_facture("x.pdf", pdf, faux_modele(CHAMPS_MENUISERIE))
-    assert res["extraction"]["date"] == "07.12.2026"

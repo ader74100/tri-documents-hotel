@@ -1,46 +1,43 @@
 """Module 1 : Trier.
 
-Pour chaque PDF, décider s'il s'agit d'une facture, d'une offre ou d'autre chose.
-Technique : modèle de décision gpt-6-luna, API Decisions (POST /decisions),
-question de type « choice ». En cas de doute, le document part « à trier à la main ».
+Pour chaque PDF, décider s'il s'agit d'une facture, d'une offre ou d'un courrier.
+Technique : le texte du PDF est envoyé à Claude, qui répond par un choix imposé
+(schéma JSON) et une confiance. En cas de doute, le document part « à trier à la main ».
 Après le tri, chaque PDF est rangé dans un sous-dossier de documents/.
 """
 import shutil
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, asdict
 from pathlib import Path
 
-import httpx
-
 from . import config
+from .claude import demander_json
 from .pdf_texte import extraire_texte
 
 A_TRIER = "à trier à la main"
+CATEGORIES = ["facture", "offre", "courrier"]
 
-INSTRUCTIONS = (
-    "Tu reçois le texte d'un document arrivé dans la boîte de réception d'un hôtel. "
-    "Indique de quel type de document il s'agit. Le document peut être en français, "
-    "en allemand, en italien ou en anglais."
-)
+INSTRUCTIONS = """Tu reçois le texte d'un document arrivé dans la boîte de réception d'un hôtel.
+Le document peut être en français, en allemand, en italien ou en anglais.
+Classe-le dans une seule catégorie :
+- facture : demande de paiement (Facture, Rechnung, Fattura, Invoice) pour des biens ou services déjà livrés, avec un numéro de facture et un total à payer, souvent un bulletin de paiement QR.
+- offre : proposition de prix (offre, devis, Angebot, Offerta, quote) pour un achat futur, avec une date de validité.
+- courrier : tout le reste (invitation, lettre, information, publicité, rappel...). Un courrier qui mentionne un montant sans le réclamer n'est pas une facture.
+- incertain : si tu ne peux pas trancher.
+Donne aussi ta confiance entre 0 et 1, et une raison courte en français.
 
-CHOIX = [
-    {
-        "value": "facture",
-        "description": "Facture / Rechnung : demande de paiement pour des biens ou "
-        "services déjà livrés, avec un numéro de facture, un total à payer et souvent "
-        "un bulletin de paiement QR.",
+Texte du document :
+"""
+
+SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "categorie": {"type": "string", "enum": CATEGORIES + ["incertain"]},
+        "confiance": {"type": "number", "description": "Entre 0 et 1"},
+        "raison": {"type": "string", "description": "Une phrase courte"},
     },
-    {
-        "value": "offre",
-        "description": "Offre / devis / Angebot : proposition de prix pour un achat "
-        "futur, avec une date de validité, que l'hôtel peut accepter ou refuser.",
-    },
-    {
-        "value": "courrier",
-        "description": "Tout autre courrier : invitation, lettre, information, "
-        "publicité, rappel, etc. Un courrier qui mentionne seulement un montant "
-        "sans le réclamer n'est pas une facture.",
-    },
-]
+    "required": ["categorie", "confiance", "raison"],
+}
 
 
 @dataclass
@@ -49,7 +46,7 @@ class ResultatTri:
     categorie: str                 # facture | offre | courrier | à trier à la main
     choix_modele: str | None = None
     confiance: float | None = None
-    probabilites: dict = field(default_factory=dict)
+    raison: str = ""
     motif: str = ""
     range_dans: str = ""
 
@@ -57,57 +54,14 @@ class ResultatTri:
         return asdict(self)
 
 
-def construire_requete(texte: str) -> dict:
-    return {
-        "model": config.DECISION_MODEL,
-        "input": texte,
-        "questions": [
-            {
-                "type": "choice",
-                "name": "type_document",
-                "instructions": INSTRUCTIONS,
-                "choices": CHOIX,
-            }
-        ],
-    }
-
-
-def appeler_decisions(texte: str, client: httpx.Client | None = None) -> dict:
-    if not config.OPENAI_API_KEY:
-        raise RuntimeError("OPENAI_API_KEY manquante : renseignez-la dans le fichier .env")
-    own = client is None
-    client = client or httpx.Client(timeout=60)
-    try:
-        r = client.post(
-            f"{config.OPENAI_BASE_URL}/decisions",
-            headers={"Authorization": f"Bearer {config.OPENAI_API_KEY}"},
-            json=construire_requete(texte),
-        )
-        r.raise_for_status()
-        return r.json()
-    finally:
-        if own:
-            client.close()
-
-
 def interpreter(fichier: str, reponse: dict, seuil: float) -> ResultatTri:
-    """Transforme la réponse de l'API en décision. Règle : en cas de doute → à trier à la main."""
-    answers = reponse.get("answers") or []
-    answer = next((a for a in answers if a.get("name") == "type_document"), None)
-    if answer is None:
-        return ResultatTri(fichier, A_TRIER, motif="réponse de l'API sans décision")
-    if answer.get("type") == "refusal":
-        return ResultatTri(fichier, A_TRIER, motif="le modèle a refusé de répondre")
-
-    choix = answer.get("choice")
-    confiance = answer.get("confidence")
-    probas = {p["value"]: p["probability"] for p in answer.get("probabilities", [])}
-    res = ResultatTri(fichier, A_TRIER, choix, confiance, probas)
-
-    valeurs = {c["value"] for c in CHOIX}
-    if choix not in valeurs:
-        res.motif = f"choix inattendu : {choix!r}"
-    elif confiance is None or confiance < seuil:
+    """Transforme la réponse de Claude en décision. Règle : en cas de doute → à trier à la main."""
+    choix = reponse.get("categorie")
+    confiance = reponse.get("confiance")
+    res = ResultatTri(fichier, A_TRIER, choix, confiance, reponse.get("raison", ""))
+    if choix not in CATEGORIES:
+        res.motif = "Claude n'a pas pu trancher" if choix == "incertain" else f"choix inattendu : {choix!r}"
+    elif not isinstance(confiance, (int, float)) or confiance < seuil:
         res.motif = f"confiance {confiance} inférieure au seuil {seuil}"
     else:
         res.categorie = choix
@@ -115,8 +69,7 @@ def interpreter(fichier: str, reponse: dict, seuil: float) -> ResultatTri:
     return res
 
 
-def trier_pdf(fichier: str, pdf_bytes: bytes, seuil: float | None = None,
-              client: httpx.Client | None = None) -> ResultatTri:
+def trier_pdf(fichier: str, pdf_bytes: bytes, seuil: float | None = None, client=None) -> ResultatTri:
     seuil = config.SEUIL_CONFIANCE if seuil is None else seuil
     try:
         texte = extraire_texte(pdf_bytes)
@@ -125,7 +78,8 @@ def trier_pdf(fichier: str, pdf_bytes: bytes, seuil: float | None = None,
     if len(texte) < 30:
         return ResultatTri(fichier, A_TRIER, motif="pas de texte (PDF scanné ?)")
     try:
-        reponse = appeler_decisions(texte, client)
+        reponse = demander_json([{"type": "text", "text": INSTRUCTIONS + texte}], SCHEMA,
+                                effort="low", max_tokens=4096, client=client)
     except Exception as e:
         return ResultatTri(fichier, A_TRIER, motif=f"erreur API : {e}")
     return interpreter(fichier, reponse, seuil)
@@ -164,7 +118,7 @@ def ranger(res: ResultatTri, racine: Path, pdf_bytes: bytes | None = None,
     return res
 
 
-def trier_dossier(racine: Path, client: httpx.Client | None = None) -> list[ResultatTri]:
+def trier_dossier(racine: Path, client=None) -> list[ResultatTri]:
     """Trie les PDF posés à la racine de `racine` et les range dans ses sous-dossiers."""
     resultats = []
     for pdf in sorted(p for p in racine.iterdir() if p.is_file() and p.suffix.lower() == ".pdf"):

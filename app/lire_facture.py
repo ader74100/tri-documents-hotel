@@ -2,16 +2,15 @@
 
 1. D'abord le QR-facture : IBAN, montant, référence, lus par une librairie, sans IA.
 2. Puis le reste par le modèle : fournisseur, date, numéro, montants HT, TVA et TTC
-   (gpt-6-luna, API Responses, PDF en input_file, schéma JSON strict).
+   (Claude, PDF envoyé tel quel, schéma JSON imposé).
 Le résultat est enregistré à côté du PDF : documents/factures/<nom>.json
 """
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-import httpx
-
 from . import config
+from .claude import nullable
 from .extraction import date_suisse, extraire, lire_dossier
 from .qr_facture import lire_qr
 
@@ -25,17 +24,17 @@ SCHEMA = {
     "additionalProperties": False,
     "properties": {
         "fournisseur": {"type": "string", "description": "Raison sociale de l'émetteur"},
-        "date": {"type": ["string", "null"], "description": "Date de la facture, JJ.MM.AAAA"},
-        "numero": {"type": ["string", "null"], "description": "Numéro de la facture"},
-        "montant_ht": {"type": ["number", "null"], "description": "Total hors TVA"},
-        "montant_tva": {"type": ["number", "null"], "description": "Montant de la TVA"},
-        "montant_ttc": {"type": ["number", "null"], "description": "Total à payer TTC"},
+        "date": nullable("string", "Date de la facture, JJ.MM.AAAA"),
+        "numero": nullable("string", "Numéro de la facture"),
+        "montant_ht": nullable("number", "Total hors TVA"),
+        "montant_tva": nullable("number", "Montant de la TVA"),
+        "montant_ttc": nullable("number", "Total à payer TTC"),
     },
     "required": ["fournisseur", "date", "numero", "montant_ht", "montant_tva", "montant_ttc"],
 }
 
 
-def lire_facture(nom: str, pdf_bytes: bytes, client: httpx.Client | None = None) -> dict:
+def lire_facture(nom: str, pdf_bytes: bytes, client=None) -> dict:
     resultat = {"fichier": nom, "type": "facture",
                 "lu_le": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "qr": None, "extraction": None, "erreurs": []}
@@ -48,7 +47,7 @@ def lire_facture(nom: str, pdf_bytes: bytes, client: httpx.Client | None = None)
     except Exception as e:
         resultat["erreurs"].append(f"lecture du QR impossible : {e}")
     try:
-        ext = extraire(nom, pdf_bytes, INSTRUCTIONS, SCHEMA, "facture", client)
+        ext = extraire(nom, pdf_bytes, INSTRUCTIONS, SCHEMA, client)
         ext["date"] = date_suisse(ext.get("date"))
         resultat["extraction"] = ext
     except Exception as e:
@@ -56,7 +55,7 @@ def lire_facture(nom: str, pdf_bytes: bytes, client: httpx.Client | None = None)
     return resultat
 
 
-def lire_dossier_factures(racine: Path, client: httpx.Client | None = None,
+def lire_dossier_factures(racine: Path, client=None,
                           relire: bool = False) -> list[dict]:
     return lire_dossier(racine / "factures", lambda n, b: lire_facture(n, b, client), relire)
 

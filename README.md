@@ -2,7 +2,8 @@
 
 L'hôtel reçoit tout dans la même boîte : factures, offres, courrier.
 Cette application trie les PDF, en tire les informations utiles et les range dans un tableau.
-Elle est construite module par module :
+Elle utilise **Claude** (API Anthropic, modèle `claude-opus-5-5`) pour trier et extraire,
+et une librairie sans IA pour le QR-facture. Elle est construite module par module :
 
 | Module | État |
 |---|---|
@@ -13,12 +14,13 @@ Elle est construite module par module :
 
 ## Module 1 : Trier
 
-1. Le texte du PDF est lu avec `pypdfium2` (l'API Decisions lit du texte, pas un PDF).
-2. Le texte est envoyé au modèle de décision `gpt-6-luna` via `POST /v1/decisions`,
-   avec une question de type `choice` : `facture`, `offre` ou `courrier`.
-3. Règle du doute : le document part « à trier à la main » si la confiance du modèle est
-   sous le seuil (`SEUIL_CONFIANCE`, 0.80 par défaut), si le modèle refuse, si le PDF n'a
-   pas de texte (scan) ou si l'API est en erreur.
+1. Le texte du PDF est lu avec `pypdfium2`.
+2. Le texte est envoyé à Claude, dont la réponse est imposée par un schéma JSON :
+   une catégorie parmi `facture`, `offre`, `courrier` ou `incertain`, une confiance (0 à 1)
+   et une raison courte.
+3. Règle du doute : le document part « à trier à la main » si Claude répond `incertain`,
+   si sa confiance est sous le seuil (`SEUIL_CONFIANCE`, 0.80 par défaut), si Claude refuse,
+   si le PDF n'a pas de texte (scan) ou si l'API est en erreur.
 4. Chaque PDF est rangé dans un sous-dossier, pour les modules suivants :
 
 ```
@@ -39,8 +41,8 @@ Pour chaque PDF de `documents/factures/` :
 1. **QR-facture, par une librairie, sans IA** : la page est rendue en image (`pypdfium2`)
    et le QR est décodé (`zxing-cpp`). On en tire l'**IBAN**, le **montant** et la **référence**.
    Un QR sans montant (cas prévu par la norme) donne `montant: null`.
-2. **Le reste par le modèle** : le PDF est envoyé tel quel à `gpt-6-luna` via
-   `POST /v1/responses` (`input_file`), avec un schéma JSON strict (structured outputs) :
+2. **Le reste par Claude** : le PDF est envoyé tel quel à Claude (bloc `document`),
+   avec un schéma JSON imposé (structured outputs) :
    **fournisseur, date, numéro, montants HT, TVA et TTC**. Dates au format JJ.MM.AAAA.
 3. Le résultat est écrit à côté du PDF : `documents/factures/<nom>.json`.
    Une facture déjà lue n'est pas relue (sauf avec « relire »).
@@ -52,8 +54,8 @@ En ligne de commande : `docker compose run --rm app python -m app.lire_facture d
 
 ## Module 3 : Lire une offre
 
-Pour chaque PDF de `documents/offres/`, `gpt-6-luna` (API Responses, PDF en `input_file`,
-schéma JSON strict) extrait : **fournisseur, date, validité**, et **chaque ligne :
+Pour chaque PDF de `documents/offres/`, Claude (PDF envoyé tel quel, schéma JSON imposé)
+extrait : **fournisseur, date, validité**, et **chaque ligne :
 désignation, quantité, prix** (prix = montant de la ligne ; une reprise ou un rabais a un prix négatif).
 Résultat : `documents/offres/<nom>.json`.
 
@@ -86,7 +88,7 @@ et la menuiserie (QR 2'932.65 ≠ total 2'954.35) sont « à vérifier ».
 
 ```bash
 copy .env.example .env        # Windows (ou : cp .env.example .env)
-# ouvrir .env et mettre votre clé OPENAI_API_KEY
+# ouvrir .env et mettre votre clé ANTHROPIC_API_KEY (créée sur https://platform.claude.com)
 docker compose up --build
 ```
 
@@ -101,11 +103,13 @@ En ligne de commande : `docker compose run --rm app python -m app.trier document
 docker compose run --rm app python -m pytest -q
 ```
 
-Les tests utilisent les 8 PDF d'exemple (`tests/exemples/`) et des réponses simulées de l'API.
+Les tests utilisent les 8 PDF d'exemple (`tests/exemples/`) et un faux client Claude
+(`tests/faux_claude.py`) : aucun appel réseau, aucune clé nécessaire.
 
 ## Bibliothèques
 
 - `pypdfium2` : lecture du texte et rendu des pages en image
-- `zxing-cpp` : lecture du QR-facture (installée dès maintenant, utilisée au module 2)
+- `zxing-cpp` : lecture du QR-facture, sans IA
 - `fastapi` + `uvicorn` : la page web et l'API
-- `httpx` : appel à l'API OpenAI
+- `anthropic` : SDK officiel pour appeler Claude (avec repli automatique sur un autre
+  modèle si Claude refuse une demande : `fallbacks="default"`)
