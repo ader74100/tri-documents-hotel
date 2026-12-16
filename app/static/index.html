@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Tri des documents – Hôtel</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  h1 { font-size: 1.5rem; }
+  body { font-family: system-ui, sans-serif; max-width: 1200px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
   .zone { border: 2px dashed #aaa; border-radius: 8px; padding: 1.5rem; text-align: center; }
   button { padding: .5rem 1rem; margin: .5rem .25rem 0; cursor: pointer; }
   table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
@@ -13,11 +13,12 @@
   .badge { padding: .15rem .5rem; border-radius: 4px; font-weight: 600; }
   .facture { background: #dbeafe; } .offre { background: #dcfce7; }
   .autre { background: #f3f4f6; } .manuel { background: #fee2e2; }
-  #etat { margin-top: 1rem; color: #555; }
+    .etat { margin-top: 1rem; color: #555; }
 </style>
 </head>
 <body>
-<h1>Module 1 · Trier les documents</h1>
+<h1>Tri des documents de l'hôtel</h1>
+<h2>Module 1 · Trier</h2>
 <div class="zone">
   <p>Choisissez un ou plusieurs PDF reçus par l'hôtel, ou posez-les dans le dossier « documents ».<br>Ils seront rangés dans documents/factures, offres, courrier ou a_trier_a_la_main.</p>
   <input type="file" id="fichiers" accept="application/pdf" multiple>
@@ -25,9 +26,21 @@
   <button id="btnTrier">Trier les fichiers choisis</button>
   <button id="btnDossier">Trier le dossier « documents »</button>
 </div>
-<div id="etat"></div>
+<div id="etat" class="etat"></div>
 <table id="tableau" hidden>
   <thead><tr><th>Fichier</th><th>Catégorie</th><th>Choix du modèle</th><th>Confiance</th><th>Motif</th><th>Rangé dans</th></tr></thead>
+  <tbody></tbody>
+</table>
+<h2>Module 2 · Lire les factures</h2>
+<div class="zone">
+  <p>Lit chaque PDF de documents/factures : d'abord le QR-facture (sans IA), puis le reste avec le modèle.</p>
+  <button id="btnFactures">Lire les factures</button>
+  <label><input type="checkbox" id="relire"> relire aussi les factures déjà lues</label>
+</div>
+<div id="etat2" class="etat"></div>
+<table id="tableau2" hidden>
+  <thead><tr><th>Fichier</th><th>Fournisseur</th><th>N°</th><th>Date</th><th>HT</th><th>TVA</th><th>TTC</th>
+  <th>IBAN (QR)</th><th>Montant QR</th><th>Référence (QR)</th><th>Erreurs</th></tr></thead>
   <tbody></tbody>
 </table>
 <script>
@@ -69,6 +82,30 @@ document.getElementById("btnTrier").onclick = () => {
   const fd = new FormData();
   for (const f of files) fd.append("fichiers", f);
   envoyer("/api/trier", fd);
+};
+const chf = v => v == null ? "–" : Number(v).toLocaleString("fr-CH", {minimumFractionDigits: 2});
+document.getElementById("btnFactures").onclick = async () => {
+  const etat2 = document.getElementById("etat2");
+  etat2.textContent = "Lecture en cours…";
+  try {
+    const relire = document.getElementById("relire").checked;
+    const r = await fetch("/api/lire-factures?relire=" + relire, {method: "POST"});
+    if (!r.ok) throw new Error(await r.text());
+    const data = await r.json();
+    const tbody = document.querySelector("#tableau2 tbody");
+    tbody.innerHTML = "";
+    for (const f of data.factures) {
+      const e = f.extraction || {}, q = f.qr || {};
+      const tr = document.createElement("tr");
+      [f.fichier, e.fournisseur, e.numero_facture, e.date_facture, chf(e.montant_ht), chf(e.montant_tva),
+       chf(e.montant_ttc), q.iban, f.qr ? (q.montant == null ? "absent" : chf(q.montant)) : "pas de QR",
+       q.reference, (f.erreurs || []).join(" ; ")]
+        .forEach(v => { const td = document.createElement("td"); td.textContent = v ?? "–"; tr.appendChild(td); });
+      tbody.appendChild(tr);
+    }
+    document.getElementById("tableau2").hidden = false;
+    etat2.textContent = `${data.factures.length} facture(s) lue(s). Un fichier .json est enregistré à côté de chaque PDF.`;
+  } catch (err) { etat2.textContent = "Erreur : " + err.message; }
 };
 document.getElementById("btnDossier").onclick = () => envoyer("/api/trier-dossier");
 </script>

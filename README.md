@@ -6,8 +6,8 @@ Elle est construite module par module :
 
 | Module | État |
 |---|---|
-| 1. Trier (facture / offre / courrier / à trier à la main) | **en validation** |
-| 2. Lire une facture (QR-facture + extraction) | à faire |
+| 1. Trier (facture / offre / courrier / à trier à la main) | validé |
+| 2. Lire une facture (QR-facture + extraction) | **en validation** |
 | 3. Lire une offre | à faire |
 | 4. Structurer et contrôler | à faire |
 
@@ -31,6 +31,24 @@ documents/
 
 Les PDF posés à la racine de `documents/` sont **déplacés** dans leur sous-dossier.
 Un fichier du même nom n'est jamais écrasé (`facture (2).pdf`).
+
+## Module 2 : Lire une facture
+
+Pour chaque PDF de `documents/factures/` :
+
+1. **QR-facture, sans IA** : la page est rendue en image (`pypdfium2`) et le QR est décodé
+   (`zxing-cpp`). On en tire l'IBAN, le montant, la monnaie, la référence, le créancier.
+   Un QR sans montant (cas prévu par la norme) donne `montant: null`.
+2. **Le reste par le modèle** : le PDF est envoyé tel quel à `gpt-6-luna` via
+   `POST /v1/responses` (`input_file`), avec un schéma JSON strict (structured outputs) :
+   fournisseur, numéro, date, échéance, n° TVA, devise, HT, taux TVA, TVA, TTC.
+3. Le résultat est écrit à côté du PDF : `documents/factures/<nom>.json`.
+   Une facture déjà lue n'est pas relue (sauf avec « relire »).
+
+Les deux sources sont gardées séparément : le module 4 les comparera
+(ex. montant du QR ≠ total de la facture → « à vérifier »).
+
+En ligne de commande : `docker compose run --rm app python -m app.lire_facture documents`
 
 ## Lancer avec Docker (Windows, macOS, Linux)
 

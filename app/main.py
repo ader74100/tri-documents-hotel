@@ -5,6 +5,7 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import FileResponse
 
 from . import config
+from .lire_facture import lire_dossier_factures
 from .trier import ranger, trier_dossier, trier_pdf
 
 app = FastAPI(title="Tri des documents de l'hôtel")
@@ -32,3 +33,9 @@ def trier_dossier():
     """Trie les PDF posés dans documents/ (monté par Docker) et les range dans ses sous-dossiers."""
     resultats = [r.as_dict() for r in trier_dossier(Path(config.DOSSIER_DOCUMENTS))]
     return {"seuil": config.SEUIL_CONFIANCE, "resultats": resultats}
+
+
+@app.post("/api/lire-factures")
+def lire_factures(relire: bool = False):
+    """Module 2 : lit les PDF de documents/factures (QR + modèle) et écrit un JSON par facture."""
+    return {"factures": lire_dossier_factures(Path(config.DOSSIER_DOCUMENTS), relire=relire)}
