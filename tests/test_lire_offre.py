@@ -15,7 +15,7 @@ EXEMPLES = Path(__file__).parent / "exemples"
 OFFRE_INFO_LIGNE = {"designation": "Paramétrage et reprise des données", "quantite": 16, "prix": 2240.00}
 
 OFFRE_CUISINE = {
-    "fournisseur": "Équipements Pro-Cuisine SA", "date": "02.12.2026", "validite": "2027-01-31",
+    "fournisseur": "Équipements Pro-Cuisine SA", "date": "02.12.2026", "validite": "2027-01-31", "total_ht": 10430.00,
     "lignes": [
         {"designation": "Lave-vaisselle à capot Hobart AMX", "quantite": 1, "prix": 8900.00},
         {"designation": "Adoucisseur d’eau intégré", "quantite": 1, "prix": 1250.00},

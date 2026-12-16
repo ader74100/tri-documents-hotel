@@ -9,7 +9,7 @@ Elle est construite module par module :
 | 1. Trier (facture / offre / courrier / à trier à la main) | validé |
 | 2. Lire une facture (QR-facture + extraction) | validé |
 | 3. Lire une offre | validé |
-| 4. Structurer et contrôler | à faire |
+| 4. Structurer et contrôler | **en validation** |
 
 ## Module 1 : Trier
 
@@ -58,6 +58,29 @@ désignation, quantité, prix** (prix = montant de la ligne ; une reprise ou un 
 Résultat : `documents/offres/<nom>.json`.
 
 En ligne de commande : `docker compose run --rm app python -m app.lire_offre documents`
+
+## Module 4 : Structurer et contrôler
+
+Le tableau final et la fiche de chaque document sont sur la même page web.
+Le bouton **« Tout traiter »** enchaîne les 4 modules : trier la boîte de réception,
+lire les factures et les offres, puis contrôler. Cliquer sur une ligne ouvre sa fiche
+(avec un lien vers le PDF).
+
+Le statut est calculé par le programme, sans IA : **« ok »** ou **« à vérifier »** si…
+
+| Document | Contrôle |
+|---|---|
+| Facture | le montant du QR-facture ≠ le total TTC |
+| Facture | le QR-facture n'a pas de montant |
+| Facture | HT + TVA ≠ TTC (tolérance 0.05, arrondi suisse) |
+| Offre | la somme des lignes ≠ le total HT imprimé |
+| Offre | la date de validité est dépassée |
+| Tous | un champ manque, une erreur de lecture, ou un document « à trier à la main » |
+
+Le courrier apparaît dans le tableau avec sa date de réception (statut « ok »).
+
+Résultat attendu sur les 8 exemples : 6 « ok » ; l'électricien (pas de montant dans le QR)
+et la menuiserie (QR 2'932.65 ≠ total 2'954.35) sont « à vérifier ».
 
 ## Lancer avec Docker (Windows, macOS, Linux)
 

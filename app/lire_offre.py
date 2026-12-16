@@ -1,7 +1,8 @@
 """Module 3 : Lire une offre.
 
 Le fournisseur, la date, la validité, et chaque ligne : désignation, quantité, prix
-(prix = montant de la ligne ; une reprise ou un rabais a un prix négatif).
+(prix = montant de la ligne ; une reprise ou un rabais a un prix négatif),
+et le total hors TVA imprimé, pour que le module 4 le compare à la somme des lignes.
 Technique : gpt-6-luna, API Responses, PDF en input_file, schéma JSON strict.
 Le résultat est enregistré à côté du PDF : documents/offres/<nom>.json
 """
@@ -16,7 +17,7 @@ from .extraction import date_suisse, extraire, lire_dossier
 
 INSTRUCTIONS = (
     "Voici une offre (devis) reçue par un hôtel. Extrais le fournisseur, la date de l'offre, "
-    "sa date de validité, et chaque ligne du tableau des prix dans l'ordre (désignation, "
+    "sa date de validité, le total hors TVA imprimé, et chaque ligne du tableau des prix dans l'ordre (désignation, "
     "quantité, prix = montant total de la ligne, c'est-à-dire la colonne Montant). "
     "Une ligne de reprise ou de rabais a un prix négatif. "
     "N'ajoute pas les lignes de total, de TVA ou de sous-total."
@@ -30,6 +31,8 @@ SCHEMA = {
         "date": {"type": ["string", "null"], "description": "Date de l'offre, JJ.MM.AAAA"},
         "validite": {"type": ["string", "null"],
                      "description": "Date jusqu'à laquelle l'offre est valable, JJ.MM.AAAA"},
+        "total_ht": {"type": ["number", "null"],
+                     "description": "Total hors TVA de l'offre, tel qu'imprimé"},
         "lignes": {
             "type": "array",
             "items": {
@@ -45,7 +48,7 @@ SCHEMA = {
             },
         },
     },
-    "required": ["fournisseur", "date", "validite", "lignes"],
+    "required": ["fournisseur", "date", "validite", "total_ht", "lignes"],
 }
 
 

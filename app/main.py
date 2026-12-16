@@ -1,10 +1,11 @@
-"""Application web : une seule page HTML + une API JSON."""
+"""Application web : une seule page HTML servie par Python, et une API JSON."""
 from pathlib import Path
 
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 from . import config
+from .controler import construire_tableau
 from .lire_facture import lire_dossier_factures
 from .lire_offre import lire_dossier_offres
 from .trier import ranger, trier_dossier, trier_pdf
@@ -13,36 +14,65 @@ app = FastAPI(title="Tri des documents de l'hôtel")
 STATIC = Path(__file__).parent / "static"
 
 
+def racine() -> Path:
+    return Path(config.DOSSIER_DOCUMENTS)
+
+
 @app.get("/")
 def page():
     return FileResponse(STATIC / "index.html")
 
 
+# Module 1 : Trier
 @app.post("/api/trier")
 async def trier(fichiers: list[UploadFile] = File(...)):
-    racine = Path(config.DOSSIER_DOCUMENTS)
     resultats = []
     for f in fichiers:
         contenu = await f.read()
         res = trier_pdf(f.filename, contenu)
-        resultats.append(ranger(res, racine, pdf_bytes=contenu).as_dict())
+        resultats.append(ranger(res, racine(), pdf_bytes=contenu).as_dict())
     return {"seuil": config.SEUIL_CONFIANCE, "resultats": resultats}
 
 
 @app.post("/api/trier-dossier")
-def trier_dossier():
+def trier_tout_le_dossier():
     """Trie les PDF posés dans documents/ (monté par Docker) et les range dans ses sous-dossiers."""
-    resultats = [r.as_dict() for r in trier_dossier(Path(config.DOSSIER_DOCUMENTS))]
-    return {"seuil": config.SEUIL_CONFIANCE, "resultats": resultats}
+    return {"seuil": config.SEUIL_CONFIANCE,
+            "resultats": [r.as_dict() for r in trier_dossier(racine())]}
 
 
+# Module 2 : Lire une facture
 @app.post("/api/lire-factures")
 def lire_factures(relire: bool = False):
-    """Module 2 : lit les PDF de documents/factures (QR + modèle) et écrit un JSON par facture."""
-    return {"factures": lire_dossier_factures(Path(config.DOSSIER_DOCUMENTS), relire=relire)}
+    return {"factures": lire_dossier_factures(racine(), relire=relire)}
 
 
+# Module 3 : Lire une offre
 @app.post("/api/lire-offres")
 def lire_offres(relire: bool = False):
-    """Module 3 : lit les PDF de documents/offres et écrit un JSON par offre."""
-    return {"offres": lire_dossier_offres(Path(config.DOSSIER_DOCUMENTS), relire=relire)}
+    return {"offres": lire_dossier_offres(racine(), relire=relire)}
+
+
+# Module 4 : Structurer et contrôler
+@app.get("/api/tableau")
+def tableau():
+    return {"documents": construire_tableau(racine())}
+
+
+@app.post("/api/tout-traiter")
+def tout_traiter():
+    """Enchaîne les 4 modules : trier la boîte de réception, lire, contrôler."""
+    tries = trier_dossier(racine())
+    lire_dossier_factures(racine())
+    lire_dossier_offres(racine())
+    return {"tries": len(tries), "documents": construire_tableau(racine())}
+
+
+@app.get("/documents/{chemin:path}")
+def ouvrir_pdf(chemin: str):
+    """Ouvre un PDF rangé (pour la fiche). Refuse tout chemin hors de documents/."""
+    base = racine().resolve()
+    cible = (base / chemin).resolve()
+    if base not in cible.parents or cible.suffix.lower() != ".pdf" or not cible.is_file():
+        raise HTTPException(404)
+    return FileResponse(cible, media_type="application/pdf")
