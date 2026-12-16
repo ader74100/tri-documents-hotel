@@ -1,0 +1,61 @@
+# Tri des documents de l'hôtel
+
+L'hôtel reçoit tout dans la même boîte : factures, offres, courrier.
+Cette application trie les PDF, en tire les informations utiles et les range dans un tableau.
+Elle est construite module par module :
+
+| Module | État |
+|---|---|
+| 1. Trier (facture / offre / courrier / à trier à la main) | **en validation** |
+| 2. Lire une facture (QR-facture + extraction) | à faire |
+| 3. Lire une offre | à faire |
+| 4. Structurer et contrôler | à faire |
+
+## Module 1 : Trier
+
+1. Le texte du PDF est lu avec `pypdfium2` (l'API Decisions lit du texte, pas un PDF).
+2. Le texte est envoyé au modèle de décision `gpt-6-luna` via `POST /v1/decisions`,
+   avec une question de type `choice` : `facture`, `offre` ou `courrier`.
+3. Règle du doute : le document part « à trier à la main » si la confiance du modèle est
+   sous le seuil (`SEUIL_CONFIANCE`, 0.80 par défaut), si le modèle refuse, si le PDF n'a
+   pas de texte (scan) ou si l'API est en erreur.
+4. Chaque PDF est rangé dans un sous-dossier, pour les modules suivants :
+
+```
+documents/
+├── factures/            ← lu par le module 2
+├── offres/              ← lu par le module 3
+├── courrier/
+└── a_trier_a_la_main/
+```
+
+Les PDF posés à la racine de `documents/` sont **déplacés** dans leur sous-dossier.
+Un fichier du même nom n'est jamais écrasé (`facture (2).pdf`).
+
+## Lancer avec Docker (Windows, macOS, Linux)
+
+```bash
+copy .env.example .env        # Windows (ou : cp .env.example .env)
+# ouvrir .env et mettre votre clé OPENAI_API_KEY
+docker compose up --build
+```
+
+Puis ouvrir http://localhost:8000 et déposer des PDF, ou les copier dans le dossier
+`documents/` et cliquer sur « Trier le dossier ».
+
+En ligne de commande : `docker compose run --rm app python -m app.trier documents`
+
+## Tests (sans appeler l'API)
+
+```bash
+docker compose run --rm app python -m pytest -q
+```
+
+Les tests utilisent les 8 PDF d'exemple (`tests/exemples/`) et des réponses simulées de l'API.
+
+## Bibliothèques
+
+- `pypdfium2` : lecture du texte et rendu des pages en image
+- `zxing-cpp` : lecture du QR-facture (installée dès maintenant, utilisée au module 2)
+- `fastapi` + `uvicorn` : la page web et l'API
+- `httpx` : appel à l'API OpenAI

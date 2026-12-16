@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tri des documents – Hôtel</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.5rem; }
+  .zone { border: 2px dashed #aaa; border-radius: 8px; padding: 1.5rem; text-align: center; }
+  button { padding: .5rem 1rem; margin: .5rem .25rem 0; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; font-size: .9rem; }
+  .badge { padding: .15rem .5rem; border-radius: 4px; font-weight: 600; }
+  .facture { background: #dbeafe; } .offre { background: #dcfce7; }
+  .autre { background: #f3f4f6; } .manuel { background: #fee2e2; }
+  #etat { margin-top: 1rem; color: #555; }
+</style>
+</head>
+<body>
+<h1>Module 1 · Trier les documents</h1>
+<div class="zone">
+  <p>Choisissez un ou plusieurs PDF reçus par l'hôtel, ou posez-les dans le dossier « documents ».<br>Ils seront rangés dans documents/factures, offres, courrier ou a_trier_a_la_main.</p>
+  <input type="file" id="fichiers" accept="application/pdf" multiple>
+  <br>
+  <button id="btnTrier">Trier les fichiers choisis</button>
+  <button id="btnDossier">Trier le dossier « documents »</button>
+</div>
+<div id="etat"></div>
+<table id="tableau" hidden>
+  <thead><tr><th>Fichier</th><th>Catégorie</th><th>Choix du modèle</th><th>Confiance</th><th>Motif</th><th>Rangé dans</th></tr></thead>
+  <tbody></tbody>
+</table>
+<script>
+const etat = document.getElementById("etat");
+const classe = c => ({facture: "facture", offre: "offre", courrier: "autre"}[c] || "manuel");
+function afficher(data) {
+  const tbody = document.querySelector("#tableau tbody");
+  tbody.innerHTML = "";
+  for (const r of data.resultats) {
+    const tr = document.createElement("tr");
+    const cellules = [r.fichier, null, r.choix_modele ?? "–",
+      r.confiance == null ? "–" : (r.confiance * 100).toFixed(0) + " %", r.motif, r.range_dans];
+    cellules.forEach((v, i) => {
+      const td = document.createElement("td");
+      if (i === 1) {
+        const s = document.createElement("span");
+        s.className = "badge " + classe(r.categorie);
+        s.textContent = r.categorie;
+        td.appendChild(s);
+      } else td.textContent = v;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+  document.getElementById("tableau").hidden = false;
+  etat.textContent = `${data.resultats.length} document(s) trié(s), seuil de confiance ${data.seuil * 100} %.`;
+}
+async function envoyer(url, body) {
+  etat.textContent = "Tri en cours…";
+  try {
+    const r = await fetch(url, {method: "POST", body});
+    if (!r.ok) throw new Error(await r.text());
+    afficher(await r.json());
+  } catch (e) { etat.textContent = "Erreur : " + e.message; }
+}
+document.getElementById("btnTrier").onclick = () => {
+  const files = document.getElementById("fichiers").files;
+  if (!files.length) { etat.textContent = "Choisissez au moins un PDF."; return; }
+  const fd = new FormData();
+  for (const f of files) fd.append("fichiers", f);
+  envoyer("/api/trier", fd);
+};
+document.getElementById("btnDossier").onclick = () => envoyer("/api/trier-dossier");
+</script>
+</body>
+</html>
