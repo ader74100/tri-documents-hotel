@@ -28,19 +28,13 @@ SCHEMA = {
     "additionalProperties": False,
     "properties": {
         "fournisseur": {"type": "string", "description": "Raison sociale de l'émetteur"},
-        "numero_facture": {"type": ["string", "null"]},
-        "date_facture": {"type": ["string", "null"], "description": "AAAA-MM-JJ"},
-        "echeance": {"type": ["string", "null"],
-                     "description": "Condition ou date d'échéance telle qu'écrite"},
-        "numero_tva": {"type": ["string", "null"], "description": "N° TVA / MWST-Nr. CHE-…"},
-        "devise": {"type": ["string", "null"]},
+        "date": {"type": ["string", "null"], "description": "Date de la facture, AAAA-MM-JJ"},
+        "numero": {"type": ["string", "null"], "description": "Numéro de la facture"},
         "montant_ht": {"type": ["number", "null"], "description": "Total hors TVA"},
-        "taux_tva": {"type": ["number", "null"], "description": "Taux en %, ex. 8.1"},
-        "montant_tva": {"type": ["number", "null"]},
+        "montant_tva": {"type": ["number", "null"], "description": "Montant de la TVA"},
         "montant_ttc": {"type": ["number", "null"], "description": "Total à payer TTC"},
     },
-    "required": ["fournisseur", "numero_facture", "date_facture", "echeance", "numero_tva",
-                 "devise", "montant_ht", "taux_tva", "montant_tva", "montant_ttc"],
+    "required": ["fournisseur", "date", "numero", "montant_ht", "montant_tva", "montant_ttc"],
 }
 
 

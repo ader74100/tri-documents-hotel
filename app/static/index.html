@@ -97,7 +97,7 @@ document.getElementById("btnFactures").onclick = async () => {
     for (const f of data.factures) {
       const e = f.extraction || {}, q = f.qr || {};
       const tr = document.createElement("tr");
-      [f.fichier, e.fournisseur, e.numero_facture, e.date_facture, chf(e.montant_ht), chf(e.montant_tva),
+      [f.fichier, e.fournisseur, e.numero, e.date, chf(e.montant_ht), chf(e.montant_tva),
        chf(e.montant_ttc), q.iban, f.qr ? (q.montant == null ? "absent" : chf(q.montant)) : "pas de QR",
        q.reference, (f.erreurs || []).join(" ; ")]
         .forEach(v => { const td = document.createElement("td"); td.textContent = v ?? "–"; tr.appendChild(td); });
