@@ -88,3 +88,11 @@ def test_dossier_factures_ecrit_un_json(monkeypatch, tmp_path):
     # 2e passage : le JSON existant est réutilisé, sans rappeler le modèle
     bloque = httpx.Client(transport=httpx.MockTransport(lambda r: pytest.fail("appel inutile")))
     assert lire_dossier_factures(tmp_path, bloque)[0]["qr"]["montant"] == 2932.65
+
+
+def test_date_au_format_suisse(monkeypatch):
+    """Même si le modèle répond 2026-12-07, la date est enregistrée en 07.12.2026."""
+    monkeypatch.setattr(config, "OPENAI_API_KEY", "test")
+    pdf = (EXEMPLES / "05-facture-menuiserie.pdf").read_bytes()
+    res = lire_facture("x.pdf", pdf, faux_modele(CHAMPS_MENUISERIE))
+    assert res["extraction"]["date"] == "07.12.2026"

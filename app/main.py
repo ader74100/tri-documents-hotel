@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 
 from . import config
 from .lire_facture import lire_dossier_factures
+from .lire_offre import lire_dossier_offres
 from .trier import ranger, trier_dossier, trier_pdf
 
 app = FastAPI(title="Tri des documents de l'hôtel")
@@ -39,3 +40,9 @@ def trier_dossier():
 def lire_factures(relire: bool = False):
     """Module 2 : lit les PDF de documents/factures (QR + modèle) et écrit un JSON par facture."""
     return {"factures": lire_dossier_factures(Path(config.DOSSIER_DOCUMENTS), relire=relire)}
+
+
+@app.post("/api/lire-offres")
+def lire_offres(relire: bool = False):
+    """Module 3 : lit les PDF de documents/offres et écrit un JSON par offre."""
+    return {"offres": lire_dossier_offres(Path(config.DOSSIER_DOCUMENTS), relire=relire)}

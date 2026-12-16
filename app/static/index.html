@@ -43,6 +43,18 @@
   <th>IBAN (QR)</th><th>Montant QR</th><th>Référence (QR)</th><th>Erreurs</th></tr></thead>
   <tbody></tbody>
 </table>
+<h2>Module 3 · Lire les offres</h2>
+<div class="zone">
+  <p>Lit chaque PDF de documents/offres : fournisseur, date, validité et chaque ligne (désignation, quantité, prix).</p>
+  <button id="btnOffres">Lire les offres</button>
+  <label><input type="checkbox" id="relire3"> relire aussi les offres déjà lues</label>
+</div>
+<div id="etat3" class="etat"></div>
+<table id="tableau3" hidden>
+  <thead><tr><th>Fichier</th><th>Fournisseur</th><th>Date</th><th>Validité</th>
+  <th>Désignation</th><th>Quantité</th><th>Prix</th><th>Erreurs</th></tr></thead>
+  <tbody></tbody>
+</table>
 <script>
 const etat = document.getElementById("etat");
 const classe = c => ({facture: "facture", offre: "offre", courrier: "autre"}[c] || "manuel");
@@ -106,6 +118,31 @@ document.getElementById("btnFactures").onclick = async () => {
     document.getElementById("tableau2").hidden = false;
     etat2.textContent = `${data.factures.length} facture(s) lue(s). Un fichier .json est enregistré à côté de chaque PDF.`;
   } catch (err) { etat2.textContent = "Erreur : " + err.message; }
+};
+document.getElementById("btnOffres").onclick = async () => {
+  const etat3 = document.getElementById("etat3");
+  etat3.textContent = "Lecture en cours…";
+  try {
+    const relire = document.getElementById("relire3").checked;
+    const r = await fetch("/api/lire-offres?relire=" + relire, {method: "POST"});
+    if (!r.ok) throw new Error(await r.text());
+    const data = await r.json();
+    const tbody = document.querySelector("#tableau3 tbody");
+    tbody.innerHTML = "";
+    for (const o of data.offres) {
+      const e = o.extraction || {};
+      const lignes = (e.lignes && e.lignes.length) ? e.lignes : [{}];
+      lignes.forEach((l, i) => {
+        const tr = document.createElement("tr");
+        [i ? "" : o.fichier, i ? "" : e.fournisseur, i ? "" : e.date, i ? "" : e.validite,
+         l.designation, l.quantite, l.prix == null ? "–" : chf(l.prix), i ? "" : (o.erreurs || []).join(" ; ")]
+          .forEach(v => { const td = document.createElement("td"); td.textContent = v ?? "–"; tr.appendChild(td); });
+        tbody.appendChild(tr);
+      });
+    }
+    document.getElementById("tableau3").hidden = false;
+    etat3.textContent = `${data.offres.length} offre(s) lue(s). Un fichier .json est enregistré à côté de chaque PDF.`;
+  } catch (err) { etat3.textContent = "Erreur : " + err.message; }
 };
 document.getElementById("btnDossier").onclick = () => envoyer("/api/trier-dossier");
 </script>
