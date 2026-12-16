@@ -6,7 +6,8 @@ import pytest
 
 from app import config
 from app.pdf_texte import extraire_texte
-from app.trier import A_TRIER, SCHEMA, interpreter, trier_dossier, trier_pdf
+from app import trier
+from app.trier import A_TRIER, SCHEMA, deplacer, interpreter, trier_dossier, trier_pdf
 
 from .faux_claude import FauxClient, _reponse
 
@@ -82,3 +83,18 @@ def test_rangement_en_sous_dossiers(tmp_path):
     shutil.copy(EXEMPLES / "06-offre-cuisine.pdf", tmp_path / "06-offre-cuisine.pdf")
     trier_dossier(tmp_path, client=client)
     assert "06-offre-cuisine (2).pdf" in noms("offres")
+
+
+def test_deplacement_tolerant_onedrive(tmp_path, monkeypatch):
+    """Cas vu sur un dossier OneDrive : le fichier est déplacé mais shutil.move lève FileNotFoundError."""
+    src, dst = tmp_path / "a.pdf", tmp_path / "b.pdf"
+    src.write_bytes(b"x")
+    vrai_move = trier.shutil.move
+
+    def move_capricieux(a, b):
+        vrai_move(a, b)
+        raise FileNotFoundError(a)
+
+    monkeypatch.setattr(trier.shutil, "move", move_capricieux)
+    deplacer(src, dst)
+    assert dst.read_bytes() == b"x" and not src.exists()

@@ -6,6 +6,7 @@ Technique : le texte du PDF est envoyé à Claude, qui répond par un choix impo
 Après le tri, chaque PDF est rangé dans un sous-dossier de documents/.
 """
 import shutil
+import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
@@ -104,6 +105,29 @@ def chemin_libre(dossier: Path, nom: str) -> Path:
     return cible
 
 
+def deplacer(source: Path, cible: Path, essais: int = 5) -> None:
+    """Déplace un fichier de façon tolérante (dossiers synchronisés OneDrive, volumes Docker).
+
+    Sous Windows, un dossier OneDrive partagé avec Docker peut faire échouer le renommage
+    alors que le fichier a bien été copié. On réessaie, puis on accepte le résultat si la
+    copie est complète ; la source restante est supprimée si possible.
+    """
+    for essai in range(essais):
+        try:
+            shutil.move(str(source), cible)
+            return
+        except FileNotFoundError:
+            if cible.exists():          # le déplacement a eu lieu malgré l'erreur
+                return
+            raise
+        except OSError:
+            if essai == essais - 1:
+                raise
+            time.sleep(0.2 * (essai + 1))
+    if cible.exists() and source.exists():
+        source.unlink(missing_ok=True)
+
+
 def ranger(res: ResultatTri, racine: Path, pdf_bytes: bytes | None = None,
            source: Path | None = None) -> ResultatTri:
     """Range le PDF dans racine/<sous-dossier>. Déplace `source`, ou écrit `pdf_bytes`."""
@@ -111,7 +135,7 @@ def ranger(res: ResultatTri, racine: Path, pdf_bytes: bytes | None = None,
     dossier.mkdir(parents=True, exist_ok=True)
     cible = chemin_libre(dossier, Path(res.fichier).name)
     if source is not None:
-        shutil.move(str(source), cible)
+        deplacer(source, cible)
     else:
         cible.write_bytes(pdf_bytes)
     res.range_dans = str(cible.relative_to(racine))

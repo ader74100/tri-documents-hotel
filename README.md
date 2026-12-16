@@ -92,10 +92,14 @@ copy .env.example .env        # Windows (ou : cp .env.example .env)
 docker compose up --build
 ```
 
-Puis ouvrir http://localhost:8000 et déposer des PDF, ou les copier dans le dossier
+Puis ouvrir http://localhost:8000 (si ce port est déjà pris, mettre par exemple `PORT=8001` dans `.env`) et déposer des PDF, ou les copier dans le dossier
 `documents/` et cliquer sur « Trier le dossier ».
 
 En ligne de commande : `docker compose run --rm app python -m app.trier documents`
+
+Conseil Windows : placez le projet hors d'un dossier OneDrive (ex. `C:\projets`).
+La synchronisation OneDrive peut gêner le déplacement des fichiers ; l'application le tolère,
+mais c'est plus fiable hors OneDrive.
 
 ## Tests (sans appeler l'API)
 

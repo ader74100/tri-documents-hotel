@@ -2,7 +2,7 @@ services:
   app:
     build: .
     ports:
-      - "8000:8000"
+      - "${PORT:-8000}:8000"   # autre port : PORT=8001 dans .env
     env_file: .env
     volumes:
       - ./documents:/srv/documents
