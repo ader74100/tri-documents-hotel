@@ -11,6 +11,9 @@ from app.lire_offre import SCHEMA, lire_dossier_offres, lire_offre
 
 EXEMPLES = Path(__file__).parent / "exemples"
 
+# 07-offre-informatique : le prix est le montant de la ligne (16 × 140.00 = 2 240.00)
+OFFRE_INFO_LIGNE = {"designation": "Paramétrage et reprise des données", "quantite": 16, "prix": 2240.00}
+
 OFFRE_CUISINE = {
     "fournisseur": "Équipements Pro-Cuisine SA", "date": "02.12.2026", "validite": "2027-01-31",
     "lignes": [
@@ -69,3 +72,8 @@ def test_date_suisse():
     assert date_suisse("2026-12-07") == "07.12.2026"
     assert date_suisse("7.12.2026") == "07.12.2026"
     assert date_suisse(None) is None
+
+
+def test_prix_est_le_montant_de_la_ligne():
+    desc = SCHEMA["properties"]["lignes"]["items"]["properties"]["prix"]["description"]
+    assert "Montant de la ligne" in desc

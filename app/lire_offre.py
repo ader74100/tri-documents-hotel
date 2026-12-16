@@ -1,6 +1,7 @@
 """Module 3 : Lire une offre.
 
-Le fournisseur, la date, la validité, et chaque ligne : désignation, quantité, prix.
+Le fournisseur, la date, la validité, et chaque ligne : désignation, quantité, prix
+(prix = montant de la ligne ; une reprise ou un rabais a un prix négatif).
 Technique : gpt-6-luna, API Responses, PDF en input_file, schéma JSON strict.
 Le résultat est enregistré à côté du PDF : documents/offres/<nom>.json
 """
@@ -16,7 +17,8 @@ from .extraction import date_suisse, extraire, lire_dossier
 INSTRUCTIONS = (
     "Voici une offre (devis) reçue par un hôtel. Extrais le fournisseur, la date de l'offre, "
     "sa date de validité, et chaque ligne du tableau des prix dans l'ordre (désignation, "
-    "quantité, prix unitaire). Une ligne de reprise ou de rabais a un prix négatif. "
+    "quantité, prix = montant total de la ligne, c'est-à-dire la colonne Montant). "
+    "Une ligne de reprise ou de rabais a un prix négatif. "
     "N'ajoute pas les lignes de total, de TVA ou de sous-total."
 )
 
@@ -36,7 +38,8 @@ SCHEMA = {
                 "properties": {
                     "designation": {"type": "string"},
                     "quantite": {"type": ["number", "null"]},
-                    "prix": {"type": ["number", "null"], "description": "Prix unitaire"},
+                    "prix": {"type": ["number", "null"],
+                             "description": "Montant de la ligne (quantité × prix unitaire)"},
                 },
                 "required": ["designation", "quantite", "prix"],
             },

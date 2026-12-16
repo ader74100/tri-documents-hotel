@@ -8,7 +8,7 @@ Elle est construite module par module :
 |---|---|
 | 1. Trier (facture / offre / courrier / à trier à la main) | validé |
 | 2. Lire une facture (QR-facture + extraction) | validé |
-| 3. Lire une offre | **en validation** |
+| 3. Lire une offre | validé |
 | 4. Structurer et contrôler | à faire |
 
 ## Module 1 : Trier
@@ -54,7 +54,7 @@ En ligne de commande : `docker compose run --rm app python -m app.lire_facture d
 
 Pour chaque PDF de `documents/offres/`, `gpt-6-luna` (API Responses, PDF en `input_file`,
 schéma JSON strict) extrait : **fournisseur, date, validité**, et **chaque ligne :
-désignation, quantité, prix** (prix unitaire ; une reprise ou un rabais a un prix négatif).
+désignation, quantité, prix** (prix = montant de la ligne ; une reprise ou un rabais a un prix négatif).
 Résultat : `documents/offres/<nom>.json`.
 
 En ligne de commande : `docker compose run --rm app python -m app.lire_offre documents`
