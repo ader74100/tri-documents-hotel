@@ -99,7 +99,23 @@ public class Messagerie {
         mp.addBodyPart(corps);
         mp.addBodyPart(pj);
         m.setContent(mp);
-        Transport.send(m);
+        // Au démarrage, le serveur mail peut mettre quelques secondes à répondre : on réessaie.
+        for (int essai = 1; ; essai++) {
+            try {
+                Transport.send(m);
+                return;
+            } catch (MessagingException e) {
+                if (essai >= 5) {
+                    throw e;
+                }
+                try {
+                    Thread.sleep(1000L * essai);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
     }
 
     /**

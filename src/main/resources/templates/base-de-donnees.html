@@ -22,10 +22,16 @@
       <thead><tr><th>Type</th><th>Statut</th><th>Nombre</th><th>dont retirés</th></tr></thead>
       <tbody>
       <tr th:each="r : ${parType}">
-        <td th:text="${r['type']}"></td><td th:text="${r['statut']}"></td>
-        <td th:text="${r['nombre']}"></td><td th:text="${r['retires']}"></td>
+        <td th:text="${r.get('type')}"></td><td th:text="${r.get('statut')}"></td>
+        <td th:text="${r.get('nombre')}"></td><td th:text="${r.get('retires')}"></td>
       </tr>
       </tbody>
+    </table>
+
+    <h2>Provenance des documents</h2>
+    <table>
+      <thead><tr><th>Provenance</th><th>Nombre</th></tr></thead>
+      <tbody><tr th:each="r : ${parProvenance}"><td th:text="${r.get('provenance')}"></td><td th:text="${r.get('nombre')}"></td></tr></tbody>
     </table>
 
     <h2>Table <code th:text="${table}"></code></h2>

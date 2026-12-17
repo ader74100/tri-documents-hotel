@@ -20,7 +20,7 @@ public class BaseDeDonneesController {
 
     static {
         TABLES.put("documents", """
-                SELECT id, fichier, type, statut, motifs, fournisseur, date_document, numero, montant_ht,
+                SELECT id, fichier, type, statut, provenance, courriel_id, motifs, fournisseur, date_document, numero, montant_ht,
                   montant_tva, montant_ttc, iban, montant_qr, reference, validite, date_reception,
                   cree_le, mis_a_jour_le, retire_le
                 FROM documents ORDER BY id DESC""");
@@ -55,6 +55,10 @@ public class BaseDeDonneesController {
             comptes.put(t, jdbc.sql("SELECT COUNT(*) FROM " + t).query(Long.class).single());
         }
         m.addAttribute("comptes", comptes);
+        m.addAttribute("parProvenance", jdbc.sql("""
+                SELECT COALESCE(provenance, 'inconnue (avant la V3)') AS provenance, COUNT(*) AS nombre
+                FROM documents GROUP BY COALESCE(provenance, 'inconnue (avant la V3)') ORDER BY nombre DESC""")
+                .query().listOfRows());
         m.addAttribute("parType", jdbc.sql("""
                 SELECT type, statut, COUNT(*) AS nombre, SUM(CASE WHEN retire_le IS NULL THEN 0 ELSE 1 END) AS retires
                 FROM documents GROUP BY type, statut ORDER BY type, statut""").query().listOfRows());

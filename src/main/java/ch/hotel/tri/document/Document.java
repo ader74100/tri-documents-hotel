@@ -26,7 +26,9 @@ public record Document(
         String ficheJson,
         LocalDateTime creeLe,
         LocalDateTime misAJourLe,
-        LocalDateTime retireLe) {
+        LocalDateTime retireLe,
+        String provenance,      // e-mail | dépôt web | dossier | génération (null : avant la V3)
+        Long courrielId) {
 
     public static final String FACTURE = "facture";
     public static final String OFFRE = "offre";

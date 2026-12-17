@@ -21,6 +21,12 @@
     <section class="carte">
       <dl>
         <dt>Fichier</dt><dd th:text="${d.fichier}"></dd>
+        <dt>Provenance</dt><dd th:text="${d.provenance} ?: 'inconnue (traité avant la V3)'"></dd>
+        <th:block th:if="${courriel != null}">
+          <dt>E-mail de</dt><dd th:text="${courriel.get('expediteur')}"></dd>
+          <dt>Sujet</dt><dd th:text="${courriel.get('sujet')}"></dd>
+          <dt>Relevé le</dt><dd th:text="${@formats.horodatage(courriel.get('releve_le'))}"></dd>
+        </th:block>
         <th:block th:if="${d.type == 'facture'}">
           <dt>Date</dt><dd th:text="${@formats.date(d.dateDocument)}"></dd>
           <dt>Numéro</dt><dd th:text="${d.numero} ?: '–'"></dd>

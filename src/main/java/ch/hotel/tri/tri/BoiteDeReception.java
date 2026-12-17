@@ -54,18 +54,23 @@ public class BoiteDeReception {
     }
 
     private int enregistrer(Courriel c) throws IOException {
-        List<String> noms = new ArrayList<>();
-        for (PieceJointe pj : c.pdfs()) {
-            noms.add(classeur.deposer(pj.nom(), pj.contenu()).getFileName().toString());
-        }
+        var cle = new org.springframework.jdbc.support.GeneratedKeyHolder();
         jdbc.sql("""
                 INSERT INTO courriels (message_id, expediteur, sujet, envoye_le, releve_le, pieces_jointes)
-                VALUES (:id, :de, :sujet, :envoye, :releve, :pj)""")
+                VALUES (:id, :de, :sujet, :envoye, :releve, '')""")
                 .param("id", c.messageId()).param("de", tronquer(c.expediteur(), 255))
                 .param("sujet", tronquer(c.sujet(), 500))
                 .param("envoye", c.envoyeLe() == null ? null : new Timestamp(c.envoyeLe().getTime()))
                 .param("releve", LocalDateTime.now())
-                .param("pj", tronquer(String.join(", ", noms), 2000)).update();
+                .update(cle, "id");
+        long courrielId = cle.getKey().longValue();
+        List<String> noms = new ArrayList<>();
+        for (PieceJointe pj : c.pdfs()) {
+            noms.add(classeur.deposer(pj.nom(), pj.contenu(), new Provenance(Provenance.EMAIL, courrielId))
+                    .getFileName().toString());
+        }
+        jdbc.sql("UPDATE courriels SET pieces_jointes = :pj WHERE id = :id")
+                .param("pj", tronquer(String.join(", ", noms), 2000)).param("id", courrielId).update();
         return noms.size();
     }
 
@@ -84,8 +89,9 @@ public class BoiteDeReception {
         for (Path pdf : classeur.enAttente()) {
             ResultatTri r = trieur.trier(pdf.getFileName().toString(), Files.readAllBytes(pdf));
             r = classeur.ranger(r, pdf);
+            Provenance p = r.provenance();
             documents.enregistrerTri(r.rangeDans(), r.categorie(), statut(r), motifs(r),
-                    LocalDate.now(), Map.of("tri", r));
+                    LocalDate.now(), Map.of("tri", r), p.origine(), p.courrielId());
             resultats.add(r);
         }
         return resultats;

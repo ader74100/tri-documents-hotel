@@ -57,7 +57,7 @@ public class GenerationController {
                 }
             }
             if (erreur != null) {             // boîte mail injoignable : dépôt direct dans le dossier
-                classeur.deposer(d.nom(), d.pdf());
+                classeur.deposer(d.nom(), d.pdf(), ch.hotel.tri.tri.Provenance.de(ch.hotel.tri.tri.Provenance.GENERATION));
                 arrivee = "dépôt direct";
             }
             lot.add(Map.of("nom", d.nom(), "type", d.typeAttendu(), "description", d.description(),

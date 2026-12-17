@@ -59,7 +59,7 @@ public class ReceptionController {
             if (f.isEmpty() || nom == null || !nom.toLowerCase().endsWith(".pdf")) {
                 continue;
             }
-            classeur.deposer(nom, f.getBytes());
+            classeur.deposer(nom, f.getBytes(), ch.hotel.tri.tri.Provenance.de(ch.hotel.tri.tri.Provenance.DEPOT));
             n++;
         }
         r.addFlashAttribute("message", n == 0 ? "Aucun PDF reçu." : n + " PDF déposé(s) dans la boîte de réception.");

@@ -126,6 +126,10 @@ class GenerationTest {
                         .attribute("message", "20 e-mail(s) relevé(s), 20 PDF joint(s). 20 PDF trié(s) et rangé(s)."));
         assertThat(jdbc.sql("SELECT COUNT(*) FROM documents").query(Long.class).single()).isEqualTo(20);
         assertThat(jdbc.sql("SELECT COUNT(*) FROM courriels").query(Long.class).single()).isEqualTo(20);
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM documents WHERE provenance = 'e-mail' AND courriel_id IS NOT NULL")
+                .query(Long.class).single()).isEqualTo(20);
+        long docId = jdbc.sql("SELECT MIN(id) FROM documents").query(Long.class).single();
+        mvc.perform(get("/documents/" + docId)).andExpect(content().string(containsString("E-mail de")));
 
         // Une deuxième relève ne reprend pas les mêmes e-mails (marqués lus)
         mvc.perform(post("/boite-de-reception/relever"))

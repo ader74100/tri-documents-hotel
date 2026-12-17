@@ -107,9 +107,18 @@ class TriTest {
         assertThat(lignes).hasSize(8);
         assertThat(lignes.get(0)).containsEntry("fichier", "courrier/08-invitation-association.pdf").containsEntry("statut", "ok");
         assertThat(lignes.get(1)).containsEntry("type", "facture").containsEntry("statut", "à vérifier");
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM documents WHERE provenance = 'dossier'").query(Long.class).single())
+                .as("PDF copiés dans le dossier").isEqualTo(8);
 
         // Le menu « Factures » montre maintenant les 5 factures triées
         mvc.perform(get("/factures")).andExpect(content().string(containsString("03-rechnung-kaffee.pdf")));
+    }
+
+    @Test
+    void migrationAjouteLesColonnesManquantes() throws Exception {
+        jdbc.sql("ALTER TABLE documents DROP COLUMN provenance").update();
+        new ch.hotel.tri.document.Migration(jdbc).run(null);
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM documents WHERE provenance IS NULL").query(Long.class).single()).isZero();
     }
 
     @Test
@@ -157,5 +166,8 @@ class TriTest {
         boite.trierTout();
         assertThat(dossier.resolve("offres/offre.pdf")).exists();
         assertThat(dossier.resolve("offres/offre (2).pdf")).exists();
+        assertThat(dossier.resolve("offres/offre.pdf.provenance.json")).doesNotExist();
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM documents WHERE provenance = 'dépôt web'").query(Long.class).single())
+                .isEqualTo(2);
     }
 }

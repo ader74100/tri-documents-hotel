@@ -30,7 +30,7 @@ public class DocumentRepository {
      * Rien n'est effacé : un document déjà en base garde sa date de premier traitement.
      */
     public long enregistrerTri(String fichier, String type, String statut, List<String> motifs,
-                               java.time.LocalDate dateReception, Object fiche) {
+                               java.time.LocalDate dateReception, Object fiche, String provenance, Long courrielId) {
         LocalDateTime maintenant = LocalDateTime.now();
         String motifsJson = ecrire(motifs);
         String ficheJson = ecrire(fiche);
@@ -39,16 +39,17 @@ public class DocumentRepository {
         if (existant.isPresent()) {
             jdbc.sql("""
                     UPDATE documents SET type = :t, statut = :s, motifs = :m, date_reception = :r, fiche = :fi,
-                      mis_a_jour_le = :maj, retire_le = NULL WHERE id = :id""")
-                    .param("t", type).param("s", statut).param("m", motifsJson).param("r", dateReception)
+                      mis_a_jour_le = :maj, retire_le = NULL, provenance = :p, courriel_id = :c WHERE id = :id""")
+                    .param("p", provenance).param("c", courrielId).param("t", type).param("s", statut).param("m", motifsJson).param("r", dateReception)
                     .param("fi", ficheJson).param("maj", maintenant).param("id", existant.get()).update();
             return existant.get();
         }
         var cle = new org.springframework.jdbc.support.GeneratedKeyHolder();
         jdbc.sql("""
-                INSERT INTO documents (fichier, type, statut, motifs, date_reception, fiche, cree_le, mis_a_jour_le)
-                VALUES (:f, :t, :s, :m, :r, :fi, :maj, :maj)""")
-                .param("f", fichier).param("t", type).param("s", statut).param("m", motifsJson)
+                INSERT INTO documents (fichier, type, statut, motifs, date_reception, fiche, cree_le, mis_a_jour_le,
+                  provenance, courriel_id)
+                VALUES (:f, :t, :s, :m, :r, :fi, :maj, :maj, :p, :c)""")
+                .param("p", provenance).param("c", courrielId).param("f", fichier).param("t", type).param("s", statut).param("m", motifsJson)
                 .param("r", dateReception).param("fi", ficheJson).param("maj", maintenant)
                 .update(cle, "id");
         return cle.getKey().longValue();
@@ -60,6 +61,15 @@ public class DocumentRepository {
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** L'e-mail d'où vient un document (expéditeur, sujet, date de relève). */
+    public Optional<Map<String, Object>> courriel(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return jdbc.sql("SELECT id, expediteur, sujet, envoye_le, releve_le, pieces_jointes FROM courriels WHERE id = :id")
+                .param("id", id).query().listOfRows().stream().findFirst();
     }
 
     /** Documents encore présents dans le dossier, d'un type donné (null = tous). */
@@ -128,7 +138,8 @@ public class DocumentRepository {
                 rs.getBigDecimal("montant_ht"), rs.getBigDecimal("montant_tva"), rs.getBigDecimal("montant_ttc"),
                 rs.getString("iban"), rs.getBigDecimal("montant_qr"), rs.getString("reference"),
                 date(rs, "validite"), date(rs, "date_reception"), rs.getString("fiche"),
-                horodatage(rs, "cree_le"), horodatage(rs, "mis_a_jour_le"), horodatage(rs, "retire_le"));
+                horodatage(rs, "cree_le"), horodatage(rs, "mis_a_jour_le"), horodatage(rs, "retire_le"),
+                rs.getString("provenance"), (Long) rs.getObject("courriel_id", Long.class));
     }
 
     private List<String> motifs(String texte) {

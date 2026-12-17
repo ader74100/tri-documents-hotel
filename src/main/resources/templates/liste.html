@@ -19,6 +19,7 @@
         <th th:if="${type == 'offre'}">Valable jusqu'au</th>
         <th class="num" th:if="${type == null or type == 'facture' or type == 'offre'}">Montant</th>
         <th>Fichier</th>
+        <th>Provenance</th>
         <th>Remarques</th>
       </tr>
       </thead>
@@ -36,6 +37,7 @@
           <small th:if="${d.montant() != null}" th:text="${d.type == 'offre'} ? 'HT' : (${d.type == 'facture'} ? 'TTC' : '')"></small>
         </td>
         <td><a th:href="@{/documents/{id}(id=${d.id})}" th:text="${d.nom()}"></a></td>
+        <td th:text="${d.provenance} ?: '–'"></td>
         <td>
           <span th:if="${d.retire()}" th:text="'retiré du dossier le ' + ${@formats.horodatage(d.retireLe)}"></span>
           <span th:unless="${d.retire()}" th:text="${#strings.listJoin(d.motifs, ' ; ')}"></span>

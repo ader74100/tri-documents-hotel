@@ -41,6 +41,8 @@ public class Trieur {
                     "raison", Map.of("type", "string", "description", "Une phrase courte")),
             "required", List.of("categorie", "confiance", "raison"));
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(Trieur.class);
+
     private final Claude claude;
     private final double seuil;
     private final ObjectMapper json = new ObjectMapper();
@@ -62,10 +64,16 @@ public class Trieur {
         }
         try {
             String reponse = claude.json(INSTRUCTIONS + texte, null, SCHEMA, "low", 4096);
-            return interpreter(fichier, json.readTree(reponse));
+            ResultatTri r = interpreter(fichier, json.readTree(reponse));
+            if (!"ok".equals(r.motif())) {
+                LOG.warn("Tri incertain pour {} : {} (réponse de Claude : {})", fichier, r.motif(), reponse);
+            }
+            return r;
         } catch (ClaudeException e) {
+            LOG.warn("Tri impossible pour {} : {}", fichier, e.getMessage());
             return aTrier(fichier, e.getMessage());
         } catch (Exception e) {
+            LOG.warn("Réponse de Claude illisible pour {}", fichier, e);
             return aTrier(fichier, "réponse illisible : " + e.getMessage());
         }
     }

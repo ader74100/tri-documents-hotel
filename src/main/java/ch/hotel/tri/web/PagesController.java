@@ -85,6 +85,7 @@ public class PagesController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "document introuvable"));
         m.addAttribute("page", pagePour(d.type()));
         m.addAttribute("d", d);
+        m.addAttribute("courriel", documents.courriel(d.courrielId()).orElse(null));
         m.addAttribute("lignes", Document.OFFRE.equals(d.type()) ? documents.lignes(id) : List.of());
         return "fiche";
     }

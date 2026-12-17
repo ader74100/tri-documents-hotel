@@ -50,13 +50,29 @@ public class Classeur {
         }
     }
 
-    /** Dépose un PDF reçu par la page web dans la boîte de réception (sans écraser). */
-    public Path deposer(String nom, byte[] contenu) throws IOException {
+    /** Dépose un PDF dans la boîte de réception (sans écraser) et note sa provenance à côté. */
+    public Path deposer(String nom, byte[] contenu, Provenance provenance) throws IOException {
         Files.createDirectories(racine);
         String propre = Path.of(nom).getFileName().toString().replaceAll("[\\\\/:*?\"<>|]", "_");
         Path cible = cheminLibre(racine, propre);
         Files.write(cible, contenu);
+        json.writeValue(fichierProvenance(cible).toFile(), provenance);
         return cible;
+    }
+
+    /** Fichier qui accompagne un PDF en attente : nom.pdf.provenance.json */
+    static Path fichierProvenance(Path pdf) {
+        return pdf.resolveSibling(pdf.getFileName() + ".provenance.json");
+    }
+
+    /** Provenance d'un PDF en attente ; sans fichier de provenance, il a été copié dans le dossier. */
+    Provenance lireProvenance(Path pdf) {
+        Path f = fichierProvenance(pdf);
+        try {
+            return Files.exists(f) ? json.readValue(f.toFile(), Provenance.class) : Provenance.de(Provenance.DOSSIER);
+        } catch (IOException e) {
+            return Provenance.de(Provenance.DOSSIER);
+        }
     }
 
     /** Range le PDF dans son sous-dossier et écrit à côté le JSON du tri. */
@@ -66,7 +82,9 @@ public class Classeur {
         Path cible = cheminLibre(dossier, source.getFileName().toString());
         deplacer(source, cible);
         String relatif = racine.relativize(cible).toString().replace('\\', '/');
-        ResultatTri range = r.avecRangement(relatif);
+        Provenance provenance = lireProvenance(source);
+        Files.deleteIfExists(fichierProvenance(source));
+        ResultatTri range = r.avecRangement(relatif, provenance);
         Map<String, Object> fiche = new LinkedHashMap<>();
         fiche.put("tri", range);
         json.writeValue(json(cible).toFile(), fiche);
