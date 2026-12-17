@@ -136,6 +136,22 @@ class TriTest {
     }
 
     @Test
+    void titreRechnungClasseEnFacture() throws IOException {
+        FauxClaude.forcer = "{\"categorie\":\"incertain\",\"confiance\":0.4,\"raison\":\"document en allemand\"}";
+        ResultatTri r = trieur.trier("x.pdf", exemple("03-rechnung-kaffee.pdf"));
+        assertThat(r.categorie()).isEqualTo("facture");
+        assertThat(r.motif()).isEqualTo("ok");
+        assertThat(r.raison()).contains("titre « Rechnung » : classé en facture");
+        // un rappel (Mahnung) n'est pas concerné, ni un document sans ce titre
+        ResultatTri rappel = Trieur.titreFacture(new ResultatTri("y.pdf", "à trier à la main", "incertain", 0.3, "", "?", null),
+                "Hotel\nRechnung Nr. 12 – Mahnung\n");
+        assertThat(rappel.categorie()).isEqualTo("à trier à la main");
+        ResultatTri sans = Trieur.titreFacture(new ResultatTri("z.pdf", "à trier à la main", "incertain", 0.3, "", "?", null),
+                "Einladung\ngemäss Rechnung vom Mai\n");
+        assertThat(sans.categorie()).isEqualTo("à trier à la main");
+    }
+
+    @Test
     void incertain() throws IOException {
         FauxClaude.forcer = "{\"categorie\":\"incertain\",\"confiance\":0.9,\"raison\":\"?\"}";
         assertThat(trieur.trier("x.pdf", exemple("08-invitation-association.pdf")).motif())

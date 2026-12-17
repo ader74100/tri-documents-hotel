@@ -43,7 +43,7 @@
           "parameters": [
             {
               "name": "nombre",
-              "value": "={{ $json.body && $json.body.nombre ? $json.body.nombre : 20 }}"
+              "value": "={{ $json.body && $json.body.nombre !== undefined && $json.body.nombre !== null && $json.body.nombre !== \"\" ? $json.body.nombre : 20 }}"
             }
           ]
         },
@@ -97,7 +97,16 @@
           "timeout": 600000
         },
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limite",
+              "value": "={{ (($('Lancer depuis le site').isExecuted ? $('Lancer depuis le site').first().json.body : {}) || {}).limite || 0 }}"
+            }
+          ]
+        }
       },
       "name": "3. PDF en attente",
       "type": "n8n-nodes-base.httpRequest",

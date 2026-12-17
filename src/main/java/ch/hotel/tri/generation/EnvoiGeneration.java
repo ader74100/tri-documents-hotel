@@ -29,14 +29,18 @@ public class EnvoiGeneration {
         this.messagerie = messagerie;
     }
 
+    /** Génère et envoie {@code nombre} documents (0 = aucun : on traite seulement ceux en attente). */
     public Bilan generer(int nombre) throws IOException {
-        int n = Math.max(1, Math.min(nombre, 100));
+        int n = Math.max(0, Math.min(nombre, 100));
         List<Map<String, String>> lot = new ArrayList<>();
         Map<String, Integer> parType = new LinkedHashMap<>();
         parType.put("facture", 0);
         parType.put("offre", 0);
         parType.put("courrier", 0);
         String erreur = null;
+        if (n == 0) {
+            return new Bilan(lot, parType, null);
+        }
         for (DocumentGenere d : generateur.generer(n, LocalDate.now())) {
             String arrivee = "e-mail";
             if (erreur == null) {

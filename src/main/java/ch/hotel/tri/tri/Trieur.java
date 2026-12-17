@@ -26,6 +26,7 @@ public class Trieur {
             - facture : demande de paiement (Facture, Rechnung, Fattura, Invoice) pour des biens ou services déjà livrés, avec un numéro de facture et un total à payer, souvent un bulletin de paiement QR.
             - offre : proposition de prix (offre, devis, Angebot, Offerta, quote) pour un achat futur, avec une date de validité.
             - courrier : tout le reste (invitation, lettre, information, publicité, rappel...). Un courrier qui mentionne un montant sans le réclamer n'est pas une facture.
+            - Un document dont le titre est « Rechnung » (facture en allemand), « Facture », « Fattura » ou « Invoice » est une facture.
             - incertain : si tu ne peux pas trancher.
             Donne aussi ta confiance entre 0 et 1, et une raison courte en français.
 
@@ -64,7 +65,7 @@ public class Trieur {
         }
         try {
             String reponse = claude.json(INSTRUCTIONS + texte, null, SCHEMA, "low", 4096);
-            ResultatTri r = interpreter(fichier, json.readTree(reponse));
+            ResultatTri r = titreFacture(interpreter(fichier, json.readTree(reponse)), texte);
             if (!"ok".equals(r.motif())) {
                 LOG.warn("Tri incertain pour {} : {} (réponse de Claude : {})", fichier, r.motif(), reponse);
             }
@@ -94,6 +95,30 @@ public class Trieur {
             motif = "ok";
         }
         return new ResultatTri(fichier, categorie, choix, confiance, raison, motif, null);
+    }
+
+    /** Titre de facture en langue étrangère (Rechnung, Fattura, Invoice) en tête de document, hors rappel. */
+    static final java.util.regex.Pattern TITRE_FACTURE = java.util.regex.Pattern.compile(
+            "(?im)^\\s*(rechnung|fattura|invoice)\\b(?!.*\\b(mahnung|rappel|sollecito|reminder)\\b)");
+
+    /**
+     * Règle de Redah : un document « à trier » dont le titre est « Rechnung » (ou Fattura,
+     * Invoice) dans ses premières lignes est une facture.
+     */
+    public static ResultatTri titreFacture(ResultatTri r, String texte) {
+        if (!Document.A_TRIER.equals(r.categorie()) || texte == null) {
+            return r;
+        }
+        String debut = texte.lines().limit(15).collect(java.util.stream.Collectors.joining("\n"));
+        var m = TITRE_FACTURE.matcher(debut);
+        if (!m.find()) {
+            return r;
+        }
+        String mot = m.group(1);
+        mot = mot.substring(0, 1).toUpperCase() + mot.substring(1).toLowerCase();
+        String raison = (r.raison() == null || r.raison().isBlank() ? "" : r.raison() + " ; ")
+                + "titre « " + mot + " » : classé en facture";
+        return new ResultatTri(r.fichier(), Document.FACTURE, r.choixModele(), r.confiance(), raison, "ok", null);
     }
 
     private static ResultatTri aTrier(String fichier, String motif) {

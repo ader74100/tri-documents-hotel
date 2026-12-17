@@ -51,9 +51,12 @@ public class ApiController {
 
     /** 3. Liste des PDF en attente de tri. */
     @GetMapping("/en-attente")
-    public Map<String, Object> enAttente() throws IOException {
-        var noms = classeur.nomsEnAttente();
+    public Map<String, Object> enAttente(@RequestParam(defaultValue = "0") int limite) throws IOException {
+        var tous = classeur.nomsEnAttente();
+        // limite > 0 : seulement les premiers PDF en attente (les autres restent pour plus tard)
+        var noms = limite > 0 && limite < tous.size() ? tous.subList(0, limite) : tous;
         Map<String, Object> r = new LinkedHashMap<>();
+        r.put("total", tous.size());
         r.put("nombre", noms.size());
         r.put("fichiers", noms);
         return r;

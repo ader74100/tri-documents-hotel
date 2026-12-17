@@ -16,16 +16,22 @@
         <a class="bouton" th:href="${editeur}" target="_blank">Ouvrir n8n</a>
         <a class="bouton secondaire" th:href="${executions}" target="_blank">Voir les exécutions</a>
       </p>
-      <form method="post" th:action="@{/automatisation/n8n/lancer}">
-        <label>Nombre de documents <input type="number" name="nombre" value="20" min="1" max="100"></label>
-        <button type="submit">Lancer le processus dans n8n</button>
+      <form method="post" th:action="@{/automatisation/n8n/lancer}" class="action">
+        <input type="hidden" name="nombre" value="0">
+        <label>Traiter <input type="number" name="limite" value="5" min="1" max="1000"> documents en attente</label>
+        <button type="submit">Traiter les documents en attente</button>
+        <span class="note" th:text="|${enAttente} PDF en attente. Aucun nouveau document n'est généré ; un PDF = 1 à 2 appels Claude.|"></span>
+      </form>
+      <form method="post" th:action="@{/automatisation/n8n/lancer}" class="action">
+        <label>Générer <input type="number" name="nombre" value="20" min="1" max="100"> nouveaux documents de test</label>
+        <button type="submit" class="secondaire">Générer puis traiter</button>
       </form>
     </section>
 
     <h2>Le workflow « Traitement des documents de l'hôtel »</h2>
     <ol class="etapes">
       <li><strong>Déclencheur</strong> : bouton ci-dessus (webhook) ou « Execute workflow » dans n8n.</li>
-      <li><strong>Générer</strong> les documents : ils partent par e-mail à la boîte de l'hôtel. <code>POST /api/generer</code></li>
+      <li><strong>Générer</strong> les documents (sauf avec « Traiter seulement les documents en attente ») : ils partent par e-mail à la boîte de l'hôtel. <code>POST /api/generer</code></li>
       <li><strong>Relever</strong> la boîte mail : les PDF joints arrivent dans la boîte de réception. <code>POST /api/relever</code></li>
       <li><strong>Lister</strong> les PDF en attente, puis un élément n8n par PDF. <code>GET /api/en-attente</code></li>
       <li><strong>Trier</strong> chaque PDF avec Claude, le ranger et l'enregistrer dans MySQL. <code>POST /api/trier</code></li>

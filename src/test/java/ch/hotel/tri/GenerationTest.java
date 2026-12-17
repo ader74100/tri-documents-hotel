@@ -151,6 +151,13 @@ class GenerationTest {
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.erreur").doesNotExist());
         mvc.perform(post("/api/relever")).andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.pdfs").value(5));
+        // nombre=0 : rien de généré ; limite : seulement les premiers PDF en attente
+        mvc.perform(post("/api/generer").param("nombre", "0")).andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.documents.length()").value(0));
+        String limite = mvc.perform(get("/api/en-attente").param("limite", "2")).andReturn().getResponse().getContentAsString();
+        assertThat(json.readTree(limite).get("fichiers")).hasSize(2);
+        assertThat(json.readTree(limite).get("total").asInt()).isEqualTo(5);
+        mvc.perform(get("/automatisation/n8n")).andExpect(content().string(containsString("5 PDF en attente")));
         String attente = mvc.perform(get("/api/en-attente")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         var fichiers = json.readTree(attente).get("fichiers");

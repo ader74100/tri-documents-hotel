@@ -21,19 +21,23 @@ public class AutomatisationController {
 
     private final String interne;
     private final String navigateur;
+    private final ch.hotel.tri.tri.Classeur classeur;
     private final HttpClient http = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)   // n8n ferme la connexion si Java tente HTTP/2
             .connectTimeout(Duration.ofSeconds(5)).build();
 
     public AutomatisationController(@Value("${tri.n8n.interne}") String interne,
-                                    @Value("${tri.n8n.navigateur}") String navigateur) {
+                                    @Value("${tri.n8n.navigateur}") String navigateur,
+                                    ch.hotel.tri.tri.Classeur classeur) {
+        this.classeur = classeur;
         this.interne = interne;
         this.navigateur = navigateur;
     }
 
     @GetMapping("/automatisation/n8n")
-    public String page(Model m) {
+    public String page(Model m) throws java.io.IOException {
         m.addAttribute("page", "n8n");
+        m.addAttribute("enAttente", classeur.nomsEnAttente().size());
         m.addAttribute("editeur", navigateur);
         m.addAttribute("executions", navigateur + "/home/executions");
         return "n8n";
@@ -41,13 +45,15 @@ public class AutomatisationController {
 
     /** Lance le workflow n8n par son webhook ; n8n répond tout de suite et travaille ensuite. */
     @PostMapping("/automatisation/n8n/lancer")
-    public String lancer(@RequestParam(defaultValue = "20") int nombre, RedirectAttributes r) {
-        int n = Math.max(1, Math.min(nombre, 100));
+    public String lancer(@RequestParam(defaultValue = "20") int nombre, @RequestParam(defaultValue = "0") int limite,
+                         RedirectAttributes r) {
+        int max = Math.max(0, Math.min(limite, 1000));
+        int n = Math.max(0, Math.min(nombre, 100));
         try {
             HttpRequest req = HttpRequest.newBuilder(URI.create(interne + WEBHOOK))
                     .timeout(Duration.ofSeconds(15))
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString("{\"nombre\": " + n + "}"))
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"nombre\": " + n + ", \"limite\": " + max + "}"))
                     .build();
             HttpResponse<String> rep;
             try {
@@ -57,8 +63,10 @@ public class AutomatisationController {
                 rep = http.send(req, HttpResponse.BodyHandlers.ofString());
             }
             if (rep.statusCode() / 100 == 2) {
-                r.addFlashAttribute("message", "Processus lancé dans n8n pour " + n
-                        + " documents. Suivez-le dans l'onglet Executions de n8n.");
+                r.addFlashAttribute("message", (n == 0
+                        ? "Traitement de " + (max > 0 ? "au plus " + max : "tous les") + " documents en attente lancé dans n8n, sans en générer de nouveaux."
+                        : "Processus lancé dans n8n pour " + n + " nouveaux documents.")
+                        + " Suivez-le dans l'onglet Executions de n8n.");
             } else if (rep.statusCode() == 404) {
                 r.addFlashAttribute("erreur", "n8n ne connaît pas encore le webhook : ouvrez le workflow "
                         + "« Traitement des documents de l'hôtel » dans n8n et activez-le (publier).");
