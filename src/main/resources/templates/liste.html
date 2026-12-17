@@ -24,7 +24,7 @@
       </tr>
       </thead>
       <tbody>
-      <tr th:each="d : ${documents}" class="cliquable" th:classappend="${d.retire()} ? 'retire'"
+      <tr th:each="d : ${documents}" class="cliquable" th:classappend="${d.retire()} ? 'retire' : (${d.nonOuvert()} ? 'non-ouvert')"
           th:data-href="@{/documents/{id}(id=${d.id})}">
         <td><span class="badge" th:classappend="${d.aVerifier()} ? 'averifier' : 'ok'" th:text="${d.statut}"></span></td>
         <td th:if="${type == null}"><span class="badge" th:classappend="${d.type == 'facture'} ? 'facture' : (${d.type == 'offre'} ? 'offre' : (${d.type == 'courrier'} ? 'autre' : 'manuel'))" th:text="${d.type}"></span></td>

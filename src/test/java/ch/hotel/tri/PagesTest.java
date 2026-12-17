@@ -113,6 +113,18 @@ class PagesTest {
     }
 
     @Test
+    void compteurDesDocumentsPasEncoreOuverts() throws Exception {
+        mvc.perform(get("/")).andExpect(content().string(containsString("Factures<span class=\"non-ouverts\" title=\"pas encore ouverts\"> (3)</span>")))
+                .andExpect(content().string(containsString("Offres<span class=\"non-ouverts\" title=\"pas encore ouverts\"> (1)</span>")));
+        mvc.perform(get("/factures")).andExpect(content().string(containsString("non-ouvert")));
+        mvc.perform(get("/documents/5")).andExpect(status().isOk());
+        mvc.perform(get("/documents/5")).andExpect(status().isOk());
+        mvc.perform(get("/")).andExpect(content().string(containsString("pas encore ouverts\"> (2)</span>")));
+        mvc.perform(get("/documents/7"));
+        mvc.perform(get("/offres")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("Offres<span class=\"non-ouverts\""))));
+    }
+
+    @Test
     void documentInconnu() throws Exception {
         mvc.perform(get("/documents/999")).andExpect(status().isNotFound());
     }

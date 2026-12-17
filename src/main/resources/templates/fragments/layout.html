@@ -23,9 +23,9 @@
   <a th:href="@{/a-trier}" th:classappend="${page == 'a-trier'} ? 'actif'">À trier à la main</a>
 
   <div class="menu-groupe">Documents</div>
-  <a th:href="@{/factures}" th:classappend="${page == 'factures'} ? 'actif'">Factures</a>
-  <a th:href="@{/offres}" th:classappend="${page == 'offres'} ? 'actif'">Offres</a>
-  <a th:href="@{/courrier}" th:classappend="${page == 'courrier'} ? 'actif'">Courrier</a>
+  <a th:href="@{/factures}" th:classappend="${page == 'factures'} ? 'actif'">Factures<span class="non-ouverts" title="pas encore ouverts" th:if="${nonOuvertsFactures != null and nonOuvertsFactures > 0}" th:text="| (${nonOuvertsFactures})|"></span></a>
+  <a th:href="@{/offres}" th:classappend="${page == 'offres'} ? 'actif'">Offres<span class="non-ouverts" title="pas encore ouverts" th:if="${nonOuvertsOffres != null and nonOuvertsOffres > 0}" th:text="| (${nonOuvertsOffres})|"></span></a>
+  <a th:href="@{/courrier}" th:classappend="${page == 'courrier'} ? 'actif'">Courrier<span class="non-ouverts" title="pas encore ouverts" th:if="${nonOuvertsCourrier != null and nonOuvertsCourrier > 0}" th:text="| (${nonOuvertsCourrier})|"></span></a>
   <a th:href="@{/historique}" th:classappend="${page == 'historique'} ? 'actif'">Historique</a>
 
   <div class="menu-groupe">Administration</div>

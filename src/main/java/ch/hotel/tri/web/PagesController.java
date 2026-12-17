@@ -16,15 +16,17 @@ import org.springframework.web.server.ResponseStatusException;
 public class PagesController {
 
     private final DocumentRepository documents;
+    private final ch.hotel.tri.tri.Classeur classeur;
     private final String modele;
     private final double seuil;
     private final boolean cleClaude;
 
-    public PagesController(DocumentRepository documents,
+    public PagesController(DocumentRepository documents, ch.hotel.tri.tri.Classeur classeur,
                            @Value("${tri.claude.modele}") String modele,
                            @Value("${tri.seuil-confiance}") double seuil,
                            @Value("${ANTHROPIC_API_KEY:}") String cle) {
         this.documents = documents;
+        this.classeur = classeur;
         this.modele = modele;
         this.seuil = seuil;
         this.cleClaude = cle != null && !cle.isBlank() && !cle.startsWith("sk-ant-...");
@@ -85,9 +87,29 @@ public class PagesController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "document introuvable"));
         m.addAttribute("page", pagePour(d.type()));
         m.addAttribute("d", d);
+        documents.marquerOuvert(id);
         m.addAttribute("courriel", documents.courriel(d.courrielId()).orElse(null));
         m.addAttribute("lignes", Document.OFFRE.equals(d.type()) ? documents.lignes(id) : List.of());
         return "fiche";
+    }
+
+    /** Le PDF lui-même, affiché dans le navigateur. */
+    @GetMapping("/documents/{id}/pdf")
+    public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> pdf(@PathVariable long id)
+            throws java.io.IOException {
+        Document d = documents.parId(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "document introuvable"));
+        java.nio.file.Path racine = classeur.racine().normalize();
+        java.nio.file.Path f = racine.resolve(d.fichier()).normalize();
+        if (!f.startsWith(racine) || !java.nio.file.Files.isRegularFile(f)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "PDF introuvable dans le dossier");
+        }
+        documents.marquerOuvert(id);
+        return org.springframework.http.ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .header("Content-Disposition", org.springframework.http.ContentDisposition.inline()
+                        .filename(f.getFileName().toString(), java.nio.charset.StandardCharsets.UTF_8).build().toString())
+                .body(new org.springframework.core.io.FileSystemResource(f));
     }
 
     @GetMapping("/parametres")

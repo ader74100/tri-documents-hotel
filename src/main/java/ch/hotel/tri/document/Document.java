@@ -28,7 +28,13 @@ public record Document(
         LocalDateTime misAJourLe,
         LocalDateTime retireLe,
         String provenance,      // e-mail | dépôt web | dossier | génération (null : avant la V3)
-        Long courrielId) {
+        Long courrielId,
+        LocalDateTime ouvertLe) {
+
+    /** Pas encore ouvert : ni la fiche ni le PDF n'ont été consultés. */
+    public boolean nonOuvert() {
+        return ouvertLe == null;
+    }
 
     public static final String FACTURE = "facture";
     public static final String OFFRE = "offre";

@@ -75,3 +75,9 @@ label input[type=number] { width: 5rem; margin-left: .4rem; padding: .4rem; bord
 .table-defile table { font-size: .85rem; white-space: nowrap; }
 .table-defile td.long { white-space: normal; min-width: 18rem; }
 .tuile-active { outline: 2px solid #1f2937; }
+.non-ouverts { font-weight: 700; color: #fbbf24; }
+tr.non-ouvert td { font-weight: 600; }
+tr.non-ouvert td:first-child { box-shadow: inset 3px 0 0 #2563eb; }
+.non-ouverts { font-weight: 700; color: #fbbf24; }
+tr.non-ouvert td { font-weight: 600; }
+tr.non-ouvert td:first-child { box-shadow: inset 3px 0 0 #2563eb; }

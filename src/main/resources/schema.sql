@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS documents (
     retire_le DATETIME,
     provenance VARCHAR(30),
     courriel_id INTEGER,
+    ouvert_le DATETIME,
     PRIMARY KEY (id),
     UNIQUE (fichier)
 );

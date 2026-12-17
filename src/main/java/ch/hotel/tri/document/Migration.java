@@ -16,6 +16,7 @@ public class Migration implements ApplicationRunner {
     static final String[][] COLONNES_DOCUMENTS = {
             {"provenance", "VARCHAR(30)"},
             {"courriel_id", "INTEGER"},
+            {"ouvert_le", "DATETIME"},
     };
 
     private final JdbcClient jdbc;

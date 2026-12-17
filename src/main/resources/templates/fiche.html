@@ -20,7 +20,7 @@
 
     <section class="carte">
       <dl>
-        <dt>Fichier</dt><dd th:text="${d.fichier}"></dd>
+        <dt>Fichier</dt><dd><a th:href="@{/documents/{id}/pdf(id=${d.id})}" target="_blank" th:text="${d.fichier}"></a> (ouvrir le PDF)</dd>
         <dt>Provenance</dt><dd th:text="${d.provenance} ?: 'inconnue (traité avant la V3)'"></dd>
         <th:block th:if="${courriel != null}">
           <dt>E-mail de</dt><dd th:text="${courriel.get('expediteur')}"></dd>

@@ -110,6 +110,12 @@ class TriTest {
         assertThat(jdbc.sql("SELECT COUNT(*) FROM documents WHERE provenance = 'dossier'").query(Long.class).single())
                 .as("PDF copiés dans le dossier").isEqualTo(8);
 
+        // Ouvrir le PDF d'un document le marque comme ouvert
+        long id = jdbc.sql("SELECT id FROM documents WHERE fichier = 'factures/03-rechnung-kaffee.pdf'").query(Long.class).single();
+        mvc.perform(get("/documents/" + id + "/pdf")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/pdf"));
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM documents WHERE ouvert_le IS NOT NULL").query(Long.class).single()).isEqualTo(1);
+
         // Le menu « Factures » montre maintenant les 5 factures triées
         mvc.perform(get("/factures")).andExpect(content().string(containsString("03-rechnung-kaffee.pdf")));
     }

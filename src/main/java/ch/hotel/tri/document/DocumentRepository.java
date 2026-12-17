@@ -63,6 +63,24 @@ public class DocumentRepository {
         }
     }
 
+    /** Note qu'un document a été ouvert (la première fois seulement). */
+    public void marquerOuvert(long id) {
+        jdbc.sql("UPDATE documents SET ouvert_le = :t WHERE id = :id AND ouvert_le IS NULL")
+                .param("t", LocalDateTime.now()).param("id", id).update();
+    }
+
+    /** Nombre de documents pas encore ouverts, par type (documents encore dans le dossier). */
+    public Map<String, Long> nonOuverts() {
+        Map<String, Long> n = new LinkedHashMap<>();
+        for (String t : List.of(Document.FACTURE, Document.OFFRE, Document.COURRIER, Document.A_TRIER)) {
+            n.put(t, 0L);
+        }
+        jdbc.sql("SELECT type, COUNT(*) AS n FROM documents WHERE retire_le IS NULL AND ouvert_le IS NULL GROUP BY type")
+                .query((rs, i) -> Map.entry(rs.getString("type"), rs.getLong("n"))).list()
+                .forEach(e -> n.put(e.getKey(), e.getValue()));
+        return n;
+    }
+
     /** L'e-mail d'où vient un document (expéditeur, sujet, date de relève). */
     public Optional<Map<String, Object>> courriel(Long id) {
         if (id == null) {
@@ -139,7 +157,8 @@ public class DocumentRepository {
                 rs.getString("iban"), rs.getBigDecimal("montant_qr"), rs.getString("reference"),
                 date(rs, "validite"), date(rs, "date_reception"), rs.getString("fiche"),
                 horodatage(rs, "cree_le"), horodatage(rs, "mis_a_jour_le"), horodatage(rs, "retire_le"),
-                rs.getString("provenance"), (Long) rs.getObject("courriel_id", Long.class));
+                rs.getString("provenance"), (Long) rs.getObject("courriel_id", Long.class),
+                horodatage(rs, "ouvert_le"));
     }
 
     private List<String> motifs(String texte) {
