@@ -128,6 +128,8 @@ public class PagesController {
         m.addAttribute("documents", documents.actuels(type));
         if (Document.FACTURE.equals(type)) {
             m.addAttribute("nonLues", documents.facturesNonLues().size());
+        } else if (Document.OFFRE.equals(type)) {
+            m.addAttribute("nonLues", documents.offresNonLues().size());
         }
         return "liste";
     }

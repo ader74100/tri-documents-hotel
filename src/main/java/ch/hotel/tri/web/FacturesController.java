@@ -7,14 +7,25 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Étape 3 : lire les factures depuis le site. */
+/** Étapes 3 et 4 : lire les factures et les offres depuis le site. */
 @Controller
 public class FacturesController {
 
     private final LectureFactures lecture;
+    private final ch.hotel.tri.offre.LectureOffres offres;
 
-    public FacturesController(LectureFactures lecture) {
+    public FacturesController(LectureFactures lecture, ch.hotel.tri.offre.LectureOffres offres) {
         this.lecture = lecture;
+        this.offres = offres;
+    }
+
+    @PostMapping("/offres/lire")
+    public String lireOffres(RedirectAttributes r) throws IOException {
+        var resultats = offres.lireNonLues();
+        long ok = resultats.stream().filter(x -> "ok".equals(x.statut())).count();
+        r.addFlashAttribute("message", resultats.isEmpty() ? "Aucune offre à lire."
+                : resultats.size() + " offre(s) lue(s) : " + ok + " ok, " + (resultats.size() - ok) + " à vérifier.");
+        return "redirect:/offres";
     }
 
     @PostMapping("/factures/lire")
@@ -30,8 +41,13 @@ public class FacturesController {
     @PostMapping("/documents/{id}/lire")
     public String relire(@PathVariable long id, RedirectAttributes r) throws IOException {
         var res = lecture.lire(id);
-        r.addFlashAttribute("message", res.isEmpty() ? "Ce document n'est pas une facture."
-                : "Facture relue : " + res.get().statut() + ".");
+        if (res.isPresent()) {
+            r.addFlashAttribute("message", "Facture relue : " + res.get().statut() + ".");
+        } else {
+            var o = offres.lire(id);
+            r.addFlashAttribute("message", o.isEmpty() ? "Ce document n'est ni une facture ni une offre."
+                    : "Offre relue : " + o.get().statut() + ".");
+        }
         return "redirect:/documents/" + id;
     }
 }

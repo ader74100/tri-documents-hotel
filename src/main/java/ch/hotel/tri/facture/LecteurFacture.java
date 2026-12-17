@@ -79,12 +79,12 @@ public class LecteurFacture {
         return new LectureFacture(qr, ext, erreurs);
     }
 
-    static String texte(JsonNode r, String champ) {
+    public static String texte(JsonNode r, String champ) {
         JsonNode v = r.get(champ);
         return v == null || v.isNull() || v.asText().isBlank() ? null : v.asText().strip();
     }
 
-    static BigDecimal nombre(JsonNode r, String champ) {
+    public static BigDecimal nombre(JsonNode r, String champ) {
         JsonNode v = r.get(champ);
         return v == null || !v.isNumber() ? null : v.decimalValue().setScale(2, java.math.RoundingMode.HALF_UP);
     }

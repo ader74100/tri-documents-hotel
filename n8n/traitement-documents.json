@@ -147,23 +147,12 @@
     },
     {
       "parameters": {},
-      "name": "Offre → lire (étape 4)",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        1700,
-        40
-      ],
-      "id": "b617728f-f0db-5179-b7ea-e9d4d3612682"
-    },
-    {
-      "parameters": {},
       "name": "Courrier rangé",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
         1700,
-        160
+        320
       ],
       "id": "bbc1fe00-f274-53b4-a7a4-098615ebb937"
     },
@@ -174,7 +163,7 @@
       "typeVersion": 1,
       "position": [
         1700,
-        280
+        440
       ],
       "id": "74d99f27-78dc-5462-b3e9-e34c592e953d"
     },
@@ -231,6 +220,60 @@
         0
       ],
       "id": "8c81be83-cda7-57a9-a9e1-d581d4f32513"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://app:8000/api/offres/{{ $json.documentId }}/lire",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "name": "6. Lire l'offre (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        160
+      ],
+      "id": "94f8b878-58b9-5807-9d4a-9374c537f58f"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $json.statut === 'ok' ? 0 : 1 }}"
+      },
+      "name": "Contrôle de l'offre",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1960,
+        160
+      ],
+      "id": "5be24e1c-44a1-5b90-b294-70b77b1205a9"
+    },
+    {
+      "parameters": {},
+      "name": "Offre ok",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        100
+      ],
+      "id": "3b7fd250-da6c-5492-b90a-b05bc2556264"
+    },
+    {
+      "parameters": {},
+      "name": "Offre à vérifier",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        220
+      ],
+      "id": "32aa9924-9b77-5177-aeca-de8683cab2ef"
     }
   ],
   "connections": {
@@ -322,7 +365,7 @@
         ],
         [
           {
-            "node": "Offre → lire (étape 4)",
+            "node": "6. Lire l'offre (Claude)",
             "type": "main",
             "index": 0
           }
@@ -366,6 +409,35 @@
         [
           {
             "node": "Facture à vérifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. Lire l'offre (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Contrôle de l'offre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrôle de l'offre": {
+      "main": [
+        [
+          {
+            "node": "Offre ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Offre à vérifier",
             "type": "main",
             "index": 0
           }

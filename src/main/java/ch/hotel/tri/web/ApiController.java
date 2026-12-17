@@ -26,10 +26,12 @@ public class ApiController {
     private final BoiteDeReception boite;
     private final Classeur classeur;
     private final ch.hotel.tri.facture.LectureFactures factures;
+    private final ch.hotel.tri.offre.LectureOffres offres;
 
     public ApiController(EnvoiGeneration envoi, BoiteDeReception boite, Classeur classeur,
-                         ch.hotel.tri.facture.LectureFactures factures) {
+                         ch.hotel.tri.facture.LectureFactures factures, ch.hotel.tri.offre.LectureOffres offres) {
         this.factures = factures;
+        this.offres = offres;
         this.envoi = envoi;
         this.boite = boite;
         this.classeur = classeur;
@@ -88,6 +90,20 @@ public class ApiController {
         m.put("motifs", r.motifs());
         m.put("qr", l.qr());
         m.put("extraction", l.extraction());
+        return m;
+    }
+
+    /** 6. Lire une offre : Claude, contrôles (somme des lignes, validité), statut. */
+    @PostMapping("/offres/{id}/lire")
+    public Map<String, Object> lireOffre(@org.springframework.web.bind.annotation.PathVariable long id) throws IOException {
+        var r = offres.lire(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "offre inconnue : " + id));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("documentId", r.documentId());
+        m.put("fichier", r.fichier());
+        m.put("statut", r.statut());
+        m.put("motifs", r.motifs());
+        m.put("extraction", r.lecture().extraction());
         return m;
     }
 }

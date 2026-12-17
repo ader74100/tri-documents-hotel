@@ -123,8 +123,8 @@ public class BoiteDeReception {
 
     static List<String> motifs(ResultatTri r) {
         return switch (r.categorie()) {
-            case Document.FACTURE -> List.of("facture pas encore lue (étape 3)");
-            case Document.OFFRE -> List.of("offre pas encore lue (étape 4)");
+            case Document.FACTURE -> List.of("facture pas encore lue");
+            case Document.OFFRE -> List.of("offre pas encore lue");
             case Document.COURRIER -> List.of();
             default -> List.of("à classer à la main : " + r.motif());
         };

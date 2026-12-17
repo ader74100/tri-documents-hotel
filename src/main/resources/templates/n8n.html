@@ -29,7 +29,7 @@
       <li><strong>Relever</strong> la boîte mail : les PDF joints arrivent dans la boîte de réception. <code>POST /api/relever</code></li>
       <li><strong>Lister</strong> les PDF en attente, puis un élément n8n par PDF. <code>GET /api/en-attente</code></li>
       <li><strong>Trier</strong> chaque PDF avec Claude, le ranger et l'enregistrer dans MySQL. <code>POST /api/trier</code></li>
-      <li><strong>Aiguiller</strong> selon la catégorie : facture → lecture (étape 3), offre → lecture (étape 4),
+      <li><strong>Aiguiller</strong> selon la catégorie : facture → lecture (QR + Claude), offre → lecture (Claude),
         courrier rangé, ou à trier à la main.</li>
     </ol>
     <p class="note">Première ouverture de n8n : créez le compte propriétaire (local, sur votre PC).

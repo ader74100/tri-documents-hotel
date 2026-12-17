@@ -93,6 +93,41 @@ public class DocumentRepository {
                 .param("maj", LocalDateTime.now()).param("id", id).update();
     }
 
+    /** Offres encore dans le dossier et pas encore lues (étape 4). */
+    public List<Document> offresNonLues() {
+        return jdbc.sql("""
+                SELECT * FROM documents WHERE type = 'offre' AND retire_le IS NULL AND montant_ht IS NULL
+                  AND validite IS NULL AND (fiche IS NULL OR fiche NOT LIKE '%"lecture"%') ORDER BY id""")
+                .query(this::document).list();
+    }
+
+    /** Enregistre la lecture d'une offre et remplace ses lignes. */
+    public void enregistrerOffre(long id, ch.hotel.tri.offre.LectureOffre l, String statut,
+                                 List<String> motifs, String ficheJson) {
+        var e = l.extraction();
+        jdbc.sql("""
+                UPDATE documents SET fournisseur = :fo, date_document = :d, validite = :v, montant_ht = :ht,
+                  statut = :s, motifs = :m, fiche = :fi, mis_a_jour_le = :maj WHERE id = :id""")
+                .param("fo", e == null ? null : e.fournisseur())
+                .param("d", e == null ? null : dateSuisse(e.date()))
+                .param("v", e == null ? null : dateSuisse(e.validite()))
+                .param("ht", e == null ? null : e.totalHt())
+                .param("s", statut).param("m", ecrire(motifs)).param("fi", ficheJson)
+                .param("maj", LocalDateTime.now()).param("id", id).update();
+        jdbc.sql("DELETE FROM lignes_offre WHERE document_id = :id").param("id", id).update();
+        if (e != null) {
+            int pos = 1;
+            for (var li : e.lignes()) {
+                jdbc.sql("""
+                        INSERT INTO lignes_offre (document_id, position, designation, quantite, prix)
+                        VALUES (:id, :p, :des, :q, :prix)""")
+                        .param("id", id).param("p", pos++)
+                        .param("des", li.designation() == null ? "" : li.designation())
+                        .param("q", li.quantite()).param("prix", li.prix()).update();
+            }
+        }
+    }
+
     /** JJ.MM.AAAA → date, ou null si illisible. */
     public static java.time.LocalDate dateSuisse(String v) {
         if (v == null) {

@@ -14,8 +14,8 @@
     </p>
 
     <p class="message" th:if="${message}" th:text="${message}"></p>
-    <form th:if="${d.type == 'facture'}" method="post" th:action="@{/documents/{id}/lire(id=${d.id})}" class="action">
-      <button type="submit">Relire la facture</button>
+    <form th:if="${d.type == 'facture' or d.type == 'offre'}" method="post" th:action="@{/documents/{id}/lire(id=${d.id})}" class="action">
+      <button type="submit" th:text="${d.type == 'facture'} ? 'Relire la facture' : 'Relire l’offre'">Relire</button>
     </form>
     <div class="alerte" th:if="${!#lists.isEmpty(d.motifs)}">
       <strong>À vérifier :</strong>

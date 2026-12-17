@@ -12,6 +12,11 @@
               th:text="${nonLues == 0} ? 'Toutes les factures sont lues' : |Lire les factures pas encore lues (${nonLues})|"></button>
       <span class="note">QR-facture lu sans IA, puis fournisseur, date, numéro et montants lus par Claude.</span>
     </form>
+    <form th:if="${type == 'offre'}" method="post" th:action="@{/offres/lire}" class="action">
+      <button type="submit" th:disabled="${nonLues == 0}"
+              th:text="${nonLues == 0} ? 'Toutes les offres sont lues' : |Lire les offres pas encore lues (${nonLues})|"></button>
+      <span class="note">Fournisseur, date, validité, total HT et chaque ligne lus par Claude.</span>
+    </form>
     <p class="vide" th:if="${#lists.isEmpty(documents)}">Aucun document.</p>
 
     <table th:unless="${#lists.isEmpty(documents)}">
