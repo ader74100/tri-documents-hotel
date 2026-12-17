@@ -44,11 +44,18 @@ public class AutomatisationController {
     public String lancer(@RequestParam(defaultValue = "20") int nombre, RedirectAttributes r) {
         int n = Math.max(1, Math.min(nombre, 100));
         try {
-            HttpResponse<String> rep = http.send(HttpRequest.newBuilder(URI.create(interne + WEBHOOK))
+            HttpRequest req = HttpRequest.newBuilder(URI.create(interne + WEBHOOK))
                     .timeout(Duration.ofSeconds(15))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString("{\"nombre\": " + n + "}"))
-                    .build(), HttpResponse.BodyHandlers.ofString());
+                    .build();
+            HttpResponse<String> rep;
+            try {
+                rep = http.send(req, HttpResponse.BodyHandlers.ofString());
+            } catch (java.io.IOException premiere) {    // n8n vient de redémarrer : on réessaie une fois
+                Thread.sleep(2000);
+                rep = http.send(req, HttpResponse.BodyHandlers.ofString());
+            }
             if (rep.statusCode() / 100 == 2) {
                 r.addFlashAttribute("message", "Processus lancé dans n8n pour " + n
                         + " documents. Suivez-le dans l'onglet Executions de n8n.");
