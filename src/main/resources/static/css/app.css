@@ -86,3 +86,8 @@ a.bouton.secondaire, button.secondaire { background: #e5e7eb; color: #1f2937; }
 ol.etapes li { margin: .35rem 0; }
 form.action { display: flex; gap: 1rem; align-items: center; margin: .5rem 0 1rem; }
 button:disabled { background: #9ca3af; cursor: default; }
+/* Étape 5 : vérifier à la main, classer */
+form.verifier { display: flex; gap: .75rem; margin-top: .75rem; }
+form.verifier input[type=text] { flex: 1; padding: .45rem .6rem; border: 1px solid #d1d5db; border-radius: 6px; }
+.verifie { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: .9rem 1.25rem; margin-top: 1rem; }
+form.classer select { margin-left: .5rem; padding: .3rem; }

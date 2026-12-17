@@ -17,10 +17,31 @@
     <form th:if="${d.type == 'facture' or d.type == 'offre'}" method="post" th:action="@{/documents/{id}/lire(id=${d.id})}" class="action">
       <button type="submit" th:text="${d.type == 'facture'} ? 'Relire la facture' : 'Relire l’offre'">Relire</button>
     </form>
-    <div class="alerte" th:if="${!#lists.isEmpty(d.motifs)}">
+    <div class="alerte" th:if="${!#lists.isEmpty(d.motifs) and !d.verifie()}">
       <strong>À vérifier :</strong>
       <ul><li th:each="m : ${d.motifs}" th:text="${m}"></li></ul>
+      <form th:if="${d.aVerifier() and (d.type == 'facture' or d.type == 'offre') and !d.retire()}" method="post"
+            th:action="@{/documents/{id}/verifier(id=${d.id})}" class="verifier">
+        <input type="text" name="commentaire" maxlength="1000" placeholder="Commentaire (facultatif), ex. montant corrigé, payé 2'954.35">
+        <button type="submit">Marquer comme vérifié</button>
+      </form>
     </div>
+    <div class="verifie" th:if="${d.verifie()}">
+      <strong th:text="|Vérifié à la main le ${@formats.horodatage(d.verifieLe)}|"></strong>
+      <span th:if="${d.verifieCommentaire != null}" th:text="| : ${d.verifieCommentaire}|"></span>
+      <div class="note" th:unless="${#lists.isEmpty(d.motifs)}" th:text="|Motifs du contrôle : ${#strings.listJoin(d.motifs, ' ; ')}|"></div>
+    </div>
+    <form th:if="${d.type == 'à trier à la main' and !d.retire()}" method="post" th:action="@{/documents/{id}/classer(id=${d.id})}" class="action classer">
+      <label>Classer ce document comme
+        <select name="categorie">
+          <option value="facture">facture</option>
+          <option value="offre">offre</option>
+          <option value="courrier">courrier</option>
+        </select>
+      </label>
+      <button type="submit">Classer</button>
+      <span class="note">Le PDF est rangé dans le bon dossier ; une facture ou une offre est ensuite lue par Claude.</span>
+    </form>
 
     <section class="carte">
       <dl>
@@ -69,6 +90,22 @@
           <td th:text="${l.designation}"></td>
           <td class="num" th:text="${@formats.nombre(l.quantite)}"></td>
           <td class="num" th:text="${@formats.chf(l.prix)}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="carte">
+      <h2>Journal</h2>
+      <p class="vide" th:if="${#lists.isEmpty(journal)}">Aucun événement noté (document traité avant le journal).</p>
+      <table th:unless="${#lists.isEmpty(journal)}">
+        <thead><tr><th>Le</th><th>Événement</th><th>Par</th><th>Détail</th></tr></thead>
+        <tbody>
+        <tr th:each="e : ${journal}">
+          <td th:text="${@formats.horodatage(e.le)}"></td>
+          <td th:text="${e.evenement}"></td>
+          <td th:text="${e.par}"></td>
+          <td th:text="${e.detail} ?: ''"></td>
         </tr>
         </tbody>
       </table>

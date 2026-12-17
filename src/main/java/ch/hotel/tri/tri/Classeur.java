@@ -91,6 +91,25 @@ public class Classeur {
         return range;
     }
 
+    /**
+     * Déplace un PDF déjà rangé (et son JSON) dans le sous-dossier d'une autre catégorie.
+     * Renvoie son nouveau chemin relatif (ex. factures/scan.pdf).
+     */
+    public String reclasser(String fichierRelatif, String categorie) throws IOException {
+        Path source = racine.resolve(fichierRelatif).normalize();
+        if (!source.startsWith(racine) || !Files.isRegularFile(source)) {
+            throw new NoSuchFileException(fichierRelatif);
+        }
+        Path dossier = racine.resolve(SOUS_DOSSIERS.get(categorie));
+        Files.createDirectories(dossier);
+        Path cible = cheminLibre(dossier, source.getFileName().toString());
+        deplacer(source, cible);
+        if (Files.exists(json(source))) {
+            deplacer(json(source), json(cible));
+        }
+        return racine.relativize(cible).toString().replace('\\', '/');
+    }
+
     public static Path json(Path pdf) {
         String nom = pdf.getFileName().toString();
         return pdf.resolveSibling(nom.substring(0, nom.length() - 4) + ".json");

@@ -97,7 +97,7 @@ class PagesTest {
                 .andExpect(content().string(not(containsString("Pro-Cuisine"))));
         mvc.perform(get("/historique")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Pro-Cuisine")))
-                .andExpect(content().string(containsString("retiré du dossier le")));
+                .andExpect(content().string(containsString("Documents retirés du dossier")));
     }
 
     @Test

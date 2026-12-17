@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS documents (
     provenance VARCHAR(30),
     courriel_id INTEGER,
     ouvert_le DATETIME,
+    verifie_le DATETIME,
+    verifie_commentaire VARCHAR(1000),
     PRIMARY KEY (id),
     UNIQUE (fichier)
 );
@@ -36,6 +38,17 @@ CREATE TABLE IF NOT EXISTS lignes_offre (
     prix NUMERIC(12, 2),
     PRIMARY KEY (id),
     FOREIGN KEY (document_id) REFERENCES documents (id) ON DELETE CASCADE
+);
+
+-- Journal de chaque document (étape 5) : reçu, trié, lu, vérifié, classé à la main. Jamais effacé.
+CREATE TABLE IF NOT EXISTS journal (
+    id INTEGER NOT NULL AUTO_INCREMENT,
+    document_id INTEGER NOT NULL,
+    le DATETIME NOT NULL,
+    evenement VARCHAR(50) NOT NULL,
+    par VARCHAR(30) NOT NULL,
+    detail VARCHAR(1000),
+    PRIMARY KEY (id)
 );
 
 -- E-mails relevés dans la boîte mail générique (un par message, jamais effacé)

@@ -40,6 +40,8 @@ public class PagesController {
         m.addAttribute("nbATrier", compteurs.get(ch.hotel.tri.document.Document.A_TRIER)[0]);
         m.addAttribute("aVerifier", documents.aVerifier());
         m.addAttribute("retires", documents.nombreRetires());
+        m.addAttribute("montantAVerifier", documents.montantAVerifier());
+        m.addAttribute("offresQuiExpirent", documents.offresQuiExpirent(7));
         return "tableau-de-bord";
     }
 
@@ -76,9 +78,9 @@ public class PagesController {
     public String historique(Model m) {
         m.addAttribute("page", "historique");
         m.addAttribute("titre", "Historique");
-        m.addAttribute("documents", documents.historique());
-        m.addAttribute("type", null);
-        return "liste";
+        m.addAttribute("journal", documents.journalRecent(300));
+        m.addAttribute("retires", documents.historique().stream().filter(Document::retire).toList());
+        return "historique";
     }
 
     @GetMapping("/documents/{id}")
@@ -90,6 +92,7 @@ public class PagesController {
         documents.marquerOuvert(id);
         m.addAttribute("courriel", documents.courriel(d.courrielId()).orElse(null));
         m.addAttribute("lignes", Document.OFFRE.equals(d.type()) ? documents.lignes(id) : List.of());
+        m.addAttribute("journal", documents.journal(id));
         return "fiche";
     }
 

@@ -1,5 +1,6 @@
 package ch.hotel.tri.document;
 
+import java.math.BigDecimal;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.ResultSet;
@@ -79,7 +80,8 @@ public class DocumentRepository {
         jdbc.sql("""
                 UPDATE documents SET fournisseur = :fo, date_document = :d, numero = :n, montant_ht = :ht,
                   montant_tva = :tva, montant_ttc = :ttc, iban = :iban, montant_qr = :mq, reference = :ref,
-                  statut = :s, motifs = :m, fiche = :fi, mis_a_jour_le = :maj WHERE id = :id""")
+                  statut = :s, motifs = :m, fiche = :fi, mis_a_jour_le = :maj,
+                  verifie_le = NULL, verifie_commentaire = NULL WHERE id = :id""")
                 .param("fo", e == null ? null : e.fournisseur())
                 .param("d", e == null ? null : dateSuisse(e.date()))
                 .param("n", e == null ? null : e.numero())
@@ -107,7 +109,8 @@ public class DocumentRepository {
         var e = l.extraction();
         jdbc.sql("""
                 UPDATE documents SET fournisseur = :fo, date_document = :d, validite = :v, montant_ht = :ht,
-                  statut = :s, motifs = :m, fiche = :fi, mis_a_jour_le = :maj WHERE id = :id""")
+                  statut = :s, motifs = :m, fiche = :fi, mis_a_jour_le = :maj,
+                  verifie_le = NULL, verifie_commentaire = NULL WHERE id = :id""")
                 .param("fo", e == null ? null : e.fournisseur())
                 .param("d", e == null ? null : dateSuisse(e.date()))
                 .param("v", e == null ? null : dateSuisse(e.validite()))
@@ -148,6 +151,75 @@ public class DocumentRepository {
     public void marquerOuvert(long id) {
         jdbc.sql("UPDATE documents SET ouvert_le = :t WHERE id = :id AND ouvert_le IS NULL")
                 .param("t", LocalDateTime.now()).param("id", id).update();
+    }
+
+    /** Une ligne du journal d'un document. */
+    public record Evenement(long id, long documentId, LocalDateTime le, String evenement, String par, String detail,
+                            String fichier) {
+        public String nom() {
+            int i = fichier == null ? -1 : fichier.lastIndexOf('/');
+            return fichier == null ? "document " + documentId : fichier.substring(i + 1);
+        }
+    }
+
+    /** Note un événement dans le journal du document (jamais effacé). */
+    public void noter(long documentId, String evenement, String par, String detail) {
+        jdbc.sql("INSERT INTO journal (document_id, le, evenement, par, detail) VALUES (:d, :le, :e, :p, :x)")
+                .param("d", documentId).param("le", LocalDateTime.now()).param("e", evenement).param("p", par)
+                .param("x", detail == null ? null : detail.length() > 1000 ? detail.substring(0, 1000) : detail)
+                .update();
+    }
+
+    /** Journal d'un document, du plus ancien au plus récent. */
+    public List<Evenement> journal(long documentId) {
+        return jdbc.sql("""
+                SELECT j.*, d.fichier FROM journal j LEFT JOIN documents d ON d.id = j.document_id
+                WHERE j.document_id = :d ORDER BY j.le, j.id""").param("d", documentId).query(this::evenement).list();
+    }
+
+    /** Derniers événements de tous les documents (page Historique). */
+    public List<Evenement> journalRecent(int nombre) {
+        return jdbc.sql("""
+                SELECT j.*, d.fichier FROM journal j LEFT JOIN documents d ON d.id = j.document_id
+                ORDER BY j.le DESC, j.id DESC LIMIT :n""").param("n", nombre).query(this::evenement).list();
+    }
+
+    private Evenement evenement(ResultSet rs, int n) throws SQLException {
+        return new Evenement(rs.getLong("id"), rs.getLong("document_id"), horodatage(rs, "le"), rs.getString("evenement"),
+                rs.getString("par"), rs.getString("detail"), rs.getString("fichier"));
+    }
+
+    /** Montant TTC des factures à vérifier (QR si le TTC manque). */
+    public BigDecimal montantAVerifier() {
+        return jdbc.sql("""
+                SELECT COALESCE(SUM(COALESCE(montant_ttc, montant_qr)), 0) FROM documents
+                WHERE retire_le IS NULL AND type = 'facture' AND statut = 'à vérifier'""").query(BigDecimal.class).single();
+    }
+
+    /** Offres encore valables qui expirent dans les n jours. */
+    public List<Document> offresQuiExpirent(int jours) {
+        return jdbc.sql("""
+                SELECT * FROM documents WHERE retire_le IS NULL AND type = 'offre'
+                  AND validite >= :auj AND validite <= :fin ORDER BY validite""")
+                .param("auj", java.time.LocalDate.now()).param("fin", java.time.LocalDate.now().plusDays(jours))
+                .query(this::document).list();
+    }
+
+    /** Vérifié à la main : le statut repasse à « ok », les motifs du contrôle restent visibles. */
+    public boolean marquerVerifie(long id, String commentaire) {
+        return jdbc.sql("""
+                UPDATE documents SET statut = 'ok', verifie_le = :t, verifie_commentaire = :c, mis_a_jour_le = :t
+                WHERE id = :id AND statut = 'à vérifier' AND retire_le IS NULL""")
+                .param("t", LocalDateTime.now()).param("c", commentaire == null || commentaire.isBlank() ? null : commentaire.strip())
+                .param("id", id).update() == 1;
+    }
+
+    /** Document « à trier à la main » classé par l'utilisateur : nouveau type et nouveau fichier. */
+    public void reclasser(long id, String type, String fichier, String statut, List<String> motifs) {
+        jdbc.sql("""
+                UPDATE documents SET type = :t, fichier = :f, statut = :s, motifs = :m, mis_a_jour_le = :maj WHERE id = :id""")
+                .param("t", type).param("f", fichier).param("s", statut).param("m", ecrire(motifs))
+                .param("maj", LocalDateTime.now()).param("id", id).update();
     }
 
     /** Marque comme lus tous les documents pas encore ouverts (d'un type, ou tous si type null). */
@@ -247,7 +319,7 @@ public class DocumentRepository {
                 date(rs, "validite"), date(rs, "date_reception"), rs.getString("fiche"),
                 horodatage(rs, "cree_le"), horodatage(rs, "mis_a_jour_le"), horodatage(rs, "retire_le"),
                 rs.getString("provenance"), (Long) rs.getObject("courriel_id", Long.class),
-                horodatage(rs, "ouvert_le"));
+                horodatage(rs, "ouvert_le"), horodatage(rs, "verifie_le"), rs.getString("verifie_commentaire"));
     }
 
     private List<String> motifs(String texte) {

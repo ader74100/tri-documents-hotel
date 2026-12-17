@@ -29,7 +29,14 @@ public record Document(
         LocalDateTime retireLe,
         String provenance,      // e-mail | dépôt web | dossier | génération (null : avant la V3)
         Long courrielId,
-        LocalDateTime ouvertLe) {
+        LocalDateTime ouvertLe,
+        LocalDateTime verifieLe,        // vérifié à la main (statut remis à ok, motifs gardés)
+        String verifieCommentaire) {
+
+    /** Vérifié à la main après un contrôle « à vérifier ». */
+    public boolean verifie() {
+        return verifieLe != null;
+    }
 
     /** Pas encore ouvert : ni la fiche ni le PDF n'ont été consultés. */
     public boolean nonOuvert() {

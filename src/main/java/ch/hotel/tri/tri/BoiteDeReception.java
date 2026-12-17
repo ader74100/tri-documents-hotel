@@ -111,8 +111,12 @@ public class BoiteDeReception {
         ResultatTri r = trieur.trier(pdf.getFileName().toString(), Files.readAllBytes(pdf));
         r = classeur.ranger(r, pdf);
         Provenance p = r.provenance();
-        documents.enregistrerTri(r.rangeDans(), r.categorie(), statut(r), motifs(r),
+        long id = documents.enregistrerTri(r.rangeDans(), r.categorie(), statut(r), motifs(r),
                 LocalDate.now(), Map.of("tri", r), p.origine(), p.courrielId());
+        documents.noter(id, "reçu", "système", "provenance : " + (p.origine() == null ? "inconnue" : p.origine()));
+        documents.noter(id, "trié", "Claude", r.categorie()
+                + (r.confiance() == null ? "" : ", confiance " + Math.round(r.confiance() * 100) + " %")
+                + (Document.A_TRIER.equals(r.categorie()) && r.motif() != null ? " : " + r.motif() : ""));
         return r;
     }
 

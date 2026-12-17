@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Historique')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Historique</h1>
+    <p class="note">Tout ce qui arrive aux documents : reçu, trié, lu, vérifié, classé à la main. Rien n'est jamais effacé.</p>
+    <p class="vide" th:if="${#lists.isEmpty(journal)}">Aucun événement noté pour l'instant.</p>
+    <table th:unless="${#lists.isEmpty(journal)}">
+      <thead><tr><th>Le</th><th>Document</th><th>Événement</th><th>Par</th><th>Détail</th></tr></thead>
+      <tbody>
+      <tr th:each="e : ${journal}" class="cliquable" th:data-href="@{/documents/{id}(id=${e.documentId})}">
+        <td th:text="${@formats.horodatage(e.le)}"></td>
+        <td><a th:href="@{/documents/{id}(id=${e.documentId})}" th:text="${e.nom()}"></a></td>
+        <td th:text="${e.evenement}"></td>
+        <td th:text="${e.par}"></td>
+        <td th:text="${e.detail} ?: ''"></td>
+      </tr>
+      </tbody>
+    </table>
+
+    <h2>Documents retirés du dossier</h2>
+    <p class="vide" th:if="${#lists.isEmpty(retires)}">Aucun document retiré.</p>
+    <table th:unless="${#lists.isEmpty(retires)}">
+      <thead><tr><th>Document</th><th>Type</th><th>Fournisseur</th><th>Retiré le</th></tr></thead>
+      <tbody>
+      <tr th:each="d : ${retires}" class="cliquable" th:data-href="@{/documents/{id}(id=${d.id})}">
+        <td><a th:href="@{/documents/{id}(id=${d.id})}" th:text="${d.nom()}"></a></td>
+        <td th:text="${d.type}"></td>
+        <td th:text="${d.fournisseur} ?: '–'"></td>
+        <td th:text="${@formats.horodatage(d.retireLe)}"></td>
+      </tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

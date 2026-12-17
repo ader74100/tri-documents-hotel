@@ -68,6 +68,8 @@ public class LectureOffres {
         }
         fiche.put("lecture", l);
         documents.enregistrerOffre(d.id(), l, statut, motifs, json.writeValueAsString(fiche));
+        documents.noter(d.id(), "lu", "Claude", "offre lue : " + statut
+                + (motifs.isEmpty() ? "" : " (" + String.join(" ; ", motifs) + ")"));
         if (Files.isRegularFile(pdf)) {
             json.writeValue(Classeur.json(pdf).toFile(), fiche);
         }

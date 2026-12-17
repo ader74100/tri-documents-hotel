@@ -32,6 +32,18 @@
       </a>
     </section>
 
+    <section class="tuiles">
+      <a class="tuile" th:href="@{/a-verifier}">
+        <span class="tuile-chiffre" th:text="${@formats.chf(montantAVerifier)}">0</span>
+        <span class="tuile-libelle">CHF de factures à vérifier</span>
+      </a>
+      <a class="tuile" th:href="@{/offres}">
+        <span class="tuile-chiffre" th:text="${#lists.size(offresQuiExpirent)}">0</span>
+        <span class="tuile-libelle">offre(s) qui expirent dans les 7 jours</span>
+        <span class="tuile-alerte" th:each="o : ${offresQuiExpirent}" th:text="|${o.fournisseur ?: o.nom()} : ${@formats.date(o.validite)}|"></span>
+      </a>
+    </section>
+
     <h2>À vérifier</h2>
     <p class="vide" th:if="${#lists.isEmpty(aVerifier)}">Rien à vérifier : tous les contrôles sont bons.</p>
     <table th:unless="${#lists.isEmpty(aVerifier)}">

@@ -17,6 +17,8 @@ public class Migration implements ApplicationRunner {
             {"provenance", "VARCHAR(30)"},
             {"courriel_id", "INTEGER"},
             {"ouvert_le", "DATETIME"},
+            {"verifie_le", "DATETIME"},
+            {"verifie_commentaire", "VARCHAR(1000)"},
     };
 
     private final JdbcClient jdbc;
