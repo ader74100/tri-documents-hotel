@@ -1,5 +1,8 @@
 # Tri des documents de l'hôtel
 
+> **Branche `v2`** : les données sont aussi enregistrées dans une base **MySQL** (Docker).
+> Voir [docs/V2.md](docs/V2.md).
+
 L'hôtel reçoit tout dans la même boîte : factures, offres, courrier.
 Cette application trie les PDF, en tire les informations utiles et les range dans un tableau.
 Elle utilise **Claude** (API Anthropic, modèle `claude-opus-5-5`) pour trier et extraire,
@@ -88,7 +91,8 @@ et la menuiserie (QR 2'932.65 ≠ total 2'954.35) sont « à vérifier ».
 
 ```bash
 copy .env.example .env        # Windows (ou : cp .env.example .env)
-# ouvrir .env et mettre votre clé ANTHROPIC_API_KEY (créée sur https://platform.claude.com)
+# ouvrir .env : mettre votre clé ANTHROPIC_API_KEY (créée sur https://platform.claude.com)
+# et choisir les mots de passe MySQL (V2)
 docker compose up --build
 ```
 

@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from . import config
+from . import base, config
 from .controler import construire_tableau
 from .lire_facture import lire_dossier_factures
 from .lire_offre import lire_dossier_offres
@@ -54,18 +54,28 @@ def lire_offres(relire: bool = False):
 
 
 # Module 4 : Structurer et contrôler
+def tableau_a_jour() -> list[dict]:
+    """Recalcule le tableau depuis les fichiers et, en V2, l'enregistre dans MySQL puis le relit."""
+    docs = construire_tableau(racine())
+    if not base.actif():
+        return docs
+    base.enregistrer(docs)
+    return base.lire_tableau()
+
+
 @app.get("/api/tableau")
 def tableau():
-    return {"documents": construire_tableau(racine())}
+    return {"documents": tableau_a_jour(), "base": "mysql" if base.actif() else "fichiers"}
 
 
 @app.post("/api/tout-traiter")
 def tout_traiter():
-    """Enchaîne les 4 modules : trier la boîte de réception, lire, contrôler."""
+    """Enchaîne les 4 modules : trier la boîte de réception, lire, contrôler, enregistrer."""
     tries = trier_dossier(racine())
     lire_dossier_factures(racine())
     lire_dossier_offres(racine())
-    return {"tries": len(tries), "documents": construire_tableau(racine())}
+    return {"tries": len(tries), "documents": tableau_a_jour(),
+            "base": "mysql" if base.actif() else "fichiers"}
 
 
 @app.get("/documents/{chemin:path}")

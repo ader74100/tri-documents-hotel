@@ -26,7 +26,7 @@
 </style>
 </head>
 <body>
-<h1>Tri des documents de l'hôtel</h1>
+<h1>Tri des documents de l'hôtel <small style="font-weight:400;color:#666">V2</small></h1>
 
 <h2>Tableau final</h2>
 <div class="zone">
@@ -36,6 +36,7 @@
   <button id="btnActualiser">Actualiser le tableau</button>
 </div>
 <div id="etat4" class="etat"></div>
+<div id="source" class="etat"></div>
 <table id="tableauFinal" hidden>
   <thead><tr><th>Statut</th><th>Type</th><th>Fichier</th><th>Fournisseur</th><th>Date</th>
   <th>N° / Validité</th><th>Montant</th><th>Pourquoi à vérifier</th></tr></thead>
@@ -134,6 +135,9 @@ function afficherTableau(docs) {
   $("tableauFinal").hidden = false;
   $("etat4").textContent = `${docs.length} document(s), dont ${n} à vérifier. Cliquez sur une ligne pour ouvrir sa fiche.`;
 }
+function afficherSource(source) {
+  $("source").textContent = source === "mysql" ? "Données enregistrées dans la base MySQL." : "Pas de base de données : données lues dans les fichiers.";
+}
 
 function afficherFiche(d) {
   const f = $("fiche"); f.innerHTML = "";
@@ -159,7 +163,7 @@ function afficherFiche(d) {
   }
   ajouter("Contrôles", d.motifs.length ? d.motifs.join(" ; ") : "tous les contrôles sont bons");
   f.appendChild(dl);
-  const lignes = d.fiche && d.fiche.extraction && d.fiche.extraction.lignes;
+  const lignes = d.lignes || (d.fiche && d.fiche.extraction && d.fiche.extraction.lignes);
   if (lignes && lignes.length) {
     const t = document.createElement("table");
     t.innerHTML = "<thead><tr><th>Désignation</th><th>Quantité</th><th>Prix</th></tr></thead><tbody></tbody>";
@@ -176,12 +180,12 @@ function afficherFiche(d) {
 $("btnTout").onclick = async () => {
   try {
     const data = await appeler("/api/tout-traiter", {method: "POST"}, $("etat4"));
-    afficherTableau(data.documents);
+    afficherTableau(data.documents); afficherSource(data.base);
     $("etat4").textContent = `${data.tries} nouveau(x) document(s) trié(s). ` + $("etat4").textContent;
   } catch (e) { $("etat4").textContent = "Erreur : " + e.message; }
 };
 $("btnActualiser").onclick = async () => {
-  try { afficherTableau((await appeler("/api/tableau", {}, $("etat4"))).documents); }
+  try { const data = await appeler("/api/tableau", {}, $("etat4")); afficherTableau(data.documents); afficherSource(data.base); }
   catch (e) { $("etat4").textContent = "Erreur : " + e.message; }
 };
 
