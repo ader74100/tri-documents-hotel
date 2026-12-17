@@ -1,0 +1,15 @@
+# Source de données MySQL de l'application, en lecture seule (utilisateur « grafana », droits SELECT)
+apiVersion: 1
+datasources:
+  - name: MySQL hôtel
+    uid: mysql-hotel
+    type: mysql
+    url: mysql:3306
+    user: grafana
+    isDefault: true
+    editable: false
+    jsonData:
+      database: ${MYSQL_DATABASE}
+      maxOpenConns: 5
+    secureJsonData:
+      password: ${GRAFANA_MYSQL_MOT_DE_PASSE}

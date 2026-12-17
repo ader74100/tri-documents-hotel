@@ -141,6 +141,11 @@ class PagesTest {
     }
 
     @Test
+    void lienGrafanaDansLeMenu() throws Exception {
+        mvc.perform(get("/")).andExpect(content().string(containsString("http://localhost:3000/d/hotel-documents")));
+    }
+
+    @Test
     void documentInconnu() throws Exception {
         mvc.perform(get("/documents/999")).andExpect(status().isNotFound());
     }

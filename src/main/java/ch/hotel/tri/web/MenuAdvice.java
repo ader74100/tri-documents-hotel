@@ -11,9 +11,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class MenuAdvice {
 
     private final DocumentRepository documents;
+    private final String grafana;
 
-    public MenuAdvice(DocumentRepository documents) {
+    public MenuAdvice(DocumentRepository documents,
+                      @org.springframework.beans.factory.annotation.Value("${tri.grafana.navigateur}") String grafana) {
         this.documents = documents;
+        this.grafana = grafana.replaceAll("/+$", "") + "/d/hotel-documents";
     }
 
     @ModelAttribute
@@ -23,6 +26,7 @@ public class MenuAdvice {
         m.addAttribute("nonOuvertsOffres", n.get(Document.OFFRE));
         m.addAttribute("nonOuvertsCourrier", n.get(Document.COURRIER));
         m.addAttribute("nonOuvertsATrier", n.get(Document.A_TRIER));
+        m.addAttribute("grafana", grafana);
         m.addAttribute("nonOuvertsTotal", n.values().stream().mapToLong(Long::longValue).sum());
         m.addAttribute("nonOuvertsParType", n);
     }

@@ -25,10 +25,12 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      GRAFANA_MYSQL_MOT_DE_PASSE: ${GRAFANA_MYSQL_MOT_DE_PASSE:-grafana-local}
     ports:
       - "127.0.0.1:${MYSQL_PORT:-3307}:3306"   # accès depuis votre PC (ex. MySQL Workbench)
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
@@ -87,6 +89,34 @@ services:
       - n8n-data:/home/node/.n8n
       - ./n8n:/workflows:ro
 
+  # Tableau de bord Grafana sur la base MySQL (lecture seule), provisionné automatiquement.
+  # http://localhost:3000 (GRAFANA_PORT) : consultation sans compte ; admin / GRAFANA_MOT_DE_PASSE.
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      GRAFANA_MYSQL_MOT_DE_PASSE: ${GRAFANA_MYSQL_MOT_DE_PASSE:-grafana-local}
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_MOT_DE_PASSE:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+      GF_DATE_FORMATS_DEFAULT_TIMEZONE: Europe/Zurich
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/documents.json
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
 volumes:
+  grafana-data:
   mysql-data:
   n8n-data:
