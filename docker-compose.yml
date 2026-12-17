@@ -8,8 +8,10 @@ services:
       MYSQL_HOST: mysql
       API_JETON: ${API_JETON:?à définir dans .env}
       DOSSIER_DOCUMENTS: /srv/documents
+      DOSSIER_SAUVEGARDES: /srv/sauvegardes
     volumes:
       - ./documents:/srv/documents
+      - ./sauvegardes:/srv/sauvegardes   # Administration > Sauvegardes
     depends_on:
       mysql:
         condition: service_healthy

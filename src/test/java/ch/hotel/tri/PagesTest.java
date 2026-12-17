@@ -76,7 +76,7 @@ class PagesTest {
     @Test
     void ongletsEnHautSurChaquePage() throws Exception {
         for (String url : new String[] {"/", "/a-verifier", "/boite-de-reception", "/a-trier", "/factures",
-                "/offres", "/courrier", "/historique", "/parametres", "/documents/5", "/generer", "/base-de-donnees", "/automatisation/n8n"}) {
+                "/offres", "/courrier", "/historique", "/parametres", "/documents/5", "/generer", "/base-de-donnees", "/automatisation/n8n", "/guide"}) {
             mvc.perform(get(url)).andExpect(status().isOk())
                     .andExpect(content().string(containsString("class=\"onglets\"")))
                     .andExpect(content().string(containsString("Boîte de réception")));

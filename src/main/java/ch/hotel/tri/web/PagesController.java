@@ -130,6 +130,14 @@ public class PagesController {
                 .body(new org.springframework.core.io.FileSystemResource(f));
     }
 
+    @GetMapping("/guide")
+    public String guide(Model m, @Value("${tri.courriel.adresse}") String courriel) {
+        m.addAttribute("page", "guide");
+        m.addAttribute("seuil", Math.round(seuil * 100));
+        m.addAttribute("courriel", courriel);
+        return "guide";
+    }
+
     @GetMapping("/parametres")
     public String parametres(Model m) {
         m.addAttribute("page", "parametres");

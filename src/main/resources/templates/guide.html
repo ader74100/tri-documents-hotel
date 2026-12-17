@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Guide')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main class="guide">
+    <h1>Guide : comment fonctionne le site</h1>
+
+    <ol class="flux" aria-label="Le parcours d'un document">
+      <li><span>1</span>Arrivée</li>
+      <li><span>2</span>Tri par Claude</li>
+      <li><span>3</span>Rangement</li>
+      <li><span>4</span>Lecture</li>
+      <li><span>5</span>Contrôles</li>
+      <li><span>6</span>Vérification</li>
+    </ol>
+
+    <section class="carte">
+      <h2>Au quotidien, en 4 gestes</h2>
+      <ol class="etapes">
+        <li><strong>Relever</strong> : onglet Arrivée &gt; Boîte de réception, bouton « Relever la boîte mail », puis « Trier ».
+          Ou, dans Automatisation &gt; n8n, « Traiter N documents en attente ».</li>
+        <li><strong>Lire</strong> les nouvelles factures et offres : bouton « Lire les factures pas encore lues » (onglet Documents &gt; Factures), idem pour les offres.</li>
+        <li><strong>Contrôler</strong> : onglet « À vérifier ». La colonne Remarques donne la raison exacte de chaque alerte.</li>
+        <li><strong>Valider</strong> : sur la fiche, « Marquer comme vérifié » (avec un commentaire si besoin), ou « Tout marquer comme vérifié ».</li>
+      </ol>
+    </section>
+
+    <section class="carte">
+      <h2>1. Arrivée des documents</h2>
+      <p>Seuls les PDF sont acceptés. Chaque document garde sa <strong>provenance</strong> (colonne du même nom) :</p>
+      <ul>
+        <li><strong>e-mail</strong> : les PDF joints envoyés à <code th:text="${courriel}">documents@…</code> sont récupérés par « Relever la boîte mail ».</li>
+        <li><strong>dépôt web</strong> : bouton « Déposer des PDF » dans la Boîte de réception.</li>
+        <li><strong>dossier</strong> : un PDF copié directement dans le dossier <code>documents</code> sur le PC.</li>
+        <li><strong>génération</strong> : Arrivée &gt; Générer des documents crée des PDF de test au hasard (factures avec vrai QR-facture, offres, courrier, et quelques pièges), envoyés par e-mail.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>2. Tri par Claude et rangement</h2>
+      <p>Claude lit le texte du PDF (français, allemand, italien ou anglais) et le classe en <span class="badge facture">facture</span>
+        <span class="badge offre">offre</span> ou <span class="badge autre">courrier</span>, avec une phrase d'explication et une certitude.</p>
+      <ul>
+        <li>Si Claude est sûr à <strong th:text="|${seuil} %|">80 %</strong> ou plus, le PDF est rangé dans <code>factures</code>, <code>offres</code> ou <code>courrier</code>, avec un fichier JSON à côté.</li>
+        <li>Sinon, il part dans <span class="badge manuel">à trier à la main</span>, avec la raison (« Claude n'est sûr qu'à 60 % »…). Un document dont le titre est « Rechnung », « Fattura » ou « Invoice » est classé en facture.</li>
+        <li>Pour classer un document à trier : ouvrez sa fiche et choisissez Facture, Offre ou Courrier. Il est rangé, puis lu par Claude.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>3. Lecture des factures et des offres</h2>
+      <div class="deux-colonnes">
+        <div>
+          <h3>Facture</h3>
+          <ul>
+            <li><strong>QR-facture</strong>, lu sans IA : IBAN, montant, référence.</li>
+            <li><strong>Claude</strong> : fournisseur, date, numéro, montant HT, TVA, total TTC.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Offre</h3>
+          <ul>
+            <li><strong>Claude</strong> : fournisseur, date, validité, total HT.</li>
+            <li>Chaque ligne : désignation, quantité, prix (une reprise est négative).</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Le bouton « Relire » d'une fiche refait la lecture et les contrôles (et annule une vérification faite à la main).</p>
+    </section>
+
+    <section class="carte">
+      <h2>4. Contrôles : ok ou à vérifier</h2>
+      <p>Après la lecture, le site calcule le statut. Un document passe <span class="badge averifier">à vérifier</span> si :</p>
+      <ul>
+        <li>le montant du QR-facture est différent du total de la facture, ou le QR-facture n'a pas de montant ;</li>
+        <li>HT + TVA ne donne pas le total TTC (à 5 centimes près) ;</li>
+        <li>la somme des lignes d'une offre ne donne pas le total HT, ou l'offre est expirée ;</li>
+        <li>un champ attendu manque, ou le document n'a pas encore été lu.</li>
+      </ul>
+      <p>La raison exacte s'affiche dans les listes (colonne Remarques), dans le tableau de bord (colonne Pourquoi) et sur la fiche. Sinon le statut est <span class="badge ok">ok</span>.</p>
+    </section>
+
+    <section class="carte">
+      <h2>5. Vérification, lu / non lu, historique</h2>
+      <ul>
+        <li><strong>Marquer comme vérifié</strong> : le statut repasse à ok, mais les motifs restent visibles sur la fiche, avec la date et votre commentaire.</li>
+        <li><strong>Non ouverts</strong> : les pastilles dorées des onglets comptent les documents jamais ouverts. Ouvrir la fiche, ou « Tout marquer comme lu », les fait disparaître.</li>
+        <li><strong>Journal</strong> : chaque fiche montre l'historique du document (reçu, trié, lu, vérifié…) et qui l'a fait (Claude ou vous).</li>
+        <li><strong>Rien n'est effacé</strong> : un PDF retiré du dossier reste consultable dans Documents &gt; Historique.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>6. Automatisation avec n8n</h2>
+      <p>Le même processus peut tourner dans n8n, où l'on voit chaque étape et une exécution par PDF :</p>
+      <ul>
+        <li><strong>Traiter N documents en attente</strong> : relève la boîte mail et traite seulement les N premiers PDF qui attendent. Aucun document n'est généré.</li>
+        <li><strong>Générer puis traiter</strong> : crée d'abord des documents de test, puis traite tout.</li>
+        <li>Suivi dans n8n, onglet Executions. n8n appelle le site avec un jeton secret ; sans ce jeton, l'accès est refusé.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>7. Tableaux de bord et administration</h2>
+      <ul>
+        <li><strong>Tableau de bord</strong> : les chiffres du jour, les montants à vérifier, les offres qui expirent bientôt.</li>
+        <li><strong>Tableaux de bord &gt; Dashboard documents</strong> : volumes, montants et statuts dans le temps (Grafana).</li>
+        <li><strong>Tableaux de bord &gt; Dashboard technique</strong> : santé de la base, des conteneurs et du site.</li>
+        <li><strong>Administration &gt; Base de données</strong> : contenu des tables, en lecture seule.</li>
+        <li><strong>Administration &gt; Paramètres</strong> : modèle Claude, seuil du tri, changement de mot de passe.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Coûts et sécurité</h2>
+      <ul>
+        <li>Chaque <strong>tri</strong> et chaque <strong>lecture</strong> coûtent un appel à Claude. Le QR-facture, les contrôles, la vérification et les tableaux de bord ne coûtent rien.</li>
+        <li>Le site demande une connexion. La session se ferme après 8 heures ; « Déconnexion » est en haut à droite.</li>
+        <li>Le site, n8n, Grafana et la boîte mail ne sont accessibles que depuis ce PC.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>

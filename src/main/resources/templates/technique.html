@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Technique')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main class="guide technique">
+    <h1>Technique : les technologies et leur rôle</h1>
+    <p class="intro">Tout tourne sur ce PC dans <strong>Docker</strong> : 9 conteneurs lancés par <code>docker compose</code>.
+      Seuls les accès depuis ce PC (127.0.0.1) sont ouverts. Le code est sur GitHub (dépôt <code>tri-documents-hotel</code>, branche <code>v3</code>).</p>
+
+    <section class="carte">
+      <h2>Architecture</h2>
+      <div class="archi">
+        <div class="archi-col">
+          <div class="archi-titre">Arrivée</div>
+          <div class="bloc"><strong>GreenMail</strong><small>boîte mail locale<br>IMAP / SMTP</small></div>
+          <div class="bloc"><strong>Navigateur</strong><small>dépôt web, consultation</small></div>
+          <div class="bloc"><strong>Dossier documents</strong><small>PDF rangés + JSON</small></div>
+        </div>
+        <div class="archi-fleche">→</div>
+        <div class="archi-col coeur">
+          <div class="archi-titre">Application</div>
+          <div class="bloc principal"><strong>Spring Boot (Java 21)</strong><small>site web, API, tri, lecture, contrôles</small>
+            <div class="sous-blocs">
+              <span>Thymeleaf</span><span>Spring Security</span><span>PDFBox</span><span>ZXing</span><span>JdbcClient</span><span>Actuator</span>
+            </div>
+          </div>
+          <div class="bloc ia"><strong>API Claude (Anthropic)</strong><small>tri et lecture des PDF</small></div>
+          <div class="bloc"><strong>n8n</strong><small>orchestration, une exécution par PDF</small></div>
+        </div>
+        <div class="archi-fleche">→</div>
+        <div class="archi-col">
+          <div class="archi-titre">Données et supervision</div>
+          <div class="bloc"><strong>MySQL 8.4</strong><small>documents, lignes, journal, comptes</small></div>
+          <div class="bloc"><strong>Grafana</strong><small>dashboards documents et technique</small></div>
+          <div class="bloc"><strong>Prometheus</strong><small>+ mysqld-exporter, cAdvisor, blackbox</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="carte">
+      <h2>Le parcours d'un PDF, technologie par technologie</h2>
+      <ol class="etapes">
+        <li><strong>Arrivée</strong> : un e-mail arrive dans <em>GreenMail</em> ; l'application le relève en IMAP (<em>Jakarta Mail</em> via Spring Mail). Ou dépôt web / dossier.</li>
+        <li><strong>Texte</strong> : <em>Apache PDFBox</em> extrait le texte du PDF et contrôle que c'est un vrai PDF.</li>
+        <li><strong>Tri</strong> : le texte part à <em>Claude</em> (SDK <em>anthropic-java</em>, modèle <code th:text="${modele}">claude-opus-5-5</code>) avec une réponse au format JSON imposé : catégorie, certitude, raison.</li>
+        <li><strong>Rangement</strong> : Java déplace le PDF dans son sous-dossier et écrit le JSON ; <em>MySQL</em> enregistre le document et le journal (<em>JdbcClient</em>).</li>
+        <li><strong>Lecture</strong> : <em>PDFBox</em> transforme la page en image, <em>ZXing</em> lit le QR-facture (sans IA) ; <em>Claude</em> lit les montants ou les lignes d'offre.</li>
+        <li><strong>Contrôles</strong> : règles en Java (montants, TVA, validité), résultat ok / à vérifier en base.</li>
+        <li><strong>Affichage</strong> : pages <em>Thymeleaf</em>, protégées par <em>Spring Security</em> ; dashboards <em>Grafana</em> intégrés.</li>
+        <li><strong>Automatisation</strong> : <em>n8n</em> appelle l'API de l'application (avec un jeton) pour faire les mêmes étapes, PDF par PDF.</li>
+      </ol>
+    </section>
+
+    <section class="carte">
+      <h2>Toutes les technologies</h2>
+      <table class="liste">
+        <thead><tr><th>Technologie</th><th>Version</th><th>Rôle</th><th>Où</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Java</strong> (Eclipse Temurin)</td><td>21</td><td>Langage de l'application</td><td>conteneur <code>app</code></td></tr>
+          <tr><td><strong>Spring Boot</strong></td><td>3.5.16</td><td>Socle de l'application : serveur web, configuration</td><td><code>app</code>, port 8001</td></tr>
+          <tr><td><strong>Thymeleaf</strong></td><td>3.1</td><td>Pages HTML du site (onglets, listes, fiches)</td><td><code>templates/</code></td></tr>
+          <tr><td><strong>Spring Security</strong> + BCrypt</td><td>6.5</td><td>Connexion, mots de passe chiffrés, CSRF, jeton de l'API</td><td>tout le site et <code>/api</code></td></tr>
+          <tr><td><strong>JdbcClient</strong> + MySQL Connector/J</td><td>Spring 6.2</td><td>Lecture et écriture en base</td><td>dépôt des documents</td></tr>
+          <tr><td><strong>Claude API</strong> (anthropic-java)</td><td>SDK 3.24.0</td><td>Tri des PDF, lecture des factures et des offres</td><td>étapes tri et lecture</td></tr>
+          <tr><td><strong>Apache PDFBox</strong></td><td>3.0.8</td><td>Texte des PDF, image pour le QR, création des PDF de test</td><td>tri, lecture, génération</td></tr>
+          <tr><td><strong>ZXing</strong></td><td>3.5.4</td><td>Lecture et création des QR-factures suisses</td><td>lecture des factures, génération</td></tr>
+          <tr><td><strong>Spring Mail</strong> (Jakarta Mail)</td><td>2.1</td><td>Envoi et relève des e-mails</td><td>Boîte de réception, génération</td></tr>
+          <tr><td><strong>GreenMail</strong></td><td>2.1.18</td><td>Serveur mail local <code th:text="${courriel}">documents@…</code></td><td>conteneur <code>mail</code></td></tr>
+          <tr><td><strong>MySQL</strong></td><td>8.4</td><td>Base : documents, lignes d'offre, journal, e-mails, comptes</td><td>conteneur <code>mysql</code>, port 3307</td></tr>
+          <tr><td><strong>n8n</strong></td><td>2.49.9</td><td>Workflows « Traitement des documents » et « Traiter un PDF »</td><td>conteneur <code>n8n</code>, port 5679</td></tr>
+          <tr><td><strong>Grafana</strong></td><td>13.4.0</td><td>Dashboards documents et technique, intégrés au site</td><td>conteneur <code>grafana</code>, port 3001</td></tr>
+          <tr><td><strong>Prometheus</strong></td><td>3.17.0</td><td>Collecte des mesures techniques</td><td>conteneur interne</td></tr>
+          <tr><td><strong>Spring Actuator</strong> + Micrometer</td><td>Boot 3.5</td><td>Santé et mesures de l'application (mémoire, requêtes)</td><td><code>/actuator</code></td></tr>
+          <tr><td><strong>mysqld-exporter</strong></td><td>0.21.0</td><td>Mesures de MySQL pour Prometheus</td><td>conteneur interne</td></tr>
+          <tr><td><strong>cAdvisor</strong></td><td>0.61.1</td><td>Mesures des conteneurs Docker (CPU, mémoire)</td><td>conteneur interne</td></tr>
+          <tr><td><strong>Blackbox exporter</strong></td><td>0.30.0</td><td>Vérifie que le site, n8n et Grafana répondent</td><td>conteneur interne</td></tr>
+          <tr><td><strong>Docker</strong> + Docker Compose</td><td>—</td><td>Lance et relie les 9 conteneurs, volumes de données</td><td><code>docker-compose.yml</code></td></tr>
+          <tr><td><strong>Maven</strong></td><td>3.9</td><td>Construction et tests de l'application (H2 et faux Claude, sans réseau)</td><td>image Docker, <code>pom.xml</code></td></tr>
+          <tr><td><strong>Git / GitHub</strong></td><td>—</td><td>Code source et historique des versions</td><td>dépôt <code>tri-documents-hotel</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</body>
+</html>
