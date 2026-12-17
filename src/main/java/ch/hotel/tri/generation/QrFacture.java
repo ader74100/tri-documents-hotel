@@ -17,7 +17,7 @@ final class QrFacture {
 
     record Adresse(String nom, String rue, String numero, String npa, String localite) {}
 
-    static final Adresse HOTEL = new Adresse("Hôtel Les Mélèzes SA", "Route des Mélèzes", "12", "1874", "Champéry");
+    static final Adresse HOTEL = new Adresse("BF IA Les Creas", "Route des Mélèzes", "12", "1874", "Champéry");
 
     /** Texte du QR. montant null = QR sans montant (le payeur le saisit). */
     static String contenu(String iban, Adresse creancier, BigDecimal montant, String reference, String message) {

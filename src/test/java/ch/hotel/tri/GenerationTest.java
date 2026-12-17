@@ -83,7 +83,7 @@ class GenerationTest {
         assertThat(docs.stream().map(DocumentGenere::typeAttendu).distinct()).contains("facture", "offre");
         for (DocumentGenere d : docs) {
             String texte = PdfTexte.extraire(d.pdf());
-            assertThat(texte).as(d.nom()).contains("Hôtel Les Mélèzes SA");
+            assertThat(texte).as(d.nom()).contains("BF IA Les Creas");
             if (d.typeAttendu().equals("facture")) {
                 String[] qr = lireQr(d.pdf()).split("\n", -1);
                 assertThat(qr[0]).isEqualTo("SPC");
