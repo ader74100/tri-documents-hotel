@@ -65,14 +65,18 @@ services:
       EXECUTIONS_DATA_SAVE_ON_PROGRESS: "true"
       EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "true"
       WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
+      N8N_PROJET_ID: ${N8N_PROJET_ID:-}
     entrypoint:
       - /bin/sh
       - -c
       - |
         f=/workflows/traitement-documents.json
-        marque=/home/node/.n8n/importe-$$(md5sum $$f | cut -c1-12)
+        # N8N_PROJET_ID (dans .env) : projet personnel du compte n8n de l'utilisateur, pour qu'il
+        # voie le workflow et ses exécutions ; vide = import sans propriétaire indiqué
+        projet=$${N8N_PROJET_ID:+--projectId=$$N8N_PROJET_ID}
+        marque=/home/node/.n8n/importe-$$(md5sum $$f | cut -c1-12)-$${N8N_PROJET_ID:-aucun}
         if [ ! -f $$marque ]; then
-          n8n import:workflow --input=$$f && touch $$marque
+          n8n import:workflow --input=$$f $$projet && touch $$marque
           n8n update:workflow --id=TraitementDocs01 --active=true || n8n publish:workflow --id=TraitementDocs01 || true
         fi
         exec n8n start
