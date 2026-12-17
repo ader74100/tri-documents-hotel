@@ -114,6 +114,24 @@ class Etape5Test {
     }
 
     @Test
+    void toutMarquerCommeVerifie() throws Exception {
+        deposerExemples("04-facture-electricien.pdf", "05-facture-menuiserie.pdf", "01-facture-laiterie.pdf");
+        mvc.perform(post("/boite-de-reception/trier"));
+        mvc.perform(post("/factures/lire"));
+        long n = jdbc.sql("SELECT COUNT(*) FROM documents WHERE statut = 'à vérifier'").query(Long.class).single();
+        assertThat(n).isEqualTo(2);
+        mvc.perform(get("/a-verifier")).andExpect(content().string(containsString("Tout marquer comme vérifié (2)")));
+        mvc.perform(post("/a-verifier/tout-verifier"))
+                .andExpect(redirectedUrl("/a-verifier"))
+                .andExpect(flash().attribute("message", "2 document(s) marqué(s) comme vérifié(s)."));
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM documents WHERE statut = 'à vérifier'").query(Long.class).single()).isZero();
+        long id = id("factures/05-facture-menuiserie.pdf");
+        assertThat(evenements(id)).endsWith("vérifié");
+        mvc.perform(get("/documents/" + id)).andExpect(content().string(containsString("montant du QR")));
+        mvc.perform(get("/a-verifier")).andExpect(content().string(not(containsString("Tout marquer comme vérifié"))));
+    }
+
+    @Test
     void classerUnDocumentATrier() throws Exception {
         deposerExemples("01-facture-laiterie.pdf");
         FauxClaude.forcer = "{\"categorie\":\"facture\",\"confiance\":0.55,\"raison\":\"scan peu lisible\"}";

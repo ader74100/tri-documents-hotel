@@ -39,6 +39,17 @@ public class Verification {
         return fait;
     }
 
+    /** Marque comme vérifiés tous les documents encore « à vérifier » (chacun noté au journal). Renvoie le nombre. */
+    public int toutVerifier() {
+        int n = 0;
+        for (Document d : documents.aVerifier()) {
+            if (verifier(d.id(), "vérifié avec « Tout marquer comme vérifié »")) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     /**
      * Classe un document « à trier à la main » : rangé dans le bon dossier, puis lu par Claude
      * si c'est une facture ou une offre. Renvoie le statut final.

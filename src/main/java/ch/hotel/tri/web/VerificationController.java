@@ -25,6 +25,13 @@ public class VerificationController {
         return "redirect:/documents/" + id;
     }
 
+    @PostMapping("/a-verifier/tout-verifier")
+    public String toutVerifier(RedirectAttributes r) {
+        int n = verification.toutVerifier();
+        r.addFlashAttribute("message", n == 0 ? "Aucun document à vérifier." : n + " document(s) marqué(s) comme vérifié(s).");
+        return "redirect:/a-verifier";
+    }
+
     @PostMapping("/documents/{id}/classer")
     public String classer(@PathVariable long id, @RequestParam String categorie, RedirectAttributes r) throws IOException {
         try {

@@ -17,6 +17,9 @@
               th:text="${nonLues == 0} ? 'Toutes les offres sont lues' : |Lire les offres pas encore lues (${nonLues})|"></button>
       <span class="note">Fournisseur, date, validité, total HT et chaque ligne lus par Claude.</span>
     </form>
+    <form th:if="${page == 'a-verifier' and !documents.isEmpty()}" method="post" th:action="@{/a-verifier/tout-verifier}" class="action">
+      <button type="submit" th:text="|Tout marquer comme vérifié (${documents.size()})|"></button>
+    </form>
     <form th:if="${type != null and nonOuvertsParType.get(type) > 0}" method="post" th:action="@{/documents/marquer-lus}" class="action">
       <input type="hidden" name="type" th:value="${type}">
       <button type="submit" class="secondaire" th:text="|Tout marquer comme lu (${nonOuvertsParType.get(type)})|"></button>
