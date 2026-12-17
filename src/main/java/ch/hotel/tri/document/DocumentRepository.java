@@ -150,6 +150,14 @@ public class DocumentRepository {
                 .param("t", LocalDateTime.now()).param("id", id).update();
     }
 
+    /** Marque comme lus tous les documents pas encore ouverts (d'un type, ou tous si type null). */
+    public int marquerTousOuverts(String type) {
+        var requete = jdbc.sql("UPDATE documents SET ouvert_le = :t WHERE ouvert_le IS NULL AND retire_le IS NULL"
+                        + (type == null ? "" : " AND type = :type"))
+                .param("t", LocalDateTime.now());
+        return (type == null ? requete : requete.param("type", type)).update();
+    }
+
     /** Nombre de documents pas encore ouverts, par type (documents encore dans le dossier). */
     public Map<String, Long> nonOuverts() {
         Map<String, Long> n = new LinkedHashMap<>();

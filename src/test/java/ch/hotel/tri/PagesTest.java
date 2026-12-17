@@ -5,6 +5,9 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -122,6 +125,19 @@ class PagesTest {
         mvc.perform(get("/")).andExpect(content().string(containsString("pas encore ouverts\"> (2)</span>")));
         mvc.perform(get("/documents/7"));
         mvc.perform(get("/offres")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("Offres<span class=\"non-ouverts\""))));
+    }
+
+    @Test
+    void toutMarquerCommeLu() throws Exception {
+        mvc.perform(get("/factures")).andExpect(content().string(containsString("Tout marquer comme lu (3)")));
+        mvc.perform(post("/documents/marquer-lus").param("type", "facture"))
+                .andExpect(redirectedUrl("/factures"))
+                .andExpect(flash().attribute("message", "3 document(s) marqué(s) comme lu(s)."));
+        mvc.perform(get("/")).andExpect(content().string(containsString("Tout marquer comme lu (2)")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Factures<span class=\"non-ouverts\""))));
+        mvc.perform(post("/documents/marquer-lus")).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("Tout marquer comme lu"))));
+        mvc.perform(post("/documents/marquer-lus").param("type", "x")).andExpect(status().isBadRequest());
     }
 
     @Test

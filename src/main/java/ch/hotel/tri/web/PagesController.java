@@ -93,6 +93,19 @@ public class PagesController {
         return "fiche";
     }
 
+    /** Marque comme lus tous les documents pas encore ouverts (d'un type, ou tous). */
+    @org.springframework.web.bind.annotation.PostMapping("/documents/marquer-lus")
+    public String marquerLus(@org.springframework.web.bind.annotation.RequestParam(required = false) String type,
+                             org.springframework.web.servlet.mvc.support.RedirectAttributes r) {
+        String t = type == null || type.isBlank() ? null : type;
+        if (t != null && !List.of(Document.FACTURE, Document.OFFRE, Document.COURRIER, Document.A_TRIER).contains(t)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "type inconnu");
+        }
+        int n = documents.marquerTousOuverts(t);
+        r.addFlashAttribute("message", n == 0 ? "Tout était déjà lu." : n + " document(s) marqué(s) comme lu(s).");
+        return "redirect:/" + (t == null ? "" : pagePour(t));
+    }
+
     /** Le PDF lui-même, affiché dans le navigateur. */
     @GetMapping("/documents/{id}/pdf")
     public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> pdf(@PathVariable long id)

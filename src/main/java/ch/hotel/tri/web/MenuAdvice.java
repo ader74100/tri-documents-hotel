@@ -23,5 +23,7 @@ public class MenuAdvice {
         m.addAttribute("nonOuvertsOffres", n.get(Document.OFFRE));
         m.addAttribute("nonOuvertsCourrier", n.get(Document.COURRIER));
         m.addAttribute("nonOuvertsATrier", n.get(Document.A_TRIER));
+        m.addAttribute("nonOuvertsTotal", n.values().stream().mapToLong(Long::longValue).sum());
+        m.addAttribute("nonOuvertsParType", n);
     }
 }
