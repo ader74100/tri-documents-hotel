@@ -2,6 +2,9 @@ package ch.hotel.tri.facture;
 
 import ch.hotel.tri.claude.Claude;
 import ch.hotel.tri.claude.ClaudeException;
+import ch.hotel.tri.connaissance.Connaissance;
+import ch.hotel.tri.tri.PdfTexte;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -49,10 +52,18 @@ public class LecteurFacture {
     }
 
     private final Claude claude;
+    private final Connaissance connaissance;
     private final ObjectMapper json = new ObjectMapper();
 
+    /** Sans règle ni mémoire (tests). */
     public LecteurFacture(Claude claude) {
+        this(claude, Connaissance.AUCUNE);
+    }
+
+    @Autowired
+    public LecteurFacture(Claude claude, Connaissance connaissance) {
         this.claude = claude;
+        this.connaissance = connaissance;
     }
 
     public LectureFacture lire(byte[] pdf) {
@@ -67,8 +78,9 @@ public class LecteurFacture {
             erreurs.add("lecture du QR impossible : " + e.getMessage());
         }
         LectureFacture.Extraction ext = null;
+        Connaissance.Complement c = complement(qr, pdf);
         try {
-            JsonNode r = json.readTree(claude.json(INSTRUCTIONS, pdf, SCHEMA, "medium", 16000));
+            JsonNode r = json.readTree(claude.json(INSTRUCTIONS + c.texte(), pdf, SCHEMA, "medium", 16000));
             ext = new LectureFacture.Extraction(texte(r, "fournisseur"), dateSuisse(texte(r, "date")),
                     texte(r, "numero"), nombre(r, "montant_ht"), nombre(r, "montant_tva"), nombre(r, "montant_ttc"));
         } catch (ClaudeException e) {
@@ -76,7 +88,22 @@ public class LecteurFacture {
         } catch (Exception e) {
             erreurs.add("extraction illisible : " + e.getMessage());
         }
-        return new LectureFacture(qr, ext, erreurs);
+        return new LectureFacture(qr, ext, erreurs, c.resume());
+    }
+
+    /** Règles de la maison et factures déjà validées du même fournisseur (IBAN du QR, sinon nom dans le texte). */
+    private Connaissance.Complement complement(QrFacture qr, byte[] pdf) {
+        try {
+            String texte = null;
+            try {
+                texte = PdfTexte.extraire(pdf);
+            } catch (Exception e) {
+                // pas de texte : la mémoire ne se sert que de l'IBAN
+            }
+            return connaissance.pour(Connaissance.FACTURE, qr == null ? null : qr.iban(), texte);
+        } catch (RuntimeException e) {
+            return Connaissance.Complement.VIDE;
+        }
     }
 
     public static String texte(JsonNode r, String champ) {

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Règles et mémoire')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Règles et mémoire</h1>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="alerte" th:if="${erreur}" th:text="${erreur}"></p>
+    <p>Avant chaque document, Claude reçoit ses consignes de base, puis <strong>vos règles</strong> ci-dessous,
+      puis <strong>la mémoire</strong> : jusqu'à 3 documents déjà validés du même fournisseur. Claude n'apprend rien
+      tout seul : c'est l'application qui lui rappelle ce qui a été validé ici. Une règle ou une mémoire sert dès le
+      prochain document traité ; les documents déjà lus ne changent pas.</p>
+
+    <section class="carte">
+      <h2>Ajouter une règle</h2>
+      <form method="post" th:action="@{/regles}" class="formulaire-regle">
+        <label>Règle (une phrase claire, en français)
+          <textarea name="texte" rows="3" required th:attr="maxlength=${longueurMax}"
+                    placeholder="Ex. : Les bulletins de livraison (Lieferschein) sont du courrier, pas des factures."></textarea>
+        </label>
+        <label>S'applique à
+          <select name="portee">
+            <option th:each="p : ${portees}" th:value="${p.key}" th:text="${p.value}"></option>
+          </select>
+        </label>
+        <button type="submit">Ajouter la règle</button>
+      </form>
+    </section>
+
+    <h2>Règles de la maison</h2>
+    <p class="vide" th:if="${#lists.isEmpty(regles)}">Aucune règle pour l'instant : Claude ne suit que ses consignes de base.</p>
+    <table class="liste" th:unless="${#lists.isEmpty(regles)}">
+      <thead><tr><th>Règle</th><th>S'applique à</th><th>Ajoutée le</th><th>État</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${regles}" th:classappend="${!r.active()} ? 'retiree'">
+          <td th:text="${r.texte}"></td>
+          <td th:text="${r.libellePortee()}"></td>
+          <td th:text="${#temporals.format(r.creeLe, 'dd.MM.yyyy HH:mm')}"></td>
+          <td>
+            <span class="badge ok" th:if="${r.active()}">active</span>
+            <span class="badge" th:unless="${r.active()}" th:text="'retirée le ' + ${#temporals.format(r.desactiveLe, 'dd.MM.yyyy')}"></span>
+          </td>
+          <td>
+            <form method="post" th:if="${r.active()}" th:action="@{/regles/{id}/retirer(id=${r.id})}"><button type="submit" class="secondaire">Retirer</button></form>
+            <form method="post" th:unless="${r.active()}" th:action="@{/regles/{id}/remettre(id=${r.id})}"><button type="submit" class="secondaire">Remettre</button></form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Mémoire des fournisseurs</h2>
+    <p class="note">Ce que l'application a retenu : les factures et offres au statut « ok » (contrôles passés ou vérifiées à la main).
+      Une facture est reconnue par l'IBAN de son QR-facture, sinon par le nom du fournisseur dans le texte ; une offre par le nom.
+      Les documents vérifiés à la main passent en premier.</p>
+    <p class="vide" th:if="${#lists.isEmpty(fournisseurs)}">Rien en mémoire pour l'instant : elle se remplit à mesure que des documents sont validés.</p>
+    <table class="liste" th:unless="${#lists.isEmpty(fournisseurs)}">
+      <thead><tr><th>Fournisseur</th><th>Type</th><th class="nombre">Documents validés</th><th class="nombre">Vérifiés à la main</th><th>IBAN</th><th>Dernier document</th></tr></thead>
+      <tbody>
+        <tr th:each="f : ${fournisseurs}">
+          <td th:text="${f.nom}"></td>
+          <td><span class="badge" th:classappend="${f.type}" th:text="${f.type}"></span></td>
+          <td class="nombre" th:text="${f.documents}"></td>
+          <td class="nombre" th:text="${f.verifies}"></td>
+          <td th:text="${f.iban} ?: '—'"></td>
+          <td th:text="${f.dernier} ? ${#temporals.format(f.dernier, 'dd.MM.yyyy')} : '—'"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+</body>
+</html>

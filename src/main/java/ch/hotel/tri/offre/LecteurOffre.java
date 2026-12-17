@@ -4,6 +4,9 @@ import static ch.hotel.tri.facture.LecteurFacture.nullable;
 
 import ch.hotel.tri.claude.Claude;
 import ch.hotel.tri.claude.ClaudeException;
+import ch.hotel.tri.connaissance.Connaissance;
+import ch.hotel.tri.tri.PdfTexte;
+import org.springframework.beans.factory.annotation.Autowired;
 import ch.hotel.tri.facture.LecteurFacture;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -49,17 +52,26 @@ public class LecteurOffre {
     }
 
     private final Claude claude;
+    private final Connaissance connaissance;
     private final ObjectMapper json = new ObjectMapper();
 
+    /** Sans règle ni mémoire (tests). */
     public LecteurOffre(Claude claude) {
+        this(claude, Connaissance.AUCUNE);
+    }
+
+    @Autowired
+    public LecteurOffre(Claude claude, Connaissance connaissance) {
         this.claude = claude;
+        this.connaissance = connaissance;
     }
 
     public LectureOffre lire(byte[] pdf) {
         List<String> erreurs = new ArrayList<>();
         LectureOffre.Extraction ext = null;
+        Connaissance.Complement c = complement(pdf);
         try {
-            JsonNode r = json.readTree(claude.json(INSTRUCTIONS, pdf, SCHEMA, "medium", 16000));
+            JsonNode r = json.readTree(claude.json(INSTRUCTIONS + c.texte(), pdf, SCHEMA, "medium", 16000));
             List<LectureOffre.Ligne> lignes = new ArrayList<>();
             for (JsonNode l : r.path("lignes")) {
                 lignes.add(new LectureOffre.Ligne(LecteurFacture.texte(l, "designation"),
@@ -74,7 +86,22 @@ public class LecteurOffre {
         } catch (Exception e) {
             erreurs.add("extraction illisible : " + e.getMessage());
         }
-        return new LectureOffre(ext, erreurs);
+        return new LectureOffre(ext, erreurs, c.resume());
+    }
+
+    /** Règles de la maison et offres déjà validées du même fournisseur (nom trouvé dans le texte du PDF). */
+    private Connaissance.Complement complement(byte[] pdf) {
+        try {
+            String texte = null;
+            try {
+                texte = PdfTexte.extraire(pdf);
+            } catch (Exception e) {
+                // pas de texte : pas de mémoire
+            }
+            return connaissance.pour(Connaissance.OFFRE, null, texte);
+        } catch (RuntimeException e) {
+            return Connaissance.Complement.VIDE;
+        }
     }
 
     private static BigDecimal quantite(JsonNode v) {

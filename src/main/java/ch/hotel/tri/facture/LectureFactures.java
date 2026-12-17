@@ -73,7 +73,8 @@ public class LectureFactures {
         fiche.put("lecture", l);
         documents.enregistrerFacture(d.id(), l, statut, motifs, json.writeValueAsString(fiche));
         documents.noter(d.id(), "lu", "Claude", "facture lue : " + statut
-                + (motifs.isEmpty() ? "" : " (" + String.join(" ; ", motifs) + ")"));
+                + (motifs.isEmpty() ? "" : " (" + String.join(" ; ", motifs) + ")")
+                + (l.connaissance() == null ? "" : " ; lu avec " + l.connaissance()));
         if (Files.isRegularFile(pdf)) {
             json.writeValue(Classeur.json(pdf).toFile(), fiche);
         }

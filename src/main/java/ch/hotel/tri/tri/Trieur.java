@@ -2,6 +2,7 @@ package ch.hotel.tri.tri;
 
 import ch.hotel.tri.claude.Claude;
 import ch.hotel.tri.claude.ClaudeException;
+import ch.hotel.tri.connaissance.Connaissance;
 import ch.hotel.tri.document.Document;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -48,9 +49,23 @@ public class Trieur {
     private final double seuil;
     private final ObjectMapper json = new ObjectMapper();
 
-    public Trieur(Claude claude, @Value("${tri.seuil-confiance}") double seuil) {
+    private final Connaissance connaissance;
+
+    public Trieur(Claude claude, @Value("${tri.seuil-confiance}") double seuil, Connaissance connaissance) {
         this.claude = claude;
         this.seuil = seuil;
+        this.connaissance = connaissance;
+    }
+
+    /** Consignes du tri, avec les règles de la maison avant le texte du document. */
+    String consigne(String texte) {
+        String regles;
+        try {
+            regles = connaissance.pour(Connaissance.TRI, null, null).texte();
+        } catch (RuntimeException e) {
+            regles = "";
+        }
+        return INSTRUCTIONS.replace("\nTexte du document :\n", regles + "\nTexte du document :\n") + texte;
     }
 
     public ResultatTri trier(String fichier, byte[] pdf) {
@@ -64,7 +79,7 @@ public class Trieur {
             return aTrier(fichier, "pas de texte (PDF scanné ?)");
         }
         try {
-            String reponse = claude.json(INSTRUCTIONS + texte, null, SCHEMA, "low", 4096);
+            String reponse = claude.json(consigne(texte), null, SCHEMA, "low", 4096);
             ResultatTri r = titreFacture(interpreter(fichier, json.readTree(reponse)), texte);
             if (!"ok".equals(r.motif())) {
                 LOG.warn("Tri incertain pour {} : {} (réponse de Claude : {})", fichier, r.motif(), reponse);

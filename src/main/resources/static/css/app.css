@@ -289,3 +289,10 @@ input[type=password] { font: inherit; font-size: .9rem; padding: .5rem .7rem; bo
 .sous-blocs { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .6rem; }
 .sous-blocs span { font-size: .72rem; padding: .15rem .5rem; border-radius: 999px; background: rgba(255,255,255,.1); color: #e3eee8; }
 @media (max-width: 1000px) { .archi { grid-template-columns: 1fr; } .archi-fleche { transform: rotate(90deg); justify-self: center; } }
+
+/* Règles et mémoire */
+.formulaire-regle { display: grid; grid-template-columns: 1fr 220px auto; gap: 14px; align-items: end; }
+.formulaire-regle label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.formulaire-regle textarea { width: 100%; resize: vertical; font: inherit; }
+tr.retiree td { color: var(--doux); }
+@media (max-width: 900px) { .formulaire-regle { grid-template-columns: 1fr; } }

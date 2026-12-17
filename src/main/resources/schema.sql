@@ -72,3 +72,14 @@ CREATE TABLE IF NOT EXISTS courriels (
     pieces_jointes VARCHAR(2000),
     PRIMARY KEY (id)
 );
+
+-- Règles de la maison ajoutées aux consignes données à Claude (page Administration > Règles).
+-- Jamais effacées : une règle retirée garde sa date de désactivation.
+CREATE TABLE IF NOT EXISTS regles (
+    id INTEGER NOT NULL AUTO_INCREMENT,
+    texte VARCHAR(1000) NOT NULL,
+    portee VARCHAR(20) NOT NULL,
+    cree_le DATETIME NOT NULL,
+    desactive_le DATETIME,
+    PRIMARY KEY (id)
+);
