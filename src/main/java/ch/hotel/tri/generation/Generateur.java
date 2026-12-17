@@ -84,7 +84,7 @@ public class Generateur {
         this(new Random());
     }
 
-    Generateur(Random hasard) {
+    public Generateur(Random hasard) {
         this.hasard = hasard;
     }
 

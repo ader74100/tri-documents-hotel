@@ -64,13 +64,7 @@ class GenerationTest {
     @Autowired JdbcClient jdbc;
 
     static String lireQr(byte[] pdf) throws Exception {
-        try (PDDocument doc = Loader.loadPDF(pdf)) {
-            BufferedImage img = new PDFRenderer(doc).renderImageWithDPI(0, 200);
-            int[] px = img.getRGB(0, 0, img.getWidth(), img.getHeight(), null, 0, img.getWidth());
-            var source = new RGBLuminanceSource(img.getWidth(), img.getHeight(), px);
-            return new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(source)),
-                    Map.of(DecodeHintType.TRY_HARDER, true)).getText();
-        }
+        return ch.hotel.tri.facture.LecteurQr.lire(pdf).orElseThrow();
     }
 
     static boolean ibanValide(String iban) {
