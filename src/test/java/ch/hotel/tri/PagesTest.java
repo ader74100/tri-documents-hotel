@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /** Le site sur une base H2 remplie comme la base V2 de l'hôtel (8 documents, dont 1 retiré). */
 @SpringBootTest
 @AutoConfigureMockMvc
+@org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability
 @ActiveProfiles("test")
 class PagesTest {
 
@@ -143,6 +144,13 @@ class PagesTest {
     @Test
     void lienGrafanaDansLeMenu() throws Exception {
         mvc.perform(get("/")).andExpect(content().string(containsString("http://localhost:3000/d/hotel-documents")));
+    }
+
+    @Test
+    void supervisionPourPrometheus() throws Exception {
+        mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        mvc.perform(get("/actuator/prometheus")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("jvm_memory_used_bytes")));
     }
 
     @Test

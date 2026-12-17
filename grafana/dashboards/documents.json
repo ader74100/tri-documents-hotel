@@ -45,7 +45,15 @@
   "annotations": {
     "list": []
   },
-  "links": [],
+  "links": [
+    {
+      "title": "Technique",
+      "type": "link",
+      "url": "/d/hotel-technique",
+      "icon": "dashboard",
+      "targetBlank": false
+    }
+  ],
   "panels": [
     {
       "type": "row",
