@@ -39,7 +39,7 @@ services:
       timeout: 5s
       retries: 30
 
-  # Boîte mail générique de l'hôtel : documents@hotel-les-melezes.local (serveur GreenMail).
+  # Boîte mail générique de BF IA Les Creas : documents@bf-ia-les-creas.local (serveur GreenMail).
   # Serveur de test local : les e-mails restent en mémoire et disparaissent au redémarrage
   # du conteneur (les PDF déjà relevés sont gardés dans documents/ et dans MySQL).
   mail:
@@ -47,7 +47,7 @@ services:
     environment:
       GREENMAIL_OPTS: >-
         -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0
-        -Dgreenmail.users=documents:${COURRIEL_MOT_DE_PASSE:?à définir dans .env}@hotel-les-melezes.local
+        -Dgreenmail.users=documents:${COURRIEL_MOT_DE_PASSE:?à définir dans .env}@bf-ia-les-creas.local
     ports:
       - "127.0.0.1:${COURRIEL_SMTP_PORT_PC:-3025}:3025"   # envoi (SMTP) depuis votre PC
       - "127.0.0.1:${COURRIEL_IMAP_PORT_PC:-3143}:3143"   # lecture (IMAP), ex. avec Thunderbird

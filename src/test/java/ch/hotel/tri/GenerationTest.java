@@ -57,7 +57,7 @@ class GenerationTest {
     static com.icegreen.greenmail.junit5.GreenMailExtension mail =
             new com.icegreen.greenmail.junit5.GreenMailExtension(com.icegreen.greenmail.util.ServerSetupTest.SMTP_IMAP)
                     .withConfiguration(com.icegreen.greenmail.configuration.GreenMailConfiguration.aConfig()
-                            .withUser("documents@hotel-les-melezes.local", "documents", "secret"));
+                            .withUser("documents@bf-ia-les-creas.local", "documents", "secret"));
 
     @Autowired MockMvc mvc;
     @Autowired Generateur generateur;
