@@ -1,8 +1,12 @@
 """V2 : enregistrement du tableau final dans une base de données MySQL.
 
-La base est un miroir du dossier documents/ : après chaque traitement, chaque document
-du tableau est enregistré (ou mis à jour) dans la table `documents`, et les lignes des
-offres dans la table `lignes_offre`. La page web lit ensuite le tableau depuis la base.
+Après chaque traitement, chaque document du tableau est enregistré (ou mis à jour) dans la
+table `documents`, et les lignes des offres dans la table `lignes_offre`. La page web lit
+ensuite le tableau depuis la base.
+
+Historique : rien n'est jamais effacé. Un document qui n'est plus dans le dossier
+documents/ (retiré, ou déplacé à la main vers un autre sous-dossier) reste dans la base,
+marqué avec sa date de retrait (`retire_le`). Il réapparaît s'il revient.
 
 Connexion : variable DATABASE_URL (ex. mysql+pymysql://hotel:motdepasse@mysql:3306/hotel).
 Sans DATABASE_URL, l'application fonctionne comme en V1 (tableau lu depuis les fichiers).
@@ -10,8 +14,8 @@ Sans DATABASE_URL, l'application fonctionne comme en V1 (tableau lu depuis les f
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import (JSON, Column, Date, DateTime, ForeignKey, Integer, MetaData, Numeric,
-                        String, Table, create_engine, delete, insert, select)
+from sqlalchemy import (JSON, inspect, text, Column, Date, DateTime, ForeignKey, Integer, MetaData, Numeric,
+                        String, Table, create_engine, delete, insert, select, update)
 from sqlalchemy.engine import Engine
 
 from . import config
@@ -37,7 +41,9 @@ documents = Table(
     Column("validite", Date),
     Column("date_reception", Date),
     Column("fiche", JSON),                                # lecture complète (QR + extraction)
+    Column("cree_le", DateTime),          # premier traitement
     Column("mis_a_jour_le", DateTime, nullable=False),
+    Column("retire_le", DateTime),                         # NULL = encore dans le dossier
     mysql_charset="utf8mb4",
 )
 
@@ -65,7 +71,26 @@ def moteur() -> Engine:
     if _engine is None:
         _engine = create_engine(config.DATABASE_URL, pool_pre_ping=True)
         metadata.create_all(_engine)
+        migrer(_engine)
     return _engine
+
+
+# Colonnes ajoutées après la première version de la base : (nom, définition SQL)
+COLONNES_AJOUTEES = [
+    ("cree_le", "DATETIME"),
+    ("retire_le", "DATETIME"),
+]
+
+
+def migrer(engine: Engine) -> None:
+    """Ajoute aux tables existantes les colonnes qui leur manquent (aucune donnée n'est perdue)."""
+    existantes = {c["name"] for c in inspect(engine).get_columns("documents")}
+    with engine.begin() as cx:
+        for nom, definition in COLONNES_AJOUTEES:
+            if nom not in existantes:
+                cx.execute(text(f"ALTER TABLE documents ADD COLUMN {nom} {definition}"))
+        if "cree_le" not in existantes:
+            cx.execute(text("UPDATE documents SET cree_le = mis_a_jour_le WHERE cree_le IS NULL"))
 
 
 def reinitialiser(engine: Engine | None = None) -> None:
@@ -74,6 +99,7 @@ def reinitialiser(engine: Engine | None = None) -> None:
     _engine = engine
     if engine is not None:
         metadata.create_all(engine)
+        migrer(engine)
 
 
 def _vers_date(v: str | None) -> date | None:
@@ -91,33 +117,38 @@ def _nombre(v):
     return float(v) if isinstance(v, Decimal) else v
 
 
+def _valeurs(d: dict) -> dict:
+    return dict(
+        type=d["type"], statut=d["statut"], motifs=d["motifs"],
+        fournisseur=d.get("fournisseur"), date_document=_vers_date(d.get("date")),
+        numero=d.get("numero"), montant_ht=d.get("montant_ht"),
+        montant_tva=d.get("montant_tva"), montant_ttc=d.get("montant_ttc"),
+        iban=d.get("iban"), montant_qr=d.get("montant_qr"), reference=d.get("reference"),
+        validite=_vers_date(d.get("validite")),
+        date_reception=_vers_date(d.get("date_reception")), fiche=d.get("fiche"))
+
+
 def enregistrer(tableau: list[dict]) -> None:
-    """Enregistre le tableau dans la base, en miroir du dossier documents/ :
-    met à jour chaque document et retire ceux qui ne sont plus dans le dossier."""
+    """Enregistre le tableau dans la base, sans rien effacer : met à jour chaque document
+    présent et marque comme retirés ceux qui ne sont plus dans le dossier."""
     maintenant = datetime.now()
     with moteur().begin() as cx:
         existants = dict(cx.execute(select(documents.c.fichier, documents.c.id)).all())
         presents = {d["fichier"] for d in tableau}
-        anciens = [i for f, i in existants.items() if f not in presents]
-        if anciens:
-            cx.execute(delete(lignes_offre).where(lignes_offre.c.document_id.in_(anciens)))
-            cx.execute(delete(documents).where(documents.c.id.in_(anciens)))
+        cx.execute(update(documents)
+                   .where(documents.c.fichier.not_in(presents) if presents else True)
+                   .where(documents.c.retire_le.is_(None))
+                   .values(retire_le=maintenant))
         for d in tableau:
+            valeurs = _valeurs(d) | {"mis_a_jour_le": maintenant, "retire_le": None}
             if d["fichier"] in existants:
-                ancien_id = existants[d["fichier"]]
-                cx.execute(delete(lignes_offre).where(lignes_offre.c.document_id == ancien_id))
-                cx.execute(delete(documents).where(documents.c.id == ancien_id))
+                doc_id = existants[d["fichier"]]
+                cx.execute(update(documents).where(documents.c.id == doc_id).values(**valeurs))
+                cx.execute(delete(lignes_offre).where(lignes_offre.c.document_id == doc_id))
+            else:
+                doc_id = cx.execute(insert(documents).values(
+                    fichier=d["fichier"], cree_le=maintenant, **valeurs)).inserted_primary_key[0]
             fiche = d.get("fiche") or {}
-            doc_id = cx.execute(insert(documents).values(
-                fichier=d["fichier"], type=d["type"], statut=d["statut"], motifs=d["motifs"],
-                fournisseur=d.get("fournisseur"), date_document=_vers_date(d.get("date")),
-                numero=d.get("numero"), montant_ht=d.get("montant_ht"),
-                montant_tva=d.get("montant_tva"), montant_ttc=d.get("montant_ttc"),
-                iban=d.get("iban"), montant_qr=d.get("montant_qr"), reference=d.get("reference"),
-                validite=_vers_date(d.get("validite")),
-                date_reception=_vers_date(d.get("date_reception")),
-                fiche=d.get("fiche"), mis_a_jour_le=maintenant,
-            )).inserted_primary_key[0]
             lignes = ((fiche.get("extraction") or {}).get("lignes") or []) if d["type"] == "offre" else []
             if lignes:
                 cx.execute(insert(lignes_offre), [
@@ -126,8 +157,13 @@ def enregistrer(tableau: list[dict]) -> None:
                     for i, l in enumerate(lignes, 1)])
 
 
-def lire_tableau() -> list[dict]:
-    """Relit le tableau depuis la base, dans le même format que construire_tableau()."""
+def _horodatage(v: datetime | None) -> str | None:
+    return v.strftime("%d.%m.%Y %H:%M") if v else None
+
+
+def lire_tableau(historique: bool = False) -> list[dict]:
+    """Relit le tableau depuis la base, dans le même format que construire_tableau().
+    Avec historique=True, ajoute les documents retirés du dossier."""
     ordre = {"facture": 0, "offre": 1, "courrier": 2}
     with moteur().connect() as cx:
         lignes = cx.execute(select(lignes_offre).order_by(lignes_offre.c.document_id,
@@ -138,9 +174,13 @@ def lire_tableau() -> list[dict]:
                 {"designation": l["designation"], "quantite": _nombre(l["quantite"]),
                  "prix": _nombre(l["prix"])})
         resultat = []
-        for r in cx.execute(select(documents)).mappings().all():
+        requete = select(documents)
+        if not historique:
+            requete = requete.where(documents.c.retire_le.is_(None))
+        for r in cx.execute(requete).mappings().all():
             d = {"type": r["type"], "fichier": r["fichier"], "statut": r["statut"],
-                 "motifs": r["motifs"] or [], "fiche": r["fiche"], "id": r["id"]}
+                 "motifs": r["motifs"] or [], "fiche": r["fiche"], "id": r["id"],
+                 "traite_le": _horodatage(r["cree_le"]), "retire_le": _horodatage(r["retire_le"])}
             if r["type"] == "facture":
                 d.update(fournisseur=r["fournisseur"], date=_depuis_date(r["date_document"]),
                          numero=r["numero"], montant_ht=_nombre(r["montant_ht"]),
@@ -153,4 +193,4 @@ def lire_tableau() -> list[dict]:
             else:
                 d.update(date_reception=_depuis_date(r["date_reception"]))
             resultat.append(d)
-    return sorted(resultat, key=lambda d: (ordre.get(d["type"], 3), d["fichier"]))
+    return sorted(resultat, key=lambda d: (d["retire_le"] is not None, ordre.get(d["type"], 3), d["fichier"]))

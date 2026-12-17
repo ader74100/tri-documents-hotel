@@ -34,6 +34,7 @@
      tri, lecture des factures et des offres, contrôles.</p>
   <button class="principal" id="btnTout">Tout traiter</button>
   <button id="btnActualiser">Actualiser le tableau</button>
+  <label><input type="checkbox" id="historique"> afficher aussi l'historique (documents retirés du dossier)</label>
 </div>
 <div id="etat4" class="etat"></div>
 <div id="source" class="etat"></div>
@@ -125,13 +126,14 @@ function afficherTableau(docs) {
       d.fichier, d.fournisseur, d.date ?? d.date_reception,
       d.type === "facture" ? d.numero : d.type === "offre" ? (d.validite ? "valable au " + d.validite : null) : null,
       montant == null ? "–" : chf(montant) + (d.type === "offre" ? " HT" : " TTC"),
-      d.motifs.join(" ; ") || ""], [6]);
+      d.retire_le ? "retiré du dossier le " + d.retire_le : (d.motifs.join(" ; ") || "")], [6]);
+    if (d.retire_le) tr.style.opacity = .55;
     tr.onclick = () => {
       tbody.querySelectorAll("tr").forEach(x => x.classList.remove("choisi"));
       tr.classList.add("choisi"); afficherFiche(d);
     };
   }
-  const n = docs.filter(d => d.statut !== "ok").length;
+  const n = docs.filter(d => d.statut !== "ok" && !d.retire_le).length;
   $("tableauFinal").hidden = false;
   $("etat4").textContent = `${docs.length} document(s), dont ${n} à vérifier. Cliquez sur une ligne pour ouvrir sa fiche.`;
 }
@@ -161,6 +163,8 @@ function afficherFiche(d) {
   } else {
     ajouter("Reçu le", d.date_reception);
   }
+  if (d.traite_le) ajouter("Traité le", d.traite_le);
+  if (d.retire_le) ajouter("Retiré du dossier le", d.retire_le);
   ajouter("Contrôles", d.motifs.length ? d.motifs.join(" ; ") : "tous les contrôles sont bons");
   f.appendChild(dl);
   const lignes = d.lignes || (d.fiche && d.fiche.extraction && d.fiche.extraction.lignes);
@@ -184,8 +188,9 @@ $("btnTout").onclick = async () => {
     $("etat4").textContent = `${data.tries} nouveau(x) document(s) trié(s). ` + $("etat4").textContent;
   } catch (e) { $("etat4").textContent = "Erreur : " + e.message; }
 };
+$("historique").onchange = () => $("btnActualiser").click();
 $("btnActualiser").onclick = async () => {
-  try { const data = await appeler("/api/tableau", {}, $("etat4")); afficherTableau(data.documents); afficherSource(data.base); }
+  try { const data = await appeler("/api/tableau?historique=" + $("historique").checked, {}, $("etat4")); afficherTableau(data.documents); afficherSource(data.base); }
   catch (e) { $("etat4").textContent = "Erreur : " + e.message; }
 };
 

@@ -54,18 +54,18 @@ def lire_offres(relire: bool = False):
 
 
 # Module 4 : Structurer et contrôler
-def tableau_a_jour() -> list[dict]:
+def tableau_a_jour(historique: bool = False) -> list[dict]:
     """Recalcule le tableau depuis les fichiers et, en V2, l'enregistre dans MySQL puis le relit."""
     docs = construire_tableau(racine())
     if not base.actif():
         return docs
     base.enregistrer(docs)
-    return base.lire_tableau()
+    return base.lire_tableau(historique)
 
 
 @app.get("/api/tableau")
-def tableau():
-    return {"documents": tableau_a_jour(), "base": "mysql" if base.actif() else "fichiers"}
+def tableau(historique: bool = False):
+    return {"documents": tableau_a_jour(historique), "base": "mysql" if base.actif() else "fichiers"}
 
 
 @app.post("/api/tout-traiter")

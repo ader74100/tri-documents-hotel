@@ -62,18 +62,50 @@ def test_relancer_ne_cree_pas_de_doublons(v2):
     assert compter(engine, base.lignes_offre) == 8
 
 
-def test_la_base_suit_le_dossier(v2):
-    """Un document retiré du dossier documents/ disparaît aussi de la base."""
+def test_historique_garde_les_documents_retires(v2):
+    """Un document retiré du dossier reste dans la base, marqué retiré ; il revient s'il est remis."""
     dossier, engine = v2
     client = TestClient(main.app)
     client.post("/api/tout-traiter")
-    (dossier / "offres" / "06-offre-cuisine.pdf").unlink()
-    client.get("/api/tableau")
-    assert compter(engine, base.documents) == 7
-    assert compter(engine, base.lignes_offre) == 4
+    pdf = dossier / "offres" / "06-offre-cuisine.pdf"
+    sauvegarde = pdf.read_bytes()
+    pdf.unlink()
+    actuel = client.get("/api/tableau").json()["documents"]
+    assert len(actuel) == 7
+    tout = client.get("/api/tableau?historique=true").json()["documents"]
+    retire = [d for d in tout if d["retire_le"]]
+    assert len(tout) == 8 and [d["fichier"] for d in retire] == ["offres/06-offre-cuisine.pdf"]
+    assert retire[0]["nb_lignes"] == 4                 # ses lignes sont gardées
+    assert compter(engine, base.documents) == 8
+    assert compter(engine, base.lignes_offre) == 8
+    pdf.write_bytes(sauvegarde)                         # remis dans le dossier
+    assert len(client.get("/api/tableau").json()["documents"]) == 8
+    assert compter(engine, base.documents) == 8
+
+
+def test_id_et_date_de_traitement_conserves(v2):
+    dossier, engine = v2
+    client = TestClient(main.app)
+    a = {d["fichier"]: (d["id"], d["traite_le"]) for d in client.post("/api/tout-traiter").json()["documents"]}
+    b = {d["fichier"]: (d["id"], d["traite_le"]) for d in client.get("/api/tableau").json()["documents"]}
+    assert a == b
 
 
 def test_sans_base_comme_en_v1(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DOSSIER_DOCUMENTS", str(tmp_path))
     monkeypatch.setattr(config, "DATABASE_URL", "")
     assert TestClient(main.app).get("/api/tableau").json() == {"documents": [], "base": "fichiers"}
+
+
+def test_migration_d_une_base_v2_existante():
+    """Une base créée avant l'historique reçoit les colonnes cree_le et retire_le."""
+    from sqlalchemy import text
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    with engine.begin() as cx:
+        cx.execute(text("CREATE TABLE documents (id INTEGER PRIMARY KEY, fichier VARCHAR(255) UNIQUE, "
+                        "type VARCHAR(30), statut VARCHAR(20), motifs JSON, mis_a_jour_le DATETIME)"))
+        cx.execute(text("INSERT INTO documents VALUES (1, 'courrier/a.pdf', 'courrier', 'ok', '[]', '2026-12-17 10:00:00')"))
+    base.migrer(engine)
+    with engine.connect() as cx:
+        r = cx.execute(text("SELECT cree_le, retire_le FROM documents")).one()
+    assert str(r[0]).startswith("2026-12-17") and r[1] is None
