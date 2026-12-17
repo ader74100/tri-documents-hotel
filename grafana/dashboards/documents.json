@@ -540,7 +540,7 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "time_series",
-          "rawSql": "SELECT $__timeGroupAlias(COALESCE(CONVERT_TZ(cree_le, 'Europe/Zurich', 'UTC'), cree_le), $pas), type AS metric, COUNT(*) AS value FROM documents WHERE $__timeFilter(COALESCE(CONVERT_TZ(cree_le, 'Europe/Zurich', 'UTC'), cree_le)) GROUP BY 1, 2 ORDER BY 1"
+          "rawSql": "SELECT $__timeGroupAlias(t, $pas), type AS metric, COUNT(*) AS value FROM (SELECT COALESCE(CONVERT_TZ(cree_le, 'Europe/Zurich', 'UTC'), cree_le) AS t, type FROM documents) d WHERE $__timeFilter(t) GROUP BY 1, 2 ORDER BY 1"
         }
       ],
       "fieldConfig": {
