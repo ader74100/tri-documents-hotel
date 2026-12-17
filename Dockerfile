@@ -12,9 +12,11 @@ WORKDIR /srv
 RUN groupadd --system --gid 10001 hotel && useradd --system --uid 10001 --gid hotel --home /srv hotel \
     && mkdir -p /srv/documents && chown -R hotel:hotel /srv
 COPY --from=construction --chown=hotel:hotel /src/target/tri-documents.jar app.jar
+COPY --chmod=755 demarrer.sh /usr/local/bin/demarrer.sh
 ENV TZ=Europe/Zurich
-USER hotel
+# le conteneur démarre en root uniquement pour corriger les droits de /srv/documents,
+# puis demarrer.sh lance Java sous l'utilisateur « hotel »
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 || exit 1"]
-ENTRYPOINT ["java", "-jar", "/srv/app.jar"]
+ENTRYPOINT ["/usr/local/bin/demarrer.sh"]
