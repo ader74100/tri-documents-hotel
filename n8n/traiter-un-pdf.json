@@ -36,6 +36,15 @@
               "value": "={{ $json.fichiers }}"
             }
           ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Jeton",
+              "value": "={{ $env.API_JETON }}"
+            }
+          ]
         }
       },
       "name": "4. Trier avec Claude",
@@ -68,6 +77,15 @@
         "url": "=http://app:8000/api/factures/{{ $json.documentId }}/lire",
         "options": {
           "timeout": 600000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Jeton",
+              "value": "={{ $env.API_JETON }}"
+            }
+          ]
         }
       },
       "name": "5. Lire la facture (QR + Claude)",
@@ -122,6 +140,15 @@
         "url": "=http://app:8000/api/offres/{{ $json.documentId }}/lire",
         "options": {
           "timeout": 600000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Jeton",
+              "value": "={{ $env.API_JETON }}"
+            }
+          ]
         }
       },
       "name": "6. Lire l'offre (Claude)",

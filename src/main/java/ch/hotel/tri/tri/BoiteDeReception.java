@@ -66,6 +66,10 @@ public class BoiteDeReception {
         long courrielId = cle.getKey().longValue();
         List<String> noms = new ArrayList<>();
         for (PieceJointe pj : c.pdfs()) {
+            if (!Classeur.estUnPdf(pj.contenu())) {
+                noms.add(pj.nom() + " (ignoré : pas un PDF)");
+                continue;
+            }
             noms.add(classeur.deposer(pj.nom(), pj.contenu(), new Provenance(Provenance.EMAIL, courrielId))
                     .getFileName().toString());
         }

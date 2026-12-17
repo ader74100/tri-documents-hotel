@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 @org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability
 @ActiveProfiles("test")
+@org.springframework.context.annotation.Import(FauxClaude.Config.class)
 class PagesTest {
 
     @Autowired MockMvc mvc;

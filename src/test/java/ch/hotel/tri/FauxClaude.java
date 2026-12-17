@@ -108,5 +108,14 @@ public class FauxClaude implements Claude {
         Claude fauxClaude() {
             return new FauxClaude();
         }
+
+        /** Les tests passent par la sécurité : connectés, avec le jeton CSRF et le jeton de l'API. */
+        @Bean
+        org.springframework.boot.test.autoconfigure.web.servlet.MockMvcBuilderCustomizer connecte() {
+            return b -> b.defaultRequest(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/")
+                    .header(ch.hotel.tri.securite.Securite.EN_TETE_JETON, "jeton-test")
+                    .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                    .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("redah")));
+        }
     }
 }

@@ -52,12 +52,21 @@ public class Classeur {
 
     /** Dépose un PDF dans la boîte de réception (sans écraser) et note sa provenance à côté. */
     public Path deposer(String nom, byte[] contenu, Provenance provenance) throws IOException {
+        if (!estUnPdf(contenu)) {
+            throw new IllegalArgumentException("ce fichier n'est pas un PDF : " + nom);
+        }
         Files.createDirectories(racine);
         String propre = Path.of(nom).getFileName().toString().replaceAll("[\\\\/:*?\"<>|]", "_");
         Path cible = cheminLibre(racine, propre);
         Files.write(cible, contenu);
         json.writeValue(fichierProvenance(cible).toFile(), provenance);
         return cible;
+    }
+
+    /** Un vrai PDF commence par « %PDF- » (on ne se fie pas seulement à l'extension). */
+    public static boolean estUnPdf(byte[] contenu) {
+        return contenu != null && contenu.length > 5 && contenu[0] == '%' && contenu[1] == 'P' && contenu[2] == 'D'
+                && contenu[3] == 'F' && contenu[4] == '-';
     }
 
     /** Fichier qui accompagne un PDF en attente : nom.pdf.provenance.json */

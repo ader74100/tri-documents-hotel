@@ -186,3 +186,25 @@ iframe.grafana { width: 100%; height: calc(100vh - 150px); min-height: 600px; bo
 .grille-fiche:has(> .carte:only-child) { grid-template-columns: 1fr; }
 input[type=file]::file-selector-button { font: inherit; font-size: .85rem; font-weight: 600; border: 1px solid var(--bord-fort); background: var(--sapin-50);
   color: var(--sapin-800); border-radius: 7px; padding: .3rem .75rem; margin-right: .75rem; cursor: pointer; }
+
+/* Connexion et installation */
+body.ecran-acces { min-height: 100vh; display: grid; place-items: center;
+  background: radial-gradient(120% 120% at 100% 0%, #2f6b52 0%, var(--sapin-800) 40%, var(--sapin-950) 100%); }
+main.acces { padding: 2rem 1rem; max-width: none; flex: none; }
+.acces-carte { width: min(420px, 92vw); background: var(--carte); border-radius: 20px; padding: 2rem 2.1rem 2.2rem; box-shadow: 0 30px 80px -20px rgba(0,0,0,.55); }
+.acces-logo { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.5rem; }
+.acces-titre { font-weight: 700; font-size: 1.1rem; color: var(--sapin-950); }
+.acces-sous-titre { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--doux); }
+.acces h1 { margin-bottom: .6rem; }
+.formulaire { display: flex; flex-direction: column; gap: .9rem; margin-top: 1.2rem; }
+.formulaire label { display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; font-weight: 600; color: var(--doux); }
+.formulaire input { width: 100%; padding: .65rem .8rem; }
+input[type=password] { font: inherit; font-size: .9rem; padding: .5rem .7rem; border: 1px solid var(--bord-fort); border-radius: 9px; }
+.formulaire button { justify-content: center; padding: .75rem; margin-top: .3rem; }
+.erreur { background: var(--rouge-clair); color: var(--rouge); border-left: 4px solid var(--rouge); border-radius: var(--rayon-petit); padding: .7rem 1rem; font-weight: 500; }
+.compte { display: flex; align-items: center; gap: .55rem; padding: .7rem .75rem; margin-top: .6rem; border-top: 1px solid rgba(255,255,255,.07); }
+.compte-nom { color: #dfe8e2; font-size: .85rem; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.compte form { margin: 0; }
+.compte button { background: rgba(255,255,255,.08); color: #dfe8e2; padding: .3rem .7rem; font-size: .78rem; box-shadow: none; }
+.compte button:hover { background: rgba(255,255,255,.16); }
+.carte form.formulaire { flex-direction: column; align-items: stretch; max-width: 420px; }

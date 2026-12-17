@@ -5,7 +5,7 @@
 <div class="page">
   <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
   <main>
-    <p class="fil"><a href="javascript:history.back()">← Retour</a></p>
+    <p class="fil"><a th:href="@{'/' + ${page}}">← Retour à la liste</a></p>
     <h1 th:text="${d.fournisseur} ?: ${d.nom()}">Fiche</h1>
     <p>
       <span class="badge" th:classappend="${d.aVerifier()} ? 'averifier' : 'ok'" th:text="${d.statut}"></span>

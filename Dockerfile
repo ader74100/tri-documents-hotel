@@ -8,7 +8,13 @@ RUN mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /srv
-COPY --from=construction /src/target/tri-documents.jar app.jar
+# l'application ne tourne pas en root
+RUN groupadd --system --gid 10001 hotel && useradd --system --uid 10001 --gid hotel --home /srv hotel \
+    && mkdir -p /srv/documents && chown -R hotel:hotel /srv
+COPY --from=construction --chown=hotel:hotel /src/target/tri-documents.jar app.jar
 ENV TZ=Europe/Zurich
+USER hotel
 EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD ["sh", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 || exit 1"]
 ENTRYPOINT ["java", "-jar", "/srv/app.jar"]

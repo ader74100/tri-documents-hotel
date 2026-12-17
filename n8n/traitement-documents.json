@@ -46,6 +46,15 @@
               "value": "={{ $json.body && $json.body.nombre ? $json.body.nombre : 20 }}"
             }
           ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Jeton",
+              "value": "={{ $env.API_JETON }}"
+            }
+          ]
         }
       },
       "name": "1. Générer 20 documents (e-mails)",
@@ -63,6 +72,15 @@
         "url": "http://app:8000/api/relever",
         "options": {
           "timeout": 600000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Jeton",
+              "value": "={{ $env.API_JETON }}"
+            }
+          ]
         }
       },
       "name": "2. Relever la boîte mail",
@@ -79,6 +97,15 @@
         "url": "http://app:8000/api/en-attente",
         "options": {
           "timeout": 600000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Jeton",
+              "value": "={{ $env.API_JETON }}"
+            }
+          ]
         }
       },
       "name": "3. PDF en attente",

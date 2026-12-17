@@ -51,6 +51,16 @@ CREATE TABLE IF NOT EXISTS journal (
     PRIMARY KEY (id)
 );
 
+-- Comptes de connexion au site (mot de passe haché avec BCrypt). Le premier est créé à l'installation.
+CREATE TABLE IF NOT EXISTS utilisateurs (
+    id INTEGER NOT NULL AUTO_INCREMENT,
+    identifiant VARCHAR(100) NOT NULL,
+    mot_de_passe VARCHAR(100) NOT NULL,
+    cree_le DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE (identifiant)
+);
+
 -- E-mails relevés dans la boîte mail générique (un par message, jamais effacé)
 CREATE TABLE IF NOT EXISTS courriels (
     id INTEGER NOT NULL AUTO_INCREMENT,

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body class="ecran-acces">
+<main class="acces">
+  <div class="acces-carte">
+    <div class="acces-logo"><span class="logo-marque" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 7 9h2.6L5.5 14.5h3.2L5 20h14l-3.7-5.5h3.2L14.4 9H17z"/><path d="M11 20h2v2.5h-2z"/></svg></span><div><div class="acces-titre">Les Mélèzes</div><div class="acces-sous-titre">Documents · Hôtel</div></div></div>
+    <h1>Connexion</h1>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="message" th:if="${param.deconnecte}">Vous êtes déconnecté.</p>
+    <p class="erreur" th:if="${param.erreur}">Identifiant ou mot de passe incorrect.</p>
+    <form method="post" th:action="@{/connexion}" class="formulaire">
+      <label>Identifiant <input type="text" name="username" autocomplete="username" required autofocus></label>
+      <label>Mot de passe <input type="password" name="password" autocomplete="current-password" required></label>
+      <button type="submit">Se connecter</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>
