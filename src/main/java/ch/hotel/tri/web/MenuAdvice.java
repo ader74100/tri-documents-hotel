@@ -6,7 +6,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-/** Données du menu de gauche, ajoutées à chaque page : nombre de documents pas encore ouverts. */
+/** Données des onglets du haut, ajoutées à chaque page : nombre de documents pas encore ouverts. */
 @ControllerAdvice(annotations = org.springframework.stereotype.Controller.class)
 public class MenuAdvice {
 
@@ -29,5 +29,7 @@ public class MenuAdvice {
         m.addAttribute("grafana", grafana);
         m.addAttribute("nonOuvertsTotal", n.values().stream().mapToLong(Long::longValue).sum());
         m.addAttribute("nonOuvertsParType", n);
+        m.addAttribute("nonOuvertsDocuments", java.util.stream.Stream.of(Document.FACTURE, Document.OFFRE, Document.COURRIER)
+                .map(n::get).filter(java.util.Objects::nonNull).mapToLong(Number::longValue).sum());
     }
 }
