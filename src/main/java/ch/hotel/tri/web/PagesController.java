@@ -41,6 +41,8 @@ public class PagesController {
         m.addAttribute("aVerifier", documents.aVerifier());
         m.addAttribute("retires", documents.nombreRetires());
         m.addAttribute("montantAVerifier", documents.montantAVerifier());
+        m.addAttribute("aujourdhui", java.time.LocalDate.now().format(
+                java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", java.util.Locale.of("fr", "CH"))));
         m.addAttribute("offresQuiExpirent", documents.offresQuiExpirent(7));
         return "tableau-de-bord";
     }

@@ -5,39 +5,47 @@
 <div class="page">
   <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
   <main>
-    <h1>Tableau de bord</h1>
+    <section class="bandeau">
+      <div class="bandeau-date" th:text="${aujourdhui}">date</div>
+      <h1>Tableau de bord</h1>
+      <p th:text="|${compteurs['facture'][1] + compteurs['offre'][1]} document(s) à vérifier, ${nbATrier} à classer à la main et ${nonOuvertsTotal} pas encore ouvert(s).|">résumé</p>
+      <div class="actions">
+        <a class="bouton" th:href="@{/boite-de-reception}">Boîte de réception</a>
+        <a class="bouton secondaire" th:href="@{/dashboards/documents}">Voir les dashboards</a>
+        <form th:if="${nonOuvertsTotal > 0}" method="post" th:action="@{/documents/marquer-lus}" class="action">
+          <button type="submit" class="secondaire" th:text="|Tout marquer comme lu (${nonOuvertsTotal})|"></button>
+        </form>
+      </div>
+    </section>
     <p class="message" th:if="${message}" th:text="${message}"></p>
-    <form th:if="${nonOuvertsTotal > 0}" method="post" th:action="@{/documents/marquer-lus}" class="action">
-      <button type="submit" class="secondaire" th:text="|Tout marquer comme lu (${nonOuvertsTotal})|"></button>
-    </form>
 
     <section class="tuiles">
-      <a class="tuile" th:href="@{/factures}">
+      <a class="tuile facture" th:href="@{/factures}">
         <span class="tuile-chiffre" th:text="${compteurs['facture'][0]}">0</span>
         <span class="tuile-libelle">Factures</span>
         <span class="tuile-alerte" th:if="${compteurs['facture'][1] > 0}" th:text="${compteurs['facture'][1]} + ' à vérifier'"></span>
       </a>
-      <a class="tuile" th:href="@{/offres}">
+      <a class="tuile offre" th:href="@{/offres}">
         <span class="tuile-chiffre" th:text="${compteurs['offre'][0]}">0</span>
         <span class="tuile-libelle">Offres</span>
         <span class="tuile-alerte" th:if="${compteurs['offre'][1] > 0}" th:text="${compteurs['offre'][1]} + ' à vérifier'"></span>
       </a>
-      <a class="tuile" th:href="@{/courrier}">
+      <a class="tuile courrier" th:href="@{/courrier}">
         <span class="tuile-chiffre" th:text="${compteurs['courrier'][0]}">0</span>
         <span class="tuile-libelle">Courrier</span>
       </a>
-      <a class="tuile" th:href="@{/a-trier}">
+      <a class="tuile manuel" th:href="@{/a-trier}">
         <span class="tuile-chiffre" th:text="${nbATrier}">0</span>
         <span class="tuile-libelle">À trier à la main</span>
       </a>
     </section>
 
-    <section class="tuiles">
-      <a class="tuile" th:href="@{/a-verifier}">
+    <section class="tuiles duo">
+      <a class="tuile argent" th:href="@{/a-verifier}">
         <span class="tuile-chiffre" th:text="${@formats.chf(montantAVerifier)}">0</span>
         <span class="tuile-libelle">CHF de factures à vérifier</span>
       </a>
-      <a class="tuile" th:href="@{/offres}">
+      <a class="tuile echeance" th:href="@{/offres}">
         <span class="tuile-chiffre" th:text="${#lists.size(offresQuiExpirent)}">0</span>
         <span class="tuile-libelle">offre(s) qui expirent dans les 7 jours</span>
         <span class="tuile-alerte" th:each="o : ${offresQuiExpirent}" th:text="|${o.fournisseur ?: o.nom()} : ${@formats.date(o.validite)}|"></span>

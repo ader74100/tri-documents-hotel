@@ -23,7 +23,7 @@
     </form>
     <p class="vide" th:if="${#lists.isEmpty(documents)}">Aucun document.</p>
 
-    <table th:unless="${#lists.isEmpty(documents)}">
+    <table class="liste" th:unless="${#lists.isEmpty(documents)}">
       <thead>
       <tr>
         <th>Statut</th>

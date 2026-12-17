@@ -118,14 +118,14 @@ class PagesTest {
 
     @Test
     void compteurDesDocumentsPasEncoreOuverts() throws Exception {
-        mvc.perform(get("/")).andExpect(content().string(containsString("Factures<span class=\"non-ouverts\" title=\"pas encore ouverts\"> (3)</span>")))
-                .andExpect(content().string(containsString("Offres<span class=\"non-ouverts\" title=\"pas encore ouverts\"> (1)</span>")));
+        mvc.perform(get("/")).andExpect(content().string(containsString("<span>Factures</span><span class=\"non-ouverts pastille\" title=\"pas encore ouverts\">3</span>")))
+                .andExpect(content().string(containsString("<span>Offres</span><span class=\"non-ouverts pastille\" title=\"pas encore ouverts\">1</span>")));
         mvc.perform(get("/factures")).andExpect(content().string(containsString("non-ouvert")));
         mvc.perform(get("/documents/5")).andExpect(status().isOk());
         mvc.perform(get("/documents/5")).andExpect(status().isOk());
-        mvc.perform(get("/")).andExpect(content().string(containsString("pas encore ouverts\"> (2)</span>")));
+        mvc.perform(get("/")).andExpect(content().string(containsString("pas encore ouverts\">2</span>")));
         mvc.perform(get("/documents/7"));
-        mvc.perform(get("/offres")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("Offres<span class=\"non-ouverts\""))));
+        mvc.perform(get("/offres")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("<span>Offres</span><span class=\"non-ouverts"))));
     }
 
     @Test
@@ -135,7 +135,7 @@ class PagesTest {
                 .andExpect(redirectedUrl("/factures"))
                 .andExpect(flash().attribute("message", "3 document(s) marqué(s) comme lu(s)."));
         mvc.perform(get("/")).andExpect(content().string(containsString("Tout marquer comme lu (2)")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Factures<span class=\"non-ouverts\""))));
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("<span>Factures</span><span class=\"non-ouverts"))));
         mvc.perform(post("/documents/marquer-lus")).andExpect(redirectedUrl("/"));
         mvc.perform(get("/")).andExpect(content().string(org.hamcrest.Matchers.not(containsString("Tout marquer comme lu"))));
         mvc.perform(post("/documents/marquer-lus").param("type", "x")).andExpect(status().isBadRequest());

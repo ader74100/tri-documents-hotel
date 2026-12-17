@@ -15,7 +15,7 @@
 
     <p class="message" th:if="${message}" th:text="${message}"></p>
     <form th:if="${d.type == 'facture' or d.type == 'offre'}" method="post" th:action="@{/documents/{id}/lire(id=${d.id})}" class="action">
-      <button type="submit" th:text="${d.type == 'facture'} ? 'Relire la facture' : 'Relire l’offre'">Relire</button>
+      <button type="submit" class="secondaire" th:text="${d.type == 'facture'} ? 'Relire la facture' : 'Relire l’offre'">Relire</button>
     </form>
     <div class="alerte" th:if="${!#lists.isEmpty(d.motifs) and !d.verifie()}">
       <strong>À vérifier :</strong>
@@ -43,6 +43,7 @@
       <span class="note">Le PDF est rangé dans le bon dossier ; une facture ou une offre est ensuite lue par Claude.</span>
     </form>
 
+    <div class="grille-fiche">
     <section class="carte">
       <dl>
         <dt>Fichier</dt><dd><a th:href="@{/documents/{id}/pdf(id=${d.id})}" target="_blank" th:text="${d.fichier}"></a> (ouvrir le PDF)</dd>
@@ -80,6 +81,8 @@
         <dt>Référence</dt><dd th:text="${d.reference} ?: '–'"></dd>
       </dl>
     </section>
+
+    </div>
 
     <section class="carte" th:if="${!#lists.isEmpty(lignes)}">
       <h2>Lignes de l'offre</h2>

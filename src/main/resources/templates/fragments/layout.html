@@ -9,36 +9,43 @@
 <body>
 <nav th:fragment="menu(page)" class="menu">
   <a class="logo" th:href="@{/}">
-    <span class="logo-titre">Hôtel Les Mélèzes</span>
-    <span class="logo-sous-titre">Documents reçus</span>
+    <span class="logo-marque" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2.5 7 9h2.6L5.5 14.5h3.2L5 20h14l-3.7-5.5h3.2L14.4 9H17z"/><path d="M11 20h2v2.5h-2z"/></svg>
+    </span>
+    <span class="logo-texte">
+      <span class="logo-titre">Les Mélèzes</span>
+      <span class="logo-sous-titre">Documents · Hôtel</span>
+    </span>
   </a>
 
   <div class="menu-groupe">Vue d'ensemble</div>
-  <a th:href="@{/}" th:classappend="${page == 'accueil'} ? 'actif'">Tableau de bord</a>
-  <a th:href="@{/dashboards/documents}" th:classappend="${page == 'dashboard-documents'} ? 'actif'" class="sous">Dashboard documents</a>
-  <a th:href="@{/dashboards/technique}" th:classappend="${page == 'dashboard-technique'} ? 'actif'" class="sous">Dashboard technique</a>
-  <a th:href="@{/a-verifier}" th:classappend="${page == 'a-verifier'} ? 'actif'">À vérifier</a>
+  <a th:href="@{/}" th:classappend="${page == 'accueil'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Tableau de bord</span></a>
+  <a th:href="@{/dashboards/documents}" th:classappend="${page == 'dashboard-documents'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5M13 16V7M18 16v-8"/></svg><span>Dashboard documents</span></a>
+  <a th:href="@{/dashboards/technique}" th:classappend="${page == 'dashboard-technique'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Dashboard technique</span></a>
+  <a th:href="@{/a-verifier}" th:classappend="${page == 'a-verifier'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>À vérifier</span></a>
 
   <div class="menu-groupe">Arrivée</div>
-  <a th:href="@{/generer}" th:classappend="${page == 'generer'} ? 'actif'">Générer des documents</a>
-  <a th:href="@{/boite-de-reception}" th:classappend="${page == 'reception'} ? 'actif'">Boîte de réception</a>
-  <a th:href="@{/a-trier}" th:classappend="${page == 'a-trier'} ? 'actif'">À trier à la main</a>
+  <a th:href="@{/generer}" th:classappend="${page == 'generer'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM19 14l.8 2.2 2.2.8-2.2.8L19 20l-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>Générer des documents</span></a>
+  <a th:href="@{/boite-de-reception}" th:classappend="${page == 'reception'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg><span>Boîte de réception</span></a>
+  <a th:href="@{/a-trier}" th:classappend="${page == 'a-trier'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg><span>À trier à la main</span><span class="pastille" th:if="${nonOuvertsATrier != null and nonOuvertsATrier > 0}" th:text="${nonOuvertsATrier}"></span></a>
 
   <div class="menu-groupe">Documents</div>
-  <a th:href="@{/factures}" th:classappend="${page == 'factures'} ? 'actif'">Factures<span class="non-ouverts" title="pas encore ouverts" th:if="${nonOuvertsFactures != null and nonOuvertsFactures > 0}" th:text="| (${nonOuvertsFactures})|"></span></a>
-  <a th:href="@{/offres}" th:classappend="${page == 'offres'} ? 'actif'">Offres<span class="non-ouverts" title="pas encore ouverts" th:if="${nonOuvertsOffres != null and nonOuvertsOffres > 0}" th:text="| (${nonOuvertsOffres})|"></span></a>
-  <a th:href="@{/courrier}" th:classappend="${page == 'courrier'} ? 'actif'">Courrier<span class="non-ouverts" title="pas encore ouverts" th:if="${nonOuvertsCourrier != null and nonOuvertsCourrier > 0}" th:text="| (${nonOuvertsCourrier})|"></span></a>
-  <a th:href="@{/historique}" th:classappend="${page == 'historique'} ? 'actif'">Historique</a>
+  <a th:href="@{/factures}" th:classappend="${page == 'factures'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20l2.5-1.5L10 22l2-1.5 2 1.5 2.5-1.5L19 22V2l-2.5 1.5L14 2l-2 1.5L10 2 7.5 3.5zM9 8h6M9 12h6M9 16h4"/></svg><span>Factures</span><span class="non-ouverts pastille" title="pas encore ouverts" th:if="${nonOuvertsFactures != null and nonOuvertsFactures > 0}" th:text="${nonOuvertsFactures}"></span></a>
+  <a th:href="@{/offres}" th:classappend="${page == 'offres'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg><span>Offres</span><span class="non-ouverts pastille" title="pas encore ouverts" th:if="${nonOuvertsOffres != null and nonOuvertsOffres > 0}" th:text="${nonOuvertsOffres}"></span></a>
+  <a th:href="@{/courrier}" th:classappend="${page == 'courrier'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6"/></svg><span>Courrier</span><span class="non-ouverts pastille" title="pas encore ouverts" th:if="${nonOuvertsCourrier != null and nonOuvertsCourrier > 0}" th:text="${nonOuvertsCourrier}"></span></a>
+  <a th:href="@{/historique}" th:classappend="${page == 'historique'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/></svg><span>Historique</span></a>
 
   <div class="menu-groupe">Automatisation</div>
-  <a th:href="@{/automatisation/n8n}" th:classappend="${page == 'n8n'} ? 'actif'">n8n</a>
-  <a th:href="${grafana + '/d/hotel-documents'}" target="_blank" rel="noopener">Grafana ↗</a>
+  <a th:href="@{/automatisation/n8n}" th:classappend="${page == 'n8n'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 6h5a4 4 0 0 1 4 4v5"/></svg><span>n8n</span></a>
+  <a th:href="${grafana + '/d/hotel-documents'}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Grafana</span></a>
 
   <div class="menu-groupe">Administration</div>
-  <a th:href="@{/base-de-donnees}" th:classappend="${page == 'base'} ? 'actif'">Base de données</a>
-  <a th:href="@{/parametres}" th:classappend="${page == 'parametres'} ? 'actif'">Paramètres</a>
+  <a th:href="@{/base-de-donnees}" th:classappend="${page == 'base'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Base de données</span></a>
+  <a th:href="@{/parametres}" th:classappend="${page == 'parametres'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Paramètres</span></a>
 
-  <div class="menu-pied">V3 · Java</div>
+  <div class="menu-pied">
+    <span class="point-vert"></span> Hôtel Les Mélèzes SA · Champéry
+  </div>
 </nav>
 </body>
 </html>
