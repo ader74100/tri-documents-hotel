@@ -132,7 +132,7 @@ class TriTest {
         FauxClaude.forcer = "{\"categorie\":\"facture\",\"confiance\":0.6,\"raison\":\"peut-être\"}";
         ResultatTri r = trieur.trier("x.pdf", exemple("01-facture-laiterie.pdf"));
         assertThat(r.categorie()).isEqualTo("à trier à la main");
-        assertThat(r.motif()).contains("inférieure au seuil 0.8");
+        assertThat(r.motif()).isEqualTo("Claude n'est sûr qu'à 60 % (seuil 80 %)");
     }
 
     @Test

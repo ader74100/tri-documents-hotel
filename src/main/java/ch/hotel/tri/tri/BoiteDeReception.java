@@ -131,10 +131,11 @@ public class BoiteDeReception {
 
     static List<String> motifs(ResultatTri r) {
         return switch (r.categorie()) {
-            case Document.FACTURE -> List.of("facture pas encore lue");
-            case Document.OFFRE -> List.of("offre pas encore lue");
+            case Document.FACTURE -> List.of("facture pas encore lue : montants et QR-facture pas encore contrôlés");
+            case Document.OFFRE -> List.of("offre pas encore lue : lignes et validité pas encore contrôlées");
             case Document.COURRIER -> List.of();
-            default -> List.of("à classer à la main : " + r.motif());
+            default -> List.of("à classer à la main : " + r.motif()
+                    + (r.raison() == null || r.raison().isBlank() ? "" : " (Claude : « " + r.raison().strip() + " »)"));
         };
     }
 }

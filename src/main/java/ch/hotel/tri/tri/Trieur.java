@@ -89,7 +89,8 @@ public class Trieur {
         if (!CATEGORIES.contains(choix)) {
             motif = "incertain".equals(choix) ? "Claude n'a pas pu trancher" : "choix inattendu : " + choix;
         } else if (confiance == null || confiance < seuil) {
-            motif = "confiance " + confiance + " inférieure au seuil " + seuil;
+            motif = confiance == null ? "confiance non donnée par Claude"
+                    : "Claude n'est sûr qu'à " + Math.round(confiance * 100) + " % (seuil " + Math.round(seuil * 100) + " %)";
         } else {
             categorie = choix;
             motif = "ok";
