@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Boîte de réception')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Boîte de réception</h1>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="alerte" th:unless="${cleClaude}">
+      Aucune clé Claude configurée : ajoutez ANTHROPIC_API_KEY dans le fichier .env, sinon chaque PDF partira « à trier à la main ».
+    </p>
+
+    <section class="carte">
+      <h2>1. Déposer des PDF</h2>
+      <form method="post" th:action="@{/boite-de-reception/deposer}" enctype="multipart/form-data">
+        <input type="file" name="fichiers" accept="application/pdf,.pdf" multiple required>
+        <button type="submit">Déposer</button>
+      </form>
+      <p class="note">Vous pouvez aussi copier les PDF directement dans le dossier <code>documents</code> du projet.</p>
+    </section>
+
+    <section class="carte">
+      <h2>2. Trier avec Claude</h2>
+      <p th:if="${#lists.isEmpty(enAttente)}" class="vide">Aucun PDF en attente.</p>
+      <div th:unless="${#lists.isEmpty(enAttente)}">
+        <p th:text="|${#lists.size(enAttente)} PDF en attente :|"></p>
+        <ul><li th:each="n : ${enAttente}" th:text="${n}"></li></ul>
+        <form method="post" th:action="@{/boite-de-reception/trier}">
+          <button type="submit">Trier les documents</button>
+        </form>
+      </div>
+    </section>
+
+    <section th:if="${resultats}">
+      <h2>Résultat du tri</h2>
+      <table>
+        <thead><tr><th>Fichier</th><th>Catégorie</th><th>Confiance</th><th>Raison</th><th>Rangé dans</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${resultats}">
+          <td th:text="${r.fichier}"></td>
+          <td><span class="badge" th:classappend="${r.categorie == 'facture'} ? 'facture' : (${r.categorie == 'offre'} ? 'offre' : (${r.categorie == 'courrier'} ? 'autre' : 'manuel'))"
+                    th:text="${r.categorie}"></span></td>
+          <td th:text="${r.confiance != null} ? ${#numbers.formatPercent(r.confiance, 1, 0)} : '–'"></td>
+          <td th:text="${r.motif == 'ok'} ? ${r.raison} : ${r.motif}"></td>
+          <td><code th:text="${r.rangeDans}"></code></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

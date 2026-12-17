@@ -25,6 +25,43 @@ public class DocumentRepository {
         this.json = json;
     }
 
+    /**
+     * Enregistre le résultat du tri (insertion, ou mise à jour si le fichier est déjà connu).
+     * Rien n'est effacé : un document déjà en base garde sa date de premier traitement.
+     */
+    public long enregistrerTri(String fichier, String type, String statut, List<String> motifs,
+                               java.time.LocalDate dateReception, Object fiche) {
+        LocalDateTime maintenant = LocalDateTime.now();
+        String motifsJson = ecrire(motifs);
+        String ficheJson = ecrire(fiche);
+        Optional<Long> existant = jdbc.sql("SELECT id FROM documents WHERE fichier = :f")
+                .param("f", fichier).query(Long.class).optional();
+        if (existant.isPresent()) {
+            jdbc.sql("""
+                    UPDATE documents SET type = :t, statut = :s, motifs = :m, date_reception = :r, fiche = :fi,
+                      mis_a_jour_le = :maj, retire_le = NULL WHERE id = :id""")
+                    .param("t", type).param("s", statut).param("m", motifsJson).param("r", dateReception)
+                    .param("fi", ficheJson).param("maj", maintenant).param("id", existant.get()).update();
+            return existant.get();
+        }
+        var cle = new org.springframework.jdbc.support.GeneratedKeyHolder();
+        jdbc.sql("""
+                INSERT INTO documents (fichier, type, statut, motifs, date_reception, fiche, cree_le, mis_a_jour_le)
+                VALUES (:f, :t, :s, :m, :r, :fi, :maj, :maj)""")
+                .param("f", fichier).param("t", type).param("s", statut).param("m", motifsJson)
+                .param("r", dateReception).param("fi", ficheJson).param("maj", maintenant)
+                .update(cle, "id");
+        return cle.getKey().longValue();
+    }
+
+    private String ecrire(Object valeur) {
+        try {
+            return json.writeValueAsString(valeur);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Documents encore présents dans le dossier, d'un type donné (null = tous). */
     public List<Document> actuels(String type) {
         String sql = "SELECT * FROM documents WHERE retire_le IS NULL"

@@ -41,14 +41,6 @@ public class PagesController {
         return "tableau-de-bord";
     }
 
-    @GetMapping("/boite-de-reception")
-    public String boiteDeReception(Model m) {
-        m.addAttribute("page", "reception");
-        m.addAttribute("titre", "Boîte de réception");
-        m.addAttribute("etape", "Étape 2 : déposer les PDF et les trier avec Claude.");
-        return "bientot";
-    }
-
     @GetMapping("/factures")
     public String factures(Model m) {
         return liste(m, "factures", "Factures", Document.FACTURE);

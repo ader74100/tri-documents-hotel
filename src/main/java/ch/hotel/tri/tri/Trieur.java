@@ -1,0 +1,94 @@
+package ch.hotel.tri.tri;
+
+import ch.hotel.tri.claude.Claude;
+import ch.hotel.tri.claude.ClaudeException;
+import ch.hotel.tri.document.Document;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+/**
+ * Étape 2 : Trier. Le texte du PDF est envoyé à Claude, qui répond par un choix imposé
+ * (schéma JSON) et une confiance. En cas de doute, le document part « à trier à la main ».
+ */
+@Service
+public class Trieur {
+
+    static final List<String> CATEGORIES = List.of(Document.FACTURE, Document.OFFRE, Document.COURRIER);
+
+    static final String INSTRUCTIONS = """
+            Tu reçois le texte d'un document arrivé dans la boîte de réception d'un hôtel.
+            Le document peut être en français, en allemand, en italien ou en anglais.
+            Classe-le dans une seule catégorie :
+            - facture : demande de paiement (Facture, Rechnung, Fattura, Invoice) pour des biens ou services déjà livrés, avec un numéro de facture et un total à payer, souvent un bulletin de paiement QR.
+            - offre : proposition de prix (offre, devis, Angebot, Offerta, quote) pour un achat futur, avec une date de validité.
+            - courrier : tout le reste (invitation, lettre, information, publicité, rappel...). Un courrier qui mentionne un montant sans le réclamer n'est pas une facture.
+            - incertain : si tu ne peux pas trancher.
+            Donne aussi ta confiance entre 0 et 1, et une raison courte en français.
+
+            Texte du document :
+            """;
+
+    static final Map<String, Object> SCHEMA = Map.of(
+            "type", "object",
+            "additionalProperties", false,
+            "properties", Map.of(
+                    "categorie", Map.of("type", "string", "enum", List.of("facture", "offre", "courrier", "incertain")),
+                    "confiance", Map.of("type", "number", "description", "Entre 0 et 1"),
+                    "raison", Map.of("type", "string", "description", "Une phrase courte")),
+            "required", List.of("categorie", "confiance", "raison"));
+
+    private final Claude claude;
+    private final double seuil;
+    private final ObjectMapper json = new ObjectMapper();
+
+    public Trieur(Claude claude, @Value("${tri.seuil-confiance}") double seuil) {
+        this.claude = claude;
+        this.seuil = seuil;
+    }
+
+    public ResultatTri trier(String fichier, byte[] pdf) {
+        String texte;
+        try {
+            texte = PdfTexte.extraire(pdf);
+        } catch (Exception e) {
+            return aTrier(fichier, "PDF illisible : " + e.getMessage());
+        }
+        if (texte.length() < 30) {
+            return aTrier(fichier, "pas de texte (PDF scanné ?)");
+        }
+        try {
+            String reponse = claude.json(INSTRUCTIONS + texte, null, SCHEMA, "low", 4096);
+            return interpreter(fichier, json.readTree(reponse));
+        } catch (ClaudeException e) {
+            return aTrier(fichier, e.getMessage());
+        } catch (Exception e) {
+            return aTrier(fichier, "réponse illisible : " + e.getMessage());
+        }
+    }
+
+    /** Règle du doute : incertain, choix inattendu ou confiance sous le seuil → à trier à la main. */
+    ResultatTri interpreter(String fichier, JsonNode r) {
+        String choix = r.path("categorie").asText(null);
+        Double confiance = r.path("confiance").isNumber() ? r.path("confiance").asDouble() : null;
+        String raison = r.path("raison").asText("");
+        String categorie = Document.A_TRIER;
+        String motif;
+        if (!CATEGORIES.contains(choix)) {
+            motif = "incertain".equals(choix) ? "Claude n'a pas pu trancher" : "choix inattendu : " + choix;
+        } else if (confiance == null || confiance < seuil) {
+            motif = "confiance " + confiance + " inférieure au seuil " + seuil;
+        } else {
+            categorie = choix;
+            motif = "ok";
+        }
+        return new ResultatTri(fichier, categorie, choix, confiance, raison, motif, null);
+    }
+
+    private static ResultatTri aTrier(String fichier, String motif) {
+        return new ResultatTri(fichier, Document.A_TRIER, null, null, "", motif, null);
+    }
+}
