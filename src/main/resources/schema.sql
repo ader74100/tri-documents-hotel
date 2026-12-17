@@ -1,0 +1,36 @@
+-- Mêmes tables qu'en V2 : une base V2 existante est reprise telle quelle.
+CREATE TABLE IF NOT EXISTS documents (
+    id INTEGER NOT NULL AUTO_INCREMENT,
+    fichier VARCHAR(255) NOT NULL,
+    type VARCHAR(30) NOT NULL,
+    statut VARCHAR(20) NOT NULL,
+    motifs JSON NOT NULL,
+    fournisseur VARCHAR(255),
+    date_document DATE,
+    numero VARCHAR(100),
+    montant_ht NUMERIC(12, 2),
+    montant_tva NUMERIC(12, 2),
+    montant_ttc NUMERIC(12, 2),
+    iban VARCHAR(34),
+    montant_qr NUMERIC(12, 2),
+    reference VARCHAR(40),
+    validite DATE,
+    date_reception DATE,
+    fiche JSON,
+    cree_le DATETIME,
+    mis_a_jour_le DATETIME NOT NULL,
+    retire_le DATETIME,
+    PRIMARY KEY (id),
+    UNIQUE (fichier)
+);
+
+CREATE TABLE IF NOT EXISTS lignes_offre (
+    id INTEGER NOT NULL AUTO_INCREMENT,
+    document_id INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    designation VARCHAR(500) NOT NULL,
+    quantite NUMERIC(12, 3),
+    prix NUMERIC(12, 2),
+    PRIMARY KEY (id),
+    FOREIGN KEY (document_id) REFERENCES documents (id) ON DELETE CASCADE
+);

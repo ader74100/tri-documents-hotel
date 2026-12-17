@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titre})}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1 th:text="${titre}">Liste</h1>
+    <p class="vide" th:if="${#lists.isEmpty(documents)}">Aucun document.</p>
+
+    <table th:unless="${#lists.isEmpty(documents)}">
+      <thead>
+      <tr>
+        <th>Statut</th>
+        <th th:if="${type == null}">Type</th>
+        <th>Fournisseur</th>
+        <th>Date</th>
+        <th th:if="${type == 'facture'}">N°</th>
+        <th th:if="${type == 'offre'}">Valable jusqu'au</th>
+        <th class="num" th:if="${type == null or type == 'facture' or type == 'offre'}">Montant</th>
+        <th>Fichier</th>
+        <th>Remarques</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="d : ${documents}" class="cliquable" th:classappend="${d.retire()} ? 'retire'"
+          th:data-href="@{/documents/{id}(id=${d.id})}">
+        <td><span class="badge" th:classappend="${d.aVerifier()} ? 'averifier' : 'ok'" th:text="${d.statut}"></span></td>
+        <td th:if="${type == null}"><span class="badge" th:classappend="${d.type == 'facture'} ? 'facture' : (${d.type == 'offre'} ? 'offre' : (${d.type == 'courrier'} ? 'autre' : 'manuel'))" th:text="${d.type}"></span></td>
+        <td th:text="${d.fournisseur} ?: '–'"></td>
+        <td th:text="${@formats.date(d.date())}"></td>
+        <td th:if="${type == 'facture'}" th:text="${d.numero} ?: '–'"></td>
+        <td th:if="${type == 'offre'}" th:text="${@formats.date(d.validite)}"></td>
+        <td class="num" th:if="${type == null or type == 'facture' or type == 'offre'}">
+          <span th:text="${@formats.chf(d.montant())}"></span>
+          <small th:if="${d.montant() != null}" th:text="${d.type == 'offre'} ? 'HT' : (${d.type == 'facture'} ? 'TTC' : '')"></small>
+        </td>
+        <td><a th:href="@{/documents/{id}(id=${d.id})}" th:text="${d.nom()}"></a></td>
+        <td>
+          <span th:if="${d.retire()}" th:text="'retiré du dossier le ' + ${@formats.horodatage(d.retireLe)}"></span>
+          <span th:unless="${d.retire()}" th:text="${#strings.listJoin(d.motifs, ' ; ')}"></span>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

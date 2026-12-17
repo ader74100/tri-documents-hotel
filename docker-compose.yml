@@ -5,14 +5,15 @@ services:
       - "${PORT:-8000}:8000"   # autre port : PORT=8001 dans .env
     env_file: .env
     environment:
-      DATABASE_URL: "mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?charset=utf8mb4"
+      MYSQL_HOST: mysql
+      DOSSIER_DOCUMENTS: /srv/documents
     volumes:
       - ./documents:/srv/documents
     depends_on:
       mysql:
         condition: service_healthy
 
-  # V2 : base de données MySQL. Les données sont gardées dans le volume « mysql-data »,
+  # Base de données MySQL (depuis la V2). Les données sont gardées dans le volume « mysql-data »,
   # même quand les conteneurs sont arrêtés ou reconstruits.
   mysql:
     image: mysql:8.4

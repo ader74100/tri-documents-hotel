@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titre})}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1 th:text="${titre}">Bientôt</h1>
+    <div class="carte vide">
+      <p>Cette fonction arrive à la prochaine étape de la V3.</p>
+      <p th:text="${etape}"></p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

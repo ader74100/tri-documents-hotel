@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titre)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titre} + ' · Hôtel Les Mélèzes'">Hôtel</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="menu(page)" class="menu">
+  <a class="logo" th:href="@{/}">
+    <span class="logo-titre">Hôtel Les Mélèzes</span>
+    <span class="logo-sous-titre">Documents reçus</span>
+  </a>
+
+  <div class="menu-groupe">Vue d'ensemble</div>
+  <a th:href="@{/}" th:classappend="${page == 'accueil'} ? 'actif'">Tableau de bord</a>
+  <a th:href="@{/a-verifier}" th:classappend="${page == 'a-verifier'} ? 'actif'">À vérifier</a>
+
+  <div class="menu-groupe">Arrivée</div>
+  <a th:href="@{/boite-de-reception}" th:classappend="${page == 'reception'} ? 'actif'">Boîte de réception</a>
+  <a th:href="@{/a-trier}" th:classappend="${page == 'a-trier'} ? 'actif'">À trier à la main</a>
+
+  <div class="menu-groupe">Documents</div>
+  <a th:href="@{/factures}" th:classappend="${page == 'factures'} ? 'actif'">Factures</a>
+  <a th:href="@{/offres}" th:classappend="${page == 'offres'} ? 'actif'">Offres</a>
+  <a th:href="@{/courrier}" th:classappend="${page == 'courrier'} ? 'actif'">Courrier</a>
+  <a th:href="@{/historique}" th:classappend="${page == 'historique'} ? 'actif'">Historique</a>
+
+  <div class="menu-groupe">Administration</div>
+  <a th:href="@{/parametres}" th:classappend="${page == 'parametres'} ? 'actif'">Paramètres</a>
+
+  <div class="menu-pied">V3 · Java</div>
+</nav>
+</body>
+</html>

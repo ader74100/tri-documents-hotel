@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Tableau de bord</h1>
+
+    <section class="tuiles">
+      <a class="tuile" th:href="@{/factures}">
+        <span class="tuile-chiffre" th:text="${compteurs['facture'][0]}">0</span>
+        <span class="tuile-libelle">Factures</span>
+        <span class="tuile-alerte" th:if="${compteurs['facture'][1] > 0}" th:text="${compteurs['facture'][1]} + ' à vérifier'"></span>
+      </a>
+      <a class="tuile" th:href="@{/offres}">
+        <span class="tuile-chiffre" th:text="${compteurs['offre'][0]}">0</span>
+        <span class="tuile-libelle">Offres</span>
+        <span class="tuile-alerte" th:if="${compteurs['offre'][1] > 0}" th:text="${compteurs['offre'][1]} + ' à vérifier'"></span>
+      </a>
+      <a class="tuile" th:href="@{/courrier}">
+        <span class="tuile-chiffre" th:text="${compteurs['courrier'][0]}">0</span>
+        <span class="tuile-libelle">Courrier</span>
+      </a>
+      <a class="tuile" th:href="@{/a-trier}">
+        <span class="tuile-chiffre" th:text="${nbATrier}">0</span>
+        <span class="tuile-libelle">À trier à la main</span>
+      </a>
+    </section>
+
+    <h2>À vérifier</h2>
+    <p class="vide" th:if="${#lists.isEmpty(aVerifier)}">Rien à vérifier : tous les contrôles sont bons.</p>
+    <table th:unless="${#lists.isEmpty(aVerifier)}">
+      <thead><tr><th>Type</th><th>Fournisseur</th><th>Document</th><th>Pourquoi</th></tr></thead>
+      <tbody>
+      <tr th:each="d : ${aVerifier}" class="cliquable" th:data-href="@{/documents/{id}(id=${d.id})}">
+        <td><span class="badge" th:classappend="${d.type == 'facture'} ? 'facture' : (${d.type == 'offre'} ? 'offre' : 'manuel')" th:text="${d.type}"></span></td>
+        <td th:text="${d.fournisseur} ?: '–'"></td>
+        <td><a th:href="@{/documents/{id}(id=${d.id})}" th:text="${d.nom()}"></a></td>
+        <td th:text="${#strings.listJoin(d.motifs, ' ; ')}"></td>
+      </tr>
+      </tbody>
+    </table>
+
+    <p class="note" th:if="${retires > 0}">
+      <a th:href="@{/historique}" th:text="|${retires} document(s) retiré(s) du dossier, consultables dans l’historique|"></a>
+    </p>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

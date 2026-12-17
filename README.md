@@ -1,7 +1,8 @@
 # Tri des documents de l'hôtel
 
-> **Branche `v2`** : les données sont aussi enregistrées dans une base **MySQL** (Docker).
-> Voir [docs/V2.md](docs/V2.md).
+> **Branche `v3`** : l'application est réécrite en **Java (Spring Boot)** avec **MySQL**,
+> sous forme de site web avec un menu à gauche. Voir [docs/V3.md](docs/V3.md).
+> La description ci-dessous est celle de la version Python (V1/V2) ; les règles restent les mêmes.
 
 L'hôtel reçoit tout dans la même boîte : factures, offres, courrier.
 Cette application trie les PDF, en tire les informations utiles et les range dans un tableau.

@@ -1,13 +1,14 @@
-FROM python:3.12-slim
+# V3 : application Java (Spring Boot). Construction en deux étapes.
+FROM maven:3.9-eclipse-temurin-21 AS construction
+WORKDIR /src
+COPY pom.xml .
+RUN mvn -q -B dependency:go-offline
+COPY src ./src
+RUN mvn -q -B package -DskipTests
 
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+FROM eclipse-temurin:21-jre
 WORKDIR /srv
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY app ./app
-COPY tests ./tests
-
+COPY --from=construction /src/target/tri-documents.jar app.jar
+ENV TZ=Europe/Zurich
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["java", "-jar", "/srv/app.jar"]

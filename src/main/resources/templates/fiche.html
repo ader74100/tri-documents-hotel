@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${d.nom()})}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <p class="fil"><a href="javascript:history.back()">← Retour</a></p>
+    <h1 th:text="${d.fournisseur} ?: ${d.nom()}">Fiche</h1>
+    <p>
+      <span class="badge" th:classappend="${d.aVerifier()} ? 'averifier' : 'ok'" th:text="${d.statut}"></span>
+      <span class="badge" th:classappend="${d.type == 'facture'} ? 'facture' : (${d.type == 'offre'} ? 'offre' : (${d.type == 'courrier'} ? 'autre' : 'manuel'))" th:text="${d.type}"></span>
+      <span class="badge manuel" th:if="${d.retire()}" th:text="'retiré du dossier le ' + ${@formats.horodatage(d.retireLe)}"></span>
+    </p>
+
+    <div class="alerte" th:if="${!#lists.isEmpty(d.motifs)}">
+      <strong>À vérifier :</strong>
+      <ul><li th:each="m : ${d.motifs}" th:text="${m}"></li></ul>
+    </div>
+
+    <section class="carte">
+      <dl>
+        <dt>Fichier</dt><dd th:text="${d.fichier}"></dd>
+        <th:block th:if="${d.type == 'facture'}">
+          <dt>Date</dt><dd th:text="${@formats.date(d.dateDocument)}"></dd>
+          <dt>Numéro</dt><dd th:text="${d.numero} ?: '–'"></dd>
+          <dt>Montant HT</dt><dd th:text="${@formats.chf(d.montantHt)}"></dd>
+          <dt>TVA</dt><dd th:text="${@formats.chf(d.montantTva)}"></dd>
+          <dt>Total TTC</dt><dd th:text="${@formats.chf(d.montantTtc)}"></dd>
+        </th:block>
+        <th:block th:if="${d.type == 'offre'}">
+          <dt>Date</dt><dd th:text="${@formats.date(d.dateDocument)}"></dd>
+          <dt>Valable jusqu'au</dt><dd th:text="${@formats.date(d.validite)}"></dd>
+          <dt>Total HT</dt><dd th:text="${@formats.chf(d.montantHt)}"></dd>
+        </th:block>
+        <th:block th:if="${d.type != 'facture' and d.type != 'offre'}">
+          <dt>Reçu le</dt><dd th:text="${@formats.date(d.dateReception)}"></dd>
+        </th:block>
+        <dt>Traité le</dt><dd th:text="${@formats.horodatage(d.creeLe)}"></dd>
+        <dt>Mis à jour le</dt><dd th:text="${@formats.horodatage(d.misAJourLe)}"></dd>
+      </dl>
+    </section>
+
+    <section class="carte" th:if="${d.type == 'facture'}">
+      <h2>QR-facture <small>(lu sans IA)</small></h2>
+      <dl>
+        <dt>IBAN</dt><dd th:text="${d.iban} ?: '–'"></dd>
+        <dt>Montant</dt><dd th:text="${d.iban == null} ? 'pas de QR' : (${d.montantQr == null} ? 'absent' : ${@formats.chf(d.montantQr)})"></dd>
+        <dt>Référence</dt><dd th:text="${d.reference} ?: '–'"></dd>
+      </dl>
+    </section>
+
+    <section class="carte" th:if="${!#lists.isEmpty(lignes)}">
+      <h2>Lignes de l'offre</h2>
+      <table>
+        <thead><tr><th>Désignation</th><th class="num">Quantité</th><th class="num">Prix</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${lignes}">
+          <td th:text="${l.designation}"></td>
+          <td class="num" th:text="${@formats.nombre(l.quantite)}"></td>
+          <td class="num" th:text="${@formats.chf(l.prix)}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</body>
+</html>
