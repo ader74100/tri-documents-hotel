@@ -183,7 +183,7 @@ public class Generateur {
             // Pièges : QR sans montant (10 %), montant du QR différent du total (10 %)
             double piege = hasard.nextDouble();
             BigDecimal montantQr = piege < 0.1 ? null
-                    : piege < 0.2 ? ttc.subtract(new BigDecimal(5 + hasard.nextInt(40))) : ttc;
+                    : piege < 0.2 ? montantDifferent(ttc) : ttc;
             String description = piege < 0.1 ? "facture, QR sans montant"
                     : piege < 0.2 ? "facture, montant du QR différent du total" : "facture";
             String reference = QrFacture.referenceRf(numero.replaceAll("[^0-9]", ""));
@@ -192,6 +192,14 @@ public class Generateur {
                     f.adresse().nom(), adresseCourriel(f.adresse().nom(), de ? "buchhaltung" : "comptabilite"),
                     (de ? "Rechnung " : "Facture ") + numero);
         }
+    }
+
+    /** Un montant proche du total mais différent (0.5 à 3 %, au moins 1 franc), toujours positif. */
+    private BigDecimal montantDifferent(BigDecimal ttc) {
+        BigDecimal ecart = ttc.multiply(BigDecimal.valueOf(0.005 + hasard.nextDouble() * 0.025))
+                .setScale(2, RoundingMode.HALF_UP).max(BigDecimal.ONE);
+        BigDecimal moins = ttc.subtract(ecart);
+        return moins.signum() > 0 && hasard.nextBoolean() ? moins : ttc.add(ecart);
     }
 
     private void bulletin(PagePdf p, Fournisseur f, BigDecimal montant, String reference, String numero,

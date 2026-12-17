@@ -84,8 +84,8 @@ class GenerationTest {
 
     @Test
     void documentsLisiblesEtQrFactureValide() throws Exception {
-        List<DocumentGenere> docs = generateur.generer(30, LocalDate.of(2026, 12, 17));
-        assertThat(docs).hasSize(30);
+        List<DocumentGenere> docs = generateur.generer(60, LocalDate.of(2026, 12, 17));
+        assertThat(docs).hasSize(60);
         assertThat(docs.stream().map(DocumentGenere::typeAttendu).distinct()).contains("facture", "offre");
         for (DocumentGenere d : docs) {
             String texte = PdfTexte.extraire(d.pdf());
@@ -100,6 +100,9 @@ class GenerationTest {
                 assertThat(ibanValide(qr[28])).as("référence RF " + qr[28]).isTrue();
                 assertThat(qr[30]).isEqualTo("EPD");
                 assertThat(qr[18].isEmpty()).isEqualTo(d.description().contains("QR sans montant"));
+                if (!qr[18].isEmpty()) {
+                    assertThat(new java.math.BigDecimal(qr[18])).as("montant du QR positif").isPositive();
+                }
             }
         }
     }
