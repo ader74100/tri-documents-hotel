@@ -34,11 +34,17 @@
 
     <section th:if="${resultats}">
       <h2>Résultat du tri</h2>
+      <p th:if="${!#maps.isEmpty(attendus)}" class="note">« Type réel » : connu pour les documents générés ; ✓ si Claude a trouvé juste.</p>
       <table>
-        <thead><tr><th>Fichier</th><th>Catégorie</th><th>Confiance</th><th>Raison</th><th>Rangé dans</th></tr></thead>
+        <thead><tr><th>Fichier</th><th>Type réel</th><th>Catégorie</th><th>Confiance</th><th>Raison</th><th>Rangé dans</th></tr></thead>
         <tbody>
         <tr th:each="r : ${resultats}">
           <td th:text="${r.fichier}"></td>
+          <td th:with="a=${attendus.get(r.fichier)}">
+            <span th:if="${a == null}">–</span>
+            <span th:if="${a != null}" th:text="${a == r.categorie} ? |${a} ✓| : |${a} ✗|"
+                  th:class="${a == r.categorie} ? 'juste' : 'faux'"></span>
+          </td>
           <td><span class="badge" th:classappend="${r.categorie == 'facture'} ? 'facture' : (${r.categorie == 'offre'} ? 'offre' : (${r.categorie == 'courrier'} ? 'autre' : 'manuel'))"
                     th:text="${r.categorie}"></span></td>
           <td th:text="${r.confiance != null} ? ${#numbers.formatPercent(r.confiance, 1, 0)} : '–'"></td>

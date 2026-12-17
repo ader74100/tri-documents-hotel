@@ -68,3 +68,10 @@ code { background: #f3f4f6; padding: .1rem .35rem; border-radius: 4px; }
 .carte form { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: .5rem 0; }
 button { background: #1f2937; color: #fff; border: 0; border-radius: 8px; padding: .55rem 1.1rem; font: inherit; cursor: pointer; }
 button:hover { background: #374151; }
+.juste { color: #047857; font-weight: 600; }
+.faux { color: #b91c1c; font-weight: 600; }
+label input[type=number] { width: 5rem; margin-left: .4rem; padding: .4rem; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }
+.table-defile { overflow-x: auto; }
+.table-defile table { font-size: .85rem; white-space: nowrap; }
+.table-defile td.long { white-space: normal; min-width: 18rem; }
+.tuile-active { outline: 2px solid #1f2937; }

@@ -1,0 +1,120 @@
+package ch.hotel.tri;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import ch.hotel.tri.generation.Generateur;
+import ch.hotel.tri.generation.Generateur.DocumentGenere;
+import ch.hotel.tri.tri.PdfTexte;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
+import com.google.zxing.RGBLuminanceSource;
+import com.google.zxing.common.HybridBinarizer;
+import com.google.zxing.qrcode.QRCodeReader;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.PDFRenderer;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** Générer des documents, puis les trier ; page Base de données. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Import(FauxClaude.Config.class)
+class GenerationTest {
+
+    static Path dossier;
+
+    @DynamicPropertySource
+    static void proprietes(DynamicPropertyRegistry r) throws IOException {
+        dossier = Files.createTempDirectory("generes");
+        r.add("tri.dossier-documents", () -> dossier.toString());
+    }
+
+    @Autowired MockMvc mvc;
+    @Autowired Generateur generateur;
+    @Autowired JdbcClient jdbc;
+
+    static String lireQr(byte[] pdf) throws Exception {
+        try (PDDocument doc = Loader.loadPDF(pdf)) {
+            BufferedImage img = new PDFRenderer(doc).renderImageWithDPI(0, 200);
+            int[] px = img.getRGB(0, 0, img.getWidth(), img.getHeight(), null, 0, img.getWidth());
+            var source = new RGBLuminanceSource(img.getWidth(), img.getHeight(), px);
+            return new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(source)),
+                    Map.of(DecodeHintType.TRY_HARDER, true)).getText();
+        }
+    }
+
+    static boolean ibanValide(String iban) {
+        String r = iban.substring(4) + iban.substring(0, 4);
+        StringBuilder s = new StringBuilder();
+        for (char c : r.toCharArray()) {
+            s.append(Character.isDigit(c) ? String.valueOf(c) : String.valueOf(c - 'A' + 10));
+        }
+        return new BigInteger(s.toString()).mod(BigInteger.valueOf(97)).intValue() == 1;
+    }
+
+    @Test
+    void documentsLisiblesEtQrFactureValide() throws Exception {
+        List<DocumentGenere> docs = generateur.generer(30, LocalDate.of(2026, 12, 17));
+        assertThat(docs).hasSize(30);
+        assertThat(docs.stream().map(DocumentGenere::typeAttendu).distinct()).contains("facture", "offre");
+        for (DocumentGenere d : docs) {
+            String texte = PdfTexte.extraire(d.pdf());
+            assertThat(texte).as(d.nom()).contains("Hôtel Les Mélèzes SA");
+            if (d.typeAttendu().equals("facture")) {
+                String[] qr = lireQr(d.pdf()).split("\n", -1);
+                assertThat(qr[0]).isEqualTo("SPC");
+                assertThat(qr[1]).isEqualTo("0200");
+                assertThat(ibanValide(qr[3])).as(qr[3]).isTrue();
+                assertThat(qr[19]).isEqualTo("CHF");
+                assertThat(qr[27]).isEqualTo("SCOR");
+                assertThat(ibanValide(qr[28])).as("référence RF " + qr[28]).isTrue();
+                assertThat(qr[30]).isEqualTo("EPD");
+                assertThat(qr[18].isEmpty()).isEqualTo(d.description().contains("QR sans montant"));
+            }
+        }
+    }
+
+    @Test
+    void genererPuisTrierAlimenteLaBase() throws Exception {
+        jdbc.sql("DELETE FROM lignes_offre").update();
+        jdbc.sql("DELETE FROM documents").update();
+        mvc.perform(post("/generer").param("nombre", "20")).andExpect(status().is3xxRedirection());
+        try (Stream<Path> s = Files.list(dossier)) {
+            assertThat(s.filter(p -> p.toString().endsWith(".pdf")).count()).isEqualTo(20);
+        }
+        mvc.perform(get("/boite-de-reception")).andExpect(content().string(containsString("20 PDF en attente")));
+        mvc.perform(post("/boite-de-reception/trier")).andExpect(status().is3xxRedirection());
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM documents").query(Long.class).single()).isEqualTo(20);
+
+        mvc.perform(get("/base-de-donnees")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("doc-20")))
+                .andExpect(content().string(containsString("Répartition des documents")));
+        mvc.perform(get("/base-de-donnees").param("table", "lignes_offre")).andExpect(status().isOk());
+        mvc.perform(get("/base-de-donnees").param("table", "users; DROP TABLE documents")).andExpect(status().isOk());
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM documents").query(Long.class).single()).isEqualTo(20);
+    }
+}

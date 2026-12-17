@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Base de données')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Base de données</h1>
+    <p class="note">MySQL <code th:text="${connexion}"></code> · lecture seule.
+      Depuis votre PC (MySQL Workbench, etc.) : <code>127.0.0.1:3307</code>, utilisateur et mot de passe du fichier .env.</p>
+
+    <section class="tuiles">
+      <a class="tuile" th:each="c : ${comptes}" th:href="@{/base-de-donnees(table=${c.key})}"
+         th:classappend="${c.key == table} ? 'tuile-active'">
+        <span class="tuile-chiffre" th:text="${c.value}">0</span>
+        <span class="tuile-libelle"><code th:text="${c.key}"></code></span>
+      </a>
+    </section>
+
+    <h2>Répartition des documents</h2>
+    <table>
+      <thead><tr><th>Type</th><th>Statut</th><th>Nombre</th><th>dont retirés</th></tr></thead>
+      <tbody>
+      <tr th:each="r : ${parType}">
+        <td th:text="${r['type']}"></td><td th:text="${r['statut']}"></td>
+        <td th:text="${r['nombre']}"></td><td th:text="${r['retires']}"></td>
+      </tr>
+      </tbody>
+    </table>
+
+    <h2>Table <code th:text="${table}"></code></h2>
+    <p class="note" th:if="${#lists.size(lignes) >= limite}" th:text="|Les ${limite} lignes les plus récentes sont affichées.|"></p>
+    <p class="vide" th:if="${#lists.isEmpty(lignes)}">La table est vide.</p>
+    <div class="table-defile" th:unless="${#lists.isEmpty(lignes)}">
+      <table>
+        <thead><tr><th th:each="c : ${colonnes}" th:text="${c}"></th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${lignes}">
+          <td th:each="c : ${colonnes}" th:text="${l.get(c)} ?: 'NULL'"
+              th:classappend="${c == 'motifs' or c == 'designation'} ? 'long'"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

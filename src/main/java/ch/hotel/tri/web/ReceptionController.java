@@ -1,6 +1,7 @@
 package ch.hotel.tri.web;
 
 import ch.hotel.tri.claude.Claude;
+import ch.hotel.tri.generation.Generateur;
 import ch.hotel.tri.tri.BoiteDeReception;
 import ch.hotel.tri.tri.Classeur;
 import java.io.IOException;
@@ -19,8 +20,10 @@ public class ReceptionController {
     private final Classeur classeur;
     private final BoiteDeReception boite;
     private final Claude claude;
+    private final Generateur generateur;
 
-    public ReceptionController(Classeur classeur, BoiteDeReception boite, Claude claude) {
+    public ReceptionController(Classeur classeur, BoiteDeReception boite, Claude claude, Generateur generateur) {
+        this.generateur = generateur;
         this.classeur = classeur;
         this.boite = boite;
         this.claude = claude;
@@ -31,6 +34,7 @@ public class ReceptionController {
         m.addAttribute("page", "reception");
         m.addAttribute("enAttente", classeur.nomsEnAttente());
         m.addAttribute("cleClaude", claude.configure());
+        m.addAttribute("attendus", generateur.attendus());
         return "boite-de-reception";
     }
 

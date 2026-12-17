@@ -18,6 +18,7 @@
   <a th:href="@{/a-verifier}" th:classappend="${page == 'a-verifier'} ? 'actif'">À vérifier</a>
 
   <div class="menu-groupe">Arrivée</div>
+  <a th:href="@{/generer}" th:classappend="${page == 'generer'} ? 'actif'">Générer des documents</a>
   <a th:href="@{/boite-de-reception}" th:classappend="${page == 'reception'} ? 'actif'">Boîte de réception</a>
   <a th:href="@{/a-trier}" th:classappend="${page == 'a-trier'} ? 'actif'">À trier à la main</a>
 
@@ -28,6 +29,7 @@
   <a th:href="@{/historique}" th:classappend="${page == 'historique'} ? 'actif'">Historique</a>
 
   <div class="menu-groupe">Administration</div>
+  <a th:href="@{/base-de-donnees}" th:classappend="${page == 'base'} ? 'actif'">Base de données</a>
   <a th:href="@{/parametres}" th:classappend="${page == 'parametres'} ? 'actif'">Paramètres</a>
 
   <div class="menu-pied">V3 · Java</div>

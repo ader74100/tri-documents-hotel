@@ -71,7 +71,7 @@ class PagesTest {
     @Test
     void menuAGaucheSurChaquePage() throws Exception {
         for (String url : new String[] {"/", "/a-verifier", "/boite-de-reception", "/a-trier", "/factures",
-                "/offres", "/courrier", "/historique", "/parametres", "/documents/5"}) {
+                "/offres", "/courrier", "/historique", "/parametres", "/documents/5", "/generer", "/base-de-donnees"}) {
             mvc.perform(get(url)).andExpect(status().isOk())
                     .andExpect(content().string(containsString("class=\"menu\"")))
                     .andExpect(content().string(containsString("Boîte de réception")));
