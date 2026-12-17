@@ -16,7 +16,7 @@ public class MenuAdvice {
     public MenuAdvice(DocumentRepository documents,
                       @org.springframework.beans.factory.annotation.Value("${tri.grafana.navigateur}") String grafana) {
         this.documents = documents;
-        this.grafana = grafana.replaceAll("/+$", "") + "/d/hotel-documents";
+        this.grafana = grafana.replaceAll("/+$", "");
     }
 
     @ModelAttribute

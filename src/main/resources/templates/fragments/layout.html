@@ -15,6 +15,8 @@
 
   <div class="menu-groupe">Vue d'ensemble</div>
   <a th:href="@{/}" th:classappend="${page == 'accueil'} ? 'actif'">Tableau de bord</a>
+  <a th:href="@{/dashboards/documents}" th:classappend="${page == 'dashboard-documents'} ? 'actif'" class="sous">Dashboard documents</a>
+  <a th:href="@{/dashboards/technique}" th:classappend="${page == 'dashboard-technique'} ? 'actif'" class="sous">Dashboard technique</a>
   <a th:href="@{/a-verifier}" th:classappend="${page == 'a-verifier'} ? 'actif'">À vérifier</a>
 
   <div class="menu-groupe">Arrivée</div>
@@ -30,7 +32,7 @@
 
   <div class="menu-groupe">Automatisation</div>
   <a th:href="@{/automatisation/n8n}" th:classappend="${page == 'n8n'} ? 'actif'">n8n</a>
-  <a th:href="${grafana}" target="_blank" rel="noopener">Grafana ↗</a>
+  <a th:href="${grafana + '/d/hotel-documents'}" target="_blank" rel="noopener">Grafana ↗</a>
 
   <div class="menu-groupe">Administration</div>
   <a th:href="@{/base-de-donnees}" th:classappend="${page == 'base'} ? 'actif'">Base de données</a>

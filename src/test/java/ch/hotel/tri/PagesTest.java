@@ -143,7 +143,11 @@ class PagesTest {
 
     @Test
     void lienGrafanaDansLeMenu() throws Exception {
-        mvc.perform(get("/")).andExpect(content().string(containsString("http://localhost:3000/d/hotel-documents")));
+        mvc.perform(get("/")).andExpect(content().string(containsString("http://localhost:3000/d/hotel-documents")))
+                .andExpect(content().string(containsString("Dashboard technique")));
+        mvc.perform(get("/dashboards/technique")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("http://localhost:3000/d/hotel-technique?kiosk&amp;theme=light")));
+        mvc.perform(get("/dashboards/inconnu")).andExpect(status().isNotFound());
     }
 
     @Test

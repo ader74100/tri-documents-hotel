@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titre})}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main class="plein">
+    <div class="entete-dashboard">
+      <h1 th:text="${titre}">Dashboard</h1>
+      <a class="bouton secondaire" th:href="${lien}" target="_blank" rel="noopener">Ouvrir dans Grafana ↗</a>
+    </div>
+    <iframe class="grafana" th:src="${cadre}" th:title="${titre}" loading="lazy"></iframe>
+    <p class="note">Si le tableau de bord ne s'affiche pas, vérifiez que le conteneur Grafana tourne
+      (<code>docker compose up -d grafana</code>).</p>
+  </main>
+</div>
+</body>
+</html>

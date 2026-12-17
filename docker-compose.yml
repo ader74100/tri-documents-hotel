@@ -101,6 +101,7 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_MOT_DE_PASSE:-admin}
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ALLOW_EMBEDDING: "true"   # affiché dans le site (Vue d'ensemble > Dashboard ...)
       GF_USERS_DEFAULT_LANGUAGE: fr-FR
       GF_DATE_FORMATS_DEFAULT_TIMEZONE: Europe/Zurich
       GF_ANALYTICS_REPORTING_ENABLED: "false"

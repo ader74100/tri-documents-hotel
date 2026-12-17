@@ -91,3 +91,8 @@ form.verifier { display: flex; gap: .75rem; margin-top: .75rem; }
 form.verifier input[type=text] { flex: 1; padding: .45rem .6rem; border: 1px solid #d1d5db; border-radius: 6px; }
 .verifie { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: .9rem 1.25rem; margin-top: 1rem; }
 form.classer select { margin-left: .5rem; padding: .3rem; }
+/* Dashboards Grafana dans le site */
+.menu a.sous { padding-left: 2rem; font-size: .92em; }
+main.plein { max-width: none; }
+.entete-dashboard { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+iframe.grafana { width: 100%; height: calc(100vh - 140px); min-height: 600px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; }
