@@ -20,7 +20,17 @@ import org.springframework.stereotype.Service;
 public class Generateur {
 
     /** Un document généré : le PDF et ce qu'il est vraiment (pour comparer avec le tri). */
-    public record DocumentGenere(String nom, String typeAttendu, String description, byte[] pdf) {}
+    public record DocumentGenere(String nom, String typeAttendu, String description, byte[] pdf,
+                                 String expediteurNom, String expediteurAdresse, String sujet) {}
+
+    /** Adresse e-mail fictive d'un expéditeur, tirée de son nom. */
+    static String adresseCourriel(String nom, String boite) {
+        String n = java.text.Normalizer.normalize(nom.toLowerCase(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .replaceAll("\\b(sa|sarl|ag|gmbh|fils)\\b", "")
+                .replaceAll("[^a-z0-9]+", "-").replaceAll("(^-+|-+$)", "");
+        return boite + "@" + n + ".local";
+    }
 
     private static final BigDecimal TVA = new BigDecimal("0.081");
     private static final DateTimeFormatter JJMMAAAA = DateTimeFormatter.ofPattern("dd.MM.yyyy");
@@ -178,7 +188,9 @@ public class Generateur {
                     : piege < 0.2 ? "facture, montant du QR différent du total" : "facture";
             String reference = QrFacture.referenceRf(numero.replaceAll("[^0-9]", ""));
             bulletin(p, f, montantQr, reference, numero, de);
-            return new DocumentGenere(nom, "facture", description + (de ? " (allemand)" : ""), p.octets());
+            return new DocumentGenere(nom, "facture", description + (de ? " (allemand)" : ""), p.octets(),
+                    f.adresse().nom(), adresseCourriel(f.adresse().nom(), de ? "buchhaltung" : "comptabilite"),
+                    (de ? "Rechnung " : "Facture ") + numero);
         }
     }
 
@@ -215,7 +227,8 @@ public class Generateur {
         }
         try (PagePdf p = new PagePdf()) {
             entete(p, f.adresse(), date, de);
-            p.titre((de ? "Angebot Nr. A-" : "Offre n° O-") + date.getYear() + "-" + (100 + hasard.nextInt(900)));
+            String numero = (de ? "A-" : "O-") + date.getYear() + "-" + (100 + hasard.nextInt(900));
+            p.titre((de ? "Angebot Nr. " : "Offre n° ") + numero);
             BigDecimal ht = tableau(p, lignes, de);
             p.colonnes(COLS, new String[] {de ? "Total exkl. MWST" : "Total HT", "", "", "", chf(ht)}, true);
             p.ligne(de ? "MWST 8.1 % wird zusätzlich verrechnet." : "TVA 8.1 % en sus.");
@@ -223,7 +236,9 @@ public class Generateur {
             p.ligne((de ? "Dieses Angebot ist gültig bis " : "Cette offre est valable jusqu'au ") + validite.format(JJMMAAAA) + ".");
             p.ligne(de ? "Wir freuen uns auf Ihren Auftrag." : "Dans l'attente de votre commande, nous vous adressons nos meilleures salutations.");
             String description = "offre" + (expiree ? ", expirée" : "") + (reprise ? ", avec reprise" : "") + (de ? " (allemand)" : "");
-            return new DocumentGenere(nom, "offre", description, p.octets());
+            return new DocumentGenere(nom, "offre", description, p.octets(),
+                    f.adresse().nom(), adresseCourriel(f.adresse().nom(), de ? "verkauf" : "ventes"),
+                    (de ? "Ihr Angebot " : "Votre offre ") + numero);
         }
     }
 
@@ -259,7 +274,8 @@ public class Generateur {
             p.ligne("Nous vous prions d'agréer nos salutations distinguées.");
             p.espace(10);
             p.ligne(c[0]);
-            return new DocumentGenere(nom, "courrier", c[4], p.octets());
+            return new DocumentGenere(nom, "courrier", c[4], p.octets(),
+                    c[0], adresseCourriel(c[0], "info"), c[1]);
         }
     }
 }

@@ -92,7 +92,7 @@ class TriTest {
         mvc.perform(get("/boite-de-reception")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("8 PDF en attente")));
         mvc.perform(post("/boite-de-reception/trier")).andExpect(status().is3xxRedirection())
-                .andExpect(flash().attribute("message", "8 PDF trié(s) et rangé(s)."));
+                .andExpect(flash().attribute("message", containsString("8 PDF trié(s) et rangé(s).")));
 
         Map<String, Long> parDossier;
         try (Stream<Path> s = Files.walk(dossier)) {

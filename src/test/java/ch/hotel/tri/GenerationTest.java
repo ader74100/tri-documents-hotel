@@ -53,6 +53,12 @@ class GenerationTest {
         r.add("tri.dossier-documents", () -> dossier.toString());
     }
 
+    @org.junit.jupiter.api.extension.RegisterExtension
+    static com.icegreen.greenmail.junit5.GreenMailExtension mail =
+            new com.icegreen.greenmail.junit5.GreenMailExtension(com.icegreen.greenmail.util.ServerSetupTest.SMTP_IMAP)
+                    .withConfiguration(com.icegreen.greenmail.configuration.GreenMailConfiguration.aConfig()
+                            .withUser("documents@hotel-les-melezes.local", "documents", "secret"));
+
     @Autowired MockMvc mvc;
     @Autowired Generateur generateur;
     @Autowired JdbcClient jdbc;
@@ -102,13 +108,32 @@ class GenerationTest {
     void genererPuisTrierAlimenteLaBase() throws Exception {
         jdbc.sql("DELETE FROM lignes_offre").update();
         jdbc.sql("DELETE FROM documents").update();
-        mvc.perform(post("/generer").param("nombre", "20")).andExpect(status().is3xxRedirection());
+        jdbc.sql("DELETE FROM courriels").update();
+        mvc.perform(post("/generer").param("nombre", "20")).andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("erreur", (Object) null));
+        // Les documents sont partis par e-mail : rien encore dans le dossier, 20 e-mails dans la boîte
         try (Stream<Path> s = Files.list(dossier)) {
-            assertThat(s.filter(p -> p.toString().endsWith(".pdf")).count()).isEqualTo(20);
+            assertThat(s.filter(p -> p.toString().endsWith(".pdf")).count()).isZero();
         }
-        mvc.perform(get("/boite-de-reception")).andExpect(content().string(containsString("20 PDF en attente")));
-        mvc.perform(post("/boite-de-reception/trier")).andExpect(status().is3xxRedirection());
+        var recus = mail.getReceivedMessages();
+        assertThat(recus).hasSize(20);
+        assertThat(recus[0].getFrom()[0].toString()).contains(".local");
+
+        // « Relever les e-mails et trier » : les 20 PDF joints sont relevés, triés et enregistrés
+        mvc.perform(post("/boite-de-reception/trier")).andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("message", "20 e-mail(s) relevé(s), 20 PDF joint(s). 20 PDF trié(s) et rangé(s)."));
         assertThat(jdbc.sql("SELECT COUNT(*) FROM documents").query(Long.class).single()).isEqualTo(20);
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM courriels").query(Long.class).single()).isEqualTo(20);
+
+        // Une deuxième relève ne reprend pas les mêmes e-mails (marqués lus)
+        mvc.perform(post("/boite-de-reception/relever"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("message", "Aucun nouvel e-mail."));
+        mvc.perform(get("/boite-de-reception")).andExpect(content().string(containsString("Derniers e-mails relevés (20)")));
+        mvc.perform(get("/base-de-donnees").param("table", "courriels")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("documents")));
 
         mvc.perform(get("/base-de-donnees")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("doc-20")))

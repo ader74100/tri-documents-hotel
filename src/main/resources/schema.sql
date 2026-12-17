@@ -34,3 +34,15 @@ CREATE TABLE IF NOT EXISTS lignes_offre (
     PRIMARY KEY (id),
     FOREIGN KEY (document_id) REFERENCES documents (id) ON DELETE CASCADE
 );
+
+-- E-mails relevés dans la boîte mail générique (un par message, jamais effacé)
+CREATE TABLE IF NOT EXISTS courriels (
+    id INTEGER NOT NULL AUTO_INCREMENT,
+    message_id VARCHAR(255),
+    expediteur VARCHAR(255),
+    sujet VARCHAR(500),
+    envoye_le DATETIME,
+    releve_le DATETIME NOT NULL,
+    pieces_jointes VARCHAR(2000),
+    PRIMARY KEY (id)
+);

@@ -1,28 +1,82 @@
 package ch.hotel.tri.tri;
 
+import ch.hotel.tri.courriel.Messagerie;
+import ch.hotel.tri.courriel.Messagerie.Courriel;
+import ch.hotel.tri.courriel.Messagerie.PieceJointe;
 import ch.hotel.tri.document.Document;
 import ch.hotel.tri.document.DocumentRepository;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
-/** Étape 2 de bout en bout : trier les PDF de la boîte de réception, les ranger, les enregistrer. */
+/**
+ * La boîte de réception : relever les e-mails de la boîte générique (les PDF joints sont déposés
+ * dans documents/), puis trier les PDF, les ranger et les enregistrer.
+ */
 @Service
 public class BoiteDeReception {
+
+    /** Bilan d'une relève : nombre d'e-mails, nombre de PDF, ou erreur. */
+    public record Releve(int courriels, int pdfs, String erreur) {}
 
     private final Classeur classeur;
     private final Trieur trieur;
     private final DocumentRepository documents;
+    private final Messagerie messagerie;
+    private final JdbcClient jdbc;
 
-    public BoiteDeReception(Classeur classeur, Trieur trieur, DocumentRepository documents) {
+    public BoiteDeReception(Classeur classeur, Trieur trieur, DocumentRepository documents,
+                            Messagerie messagerie, JdbcClient jdbc) {
         this.classeur = classeur;
         this.trieur = trieur;
         this.documents = documents;
+        this.messagerie = messagerie;
+        this.jdbc = jdbc;
+    }
+
+    /** Relève les e-mails non lus ; une erreur de connexion est rapportée, sans bloquer le tri. */
+    public synchronized Releve relever() {
+        int[] pdfs = {0};
+        try {
+            int n = messagerie.relever(c -> pdfs[0] += enregistrer(c));
+            return new Releve(n, pdfs[0], null);
+        } catch (Exception e) {
+            return new Releve(0, pdfs[0], "boîte mail injoignable : " + e.getMessage());
+        }
+    }
+
+    private int enregistrer(Courriel c) throws IOException {
+        List<String> noms = new ArrayList<>();
+        for (PieceJointe pj : c.pdfs()) {
+            noms.add(classeur.deposer(pj.nom(), pj.contenu()).getFileName().toString());
+        }
+        jdbc.sql("""
+                INSERT INTO courriels (message_id, expediteur, sujet, envoye_le, releve_le, pieces_jointes)
+                VALUES (:id, :de, :sujet, :envoye, :releve, :pj)""")
+                .param("id", c.messageId()).param("de", tronquer(c.expediteur(), 255))
+                .param("sujet", tronquer(c.sujet(), 500))
+                .param("envoye", c.envoyeLe() == null ? null : new Timestamp(c.envoyeLe().getTime()))
+                .param("releve", LocalDateTime.now())
+                .param("pj", tronquer(String.join(", ", noms), 2000)).update();
+        return noms.size();
+    }
+
+    private static String tronquer(String s, int max) {
+        return s == null || s.length() <= max ? s : s.substring(0, max);
+    }
+
+    /** Les derniers e-mails relevés, pour la page. */
+    public List<Map<String, Object>> derniersCourriels(int n) {
+        return jdbc.sql("SELECT expediteur, sujet, releve_le, pieces_jointes FROM courriels ORDER BY id DESC LIMIT " + n)
+                .query().listOfRows();
     }
 
     public synchronized List<ResultatTri> trierTout() throws IOException {

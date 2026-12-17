@@ -28,6 +28,9 @@ public class BaseDeDonneesController {
                 SELECT l.id, l.document_id, d.fichier, l.position, l.designation, l.quantite, l.prix
                 FROM lignes_offre l JOIN documents d ON d.id = l.document_id
                 ORDER BY l.document_id DESC, l.position""");
+        TABLES.put("courriels", """
+                SELECT id, expediteur, sujet, envoye_le, releve_le, pieces_jointes, message_id
+                FROM courriels ORDER BY id DESC""");
     }
 
     private static final int LIMITE = 500;

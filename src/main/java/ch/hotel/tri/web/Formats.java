@@ -22,6 +22,14 @@ public class Formats {
         return d == null ? "–" : d.format(HORODATAGE);
     }
 
+    /** Horodatage lu tel quel dans la base (Timestamp ou LocalDateTime). */
+    public String horodatage(Object d) {
+        if (d instanceof java.sql.Timestamp t) {
+            return horodatage(t.toLocalDateTime());
+        }
+        return d instanceof LocalDateTime l ? horodatage(l) : (d == null ? "–" : d.toString());
+    }
+
     public String chf(BigDecimal v) {
         if (v == null) {
             return "–";
