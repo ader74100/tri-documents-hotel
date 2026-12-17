@@ -106,174 +106,25 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "http://app:8000/api/trier",
-        "options": {
-          "timeout": 600000
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "TraiterUnPdf01",
+          "mode": "id"
         },
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "fichier",
-              "value": "={{ $json.fichiers }}"
-            }
-          ]
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
         }
       },
-      "name": "4. Trier avec Claude",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "name": "4. Traiter chaque PDF (une exécution par PDF)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
       "position": [
         1200,
         100
       ],
-      "id": "5caa2b16-6a0b-5f18-9c9e-64c3284bd389"
-    },
-    {
-      "parameters": {
-        "mode": "expression",
-        "numberOutputs": 4,
-        "output": "={{ ({facture: 0, offre: 1, courrier: 2})[$json.categorie] ?? 3 }}"
-      },
-      "name": "Selon la catégorie",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3,
-      "position": [
-        1440,
-        100
-      ],
-      "id": "0aad91b2-9211-5576-a892-dc97e69d44e7"
-    },
-    {
-      "parameters": {},
-      "name": "Courrier rangé",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        1700,
-        320
-      ],
-      "id": "bbc1fe00-f274-53b4-a7a4-098615ebb937"
-    },
-    {
-      "parameters": {},
-      "name": "À trier à la main",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        1700,
-        440
-      ],
-      "id": "74d99f27-78dc-5462-b3e9-e34c592e953d"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=http://app:8000/api/factures/{{ $json.documentId }}/lire",
-        "options": {
-          "timeout": 600000
-        }
-      },
-      "name": "5. Lire la facture (QR + Claude)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1700,
-        -80
-      ],
-      "id": "a1d07749-a132-5e55-bed0-a4b5830a5312"
-    },
-    {
-      "parameters": {
-        "mode": "expression",
-        "numberOutputs": 2,
-        "output": "={{ $json.statut === 'ok' ? 0 : 1 }}"
-      },
-      "name": "Contrôle de la facture",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3,
-      "position": [
-        1960,
-        -80
-      ],
-      "id": "33b049a9-bbce-5566-a355-201864b73040"
-    },
-    {
-      "parameters": {},
-      "name": "Facture ok",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        2220,
-        -160
-      ],
-      "id": "bfa4c5e0-518a-5cfc-b898-ea6ff049bb2f"
-    },
-    {
-      "parameters": {},
-      "name": "Facture à vérifier",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        2220,
-        0
-      ],
-      "id": "8c81be83-cda7-57a9-a9e1-d581d4f32513"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "=http://app:8000/api/offres/{{ $json.documentId }}/lire",
-        "options": {
-          "timeout": 600000
-        }
-      },
-      "name": "6. Lire l'offre (Claude)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1700,
-        160
-      ],
-      "id": "94f8b878-58b9-5807-9d4a-9374c537f58f"
-    },
-    {
-      "parameters": {
-        "mode": "expression",
-        "numberOutputs": 2,
-        "output": "={{ $json.statut === 'ok' ? 0 : 1 }}"
-      },
-      "name": "Contrôle de l'offre",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3,
-      "position": [
-        1960,
-        160
-      ],
-      "id": "5be24e1c-44a1-5b90-b294-70b77b1205a9"
-    },
-    {
-      "parameters": {},
-      "name": "Offre ok",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        2220,
-        100
-      ],
-      "id": "3b7fd250-da6c-5492-b90a-b05bc2556264"
-    },
-    {
-      "parameters": {},
-      "name": "Offre à vérifier",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        2220,
-        220
-      ],
-      "id": "32aa9924-9b77-5177-aeca-de8683cab2ef"
+      "id": "de8f54fb-5ae3-5935-a0b0-d27125bc924a"
     }
   ],
   "connections": {
@@ -336,108 +187,7 @@
       "main": [
         [
           {
-            "node": "4. Trier avec Claude",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "4. Trier avec Claude": {
-      "main": [
-        [
-          {
-            "node": "Selon la catégorie",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Selon la catégorie": {
-      "main": [
-        [
-          {
-            "node": "5. Lire la facture (QR + Claude)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "6. Lire l'offre (Claude)",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Courrier rangé",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "À trier à la main",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "5. Lire la facture (QR + Claude)": {
-      "main": [
-        [
-          {
-            "node": "Contrôle de la facture",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Contrôle de la facture": {
-      "main": [
-        [
-          {
-            "node": "Facture ok",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Facture à vérifier",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "6. Lire l'offre (Claude)": {
-      "main": [
-        [
-          {
-            "node": "Contrôle de l'offre",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Contrôle de l'offre": {
-      "main": [
-        [
-          {
-            "node": "Offre ok",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Offre à vérifier",
+            "node": "4. Traiter chaque PDF (une exécution par PDF)",
             "type": "main",
             "index": 0
           }

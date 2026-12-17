@@ -70,14 +70,15 @@ services:
       - /bin/sh
       - -c
       - |
-        f=/workflows/traitement-documents.json
         # N8N_PROJET_ID (dans .env) : projet personnel du compte n8n de l'utilisateur, pour qu'il
-        # voie le workflow et ses exécutions ; vide = import sans propriétaire indiqué
+        # voie les workflows et leurs exécutions ; vide = import sans propriétaire indiqué
         projet=$${N8N_PROJET_ID:+--projectId=$$N8N_PROJET_ID}
-        marque=/home/node/.n8n/importe-$$(md5sum $$f | cut -c1-12)-$${N8N_PROJET_ID:-aucun}
+        marque=/home/node/.n8n/importe-$$(cat /workflows/*.json | md5sum | cut -c1-12)-$${N8N_PROJET_ID:-aucun}
         if [ ! -f $$marque ]; then
-          n8n import:workflow --input=$$f $$projet && touch $$marque
-          n8n update:workflow --id=TraitementDocs01 --active=true || n8n publish:workflow --id=TraitementDocs01 || true
+          n8n import:workflow --separate --input=/workflows/ $$projet && touch $$marque
+          for id in TraiterUnPdf01 TraitementDocs01; do
+            n8n update:workflow --id=$$id --active=true || n8n publish:workflow --id=$$id || true
+          done
         fi
         exec n8n start
     ports:
