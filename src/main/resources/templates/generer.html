@@ -10,10 +10,11 @@
     <p class="alerte" th:if="${erreur}" th:text="${erreur}"></p>
 
     <section class="carte">
-      <p>Crée au hasard des PDF comme ceux que l'hôtel reçoit : environ la moitié de factures avec QR-facture,
-        un tiers d'offres et le reste en courrier. Chaque document est envoyé par e-mail, en pièce jointe, à la boîte
-        générique <code th:text="${adresse}"></code>, comme le ferait le fournisseur, en français ou en allemand. Quelques pièges sont glissés :
-        QR sans montant, montant du QR différent du total, offre expirée, courrier qui cite un montant.</p>
+      <p>Crée des PDF d'après les <strong>8 documents d'origine</strong> (5 factures dont une en allemand, 2 offres, 1 invitation) :
+        même mise en page et mêmes articles, avec des quantités, des dates et des numéros tirés au hasard. Les sociétés sont
+        anonymes et numérotées : <strong>Entreprise 1</strong>, <strong>Entreprise 2</strong>… (un nouveau numéro par document, qui continue d'une fois à l'autre).
+        Chaque document est envoyé par e-mail à <code th:text="${adresse}"></code>. Les pièges des modèles sont repris :
+        QR sans montant (modèle 04), montant du QR différent du total (05), reprise négative (06), offre parfois expirée, invitation qui cite un montant (08).</p>
       <form method="post" th:action="@{/generer}">
         <label>Nombre <input type="number" name="nombre" value="20" min="1" max="100"></label>
         <button type="submit">Générer les documents</button>

@@ -77,6 +77,27 @@ class GenerationTest {
     }
 
     @Test
+    void modelesDOrigineAvecEntreprisesNumerotees() throws Exception {
+        var g = new Generateur(new java.util.Random(11));
+        List<DocumentGenere> docs = g.generer(16, LocalDate.of(2026, 12, 17));
+        for (int i = 0; i < docs.size(); i++) {
+            String texte = PdfTexte.extraire(docs.get(i).pdf());
+            assertThat(docs.get(i).expediteurNom()).isEqualTo("Entreprise " + (i + 1));
+            assertThat(texte.lines().findFirst().orElse("")).isEqualTo("Entreprise " + (i + 1));
+            assertThat(docs.get(i).description()).contains("modèle 0");
+            for (String reel : List.of("Laiterie", "Blanchisserie", "Kaffeerösterei", "Gex-Collet", "Berthoud", "Pro-Cuisine", "Alpinfo", "Association des hôteliers")) {
+                assertThat(texte).as(docs.get(i).nom()).doesNotContain(reel);
+            }
+        }
+        // le numéro continue d'une génération à l'autre (compteur gardé dans le dossier)
+        Path dossierCompteur = Files.createTempDirectory("compteur");
+        var app = new Generateur(dossierCompteur.toString());
+        app.generer(2, LocalDate.of(2026, 12, 17));
+        assertThat(new Generateur(dossierCompteur.toString()).generer(1, LocalDate.of(2026, 12, 17)).get(0).expediteurNom())
+                .isEqualTo("Entreprise 3");
+    }
+
+    @Test
     void documentsLisiblesEtQrFactureValide() throws Exception {
         List<DocumentGenere> docs = generateur.generer(60, LocalDate.of(2026, 12, 17));
         assertThat(docs).hasSize(60);
