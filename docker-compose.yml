@@ -72,7 +72,6 @@ services:
       N8N_PROJET_ID: ${N8N_PROJET_ID:-}
       # Jeton envoyé par les workflows à l'API de l'application (en-tête X-Api-Jeton)
       API_JETON: ${API_JETON:?à définir dans .env}
-      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
     entrypoint:
       - /bin/sh
       - -c
@@ -80,6 +79,13 @@ services:
         # N8N_PROJET_ID (dans .env) : projet personnel du compte n8n de l'utilisateur, pour qu'il
         # voie les workflows et leurs exécutions ; vide = import sans propriétaire indiqué
         projet=$${N8N_PROJET_ID:+--projectId=$$N8N_PROJET_ID}
+        # identifiant n8n « Header Auth » X-Api-Jeton, recréé à chaque démarrage depuis API_JETON
+        # (fichier temporaire effacé tout de suite après l'import)
+        cred=/tmp/jeton-api.json
+        umask 077
+        printf '[{"id":"JetonApi01","name":"Jeton API application","type":"httpHeaderAuth","data":{"name":"X-Api-Jeton","value":"%s"}}]' "$$API_JETON" > $$cred
+        n8n import:credentials --input=$$cred $$projet || true
+        rm -f $$cred
         marque=/home/node/.n8n/importe-$$(cat /workflows/*.json | md5sum | cut -c1-12)-$${N8N_PROJET_ID:-aucun}
         if [ ! -f $$marque ]; then
           n8n import:workflow --separate --input=/workflows/ $$projet && touch $$marque

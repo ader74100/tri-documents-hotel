@@ -47,15 +47,8 @@
             }
           ]
         },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-Api-Jeton",
-              "value": "={{ $env.API_JETON }}"
-            }
-          ]
-        }
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "name": "1. Générer 20 documents (e-mails)",
       "type": "n8n-nodes-base.httpRequest",
@@ -64,7 +57,13 @@
         240,
         100
       ],
-      "id": "3464b678-ef4e-520a-a401-0ee2b5ffdaa7"
+      "id": "3464b678-ef4e-520a-a401-0ee2b5ffdaa7",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
     },
     {
       "parameters": {
@@ -73,15 +72,8 @@
         "options": {
           "timeout": 600000
         },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-Api-Jeton",
-              "value": "={{ $env.API_JETON }}"
-            }
-          ]
-        }
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "name": "2. Relever la boîte mail",
       "type": "n8n-nodes-base.httpRequest",
@@ -90,7 +82,13 @@
         480,
         100
       ],
-      "id": "ca3b33ca-a5da-5adf-aa95-70f0924f3503"
+      "id": "ca3b33ca-a5da-5adf-aa95-70f0924f3503",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
     },
     {
       "parameters": {
@@ -98,15 +96,8 @@
         "options": {
           "timeout": 600000
         },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-Api-Jeton",
-              "value": "={{ $env.API_JETON }}"
-            }
-          ]
-        }
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
       },
       "name": "3. PDF en attente",
       "type": "n8n-nodes-base.httpRequest",
@@ -115,7 +106,13 @@
         720,
         100
       ],
-      "id": "7d219f5a-be15-5e8f-9746-1333e7141342"
+      "id": "7d219f5a-be15-5e8f-9746-1333e7141342",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
     },
     {
       "parameters": {

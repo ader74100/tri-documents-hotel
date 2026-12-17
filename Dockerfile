@@ -16,5 +16,5 @@ ENV TZ=Europe/Zurich
 USER hotel
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD ["sh", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 || exit 1"]
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 || exit 1"]
 ENTRYPOINT ["java", "-jar", "/srv/app.jar"]
