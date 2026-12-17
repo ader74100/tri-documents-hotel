@@ -87,14 +87,33 @@ public class BoiteDeReception {
     public synchronized List<ResultatTri> trierTout() throws IOException {
         List<ResultatTri> resultats = new ArrayList<>();
         for (Path pdf : classeur.enAttente()) {
-            ResultatTri r = trieur.trier(pdf.getFileName().toString(), Files.readAllBytes(pdf));
-            r = classeur.ranger(r, pdf);
-            Provenance p = r.provenance();
-            documents.enregistrerTri(r.rangeDans(), r.categorie(), statut(r), motifs(r),
-                    LocalDate.now(), Map.of("tri", r), p.origine(), p.courrielId());
-            resultats.add(r);
+            resultats.add(trier(pdf));
         }
         return resultats;
+    }
+
+    /** Trie un seul PDF en attente (utilisé par n8n, document par document). Vide s'il n'est plus là. */
+    public synchronized java.util.Optional<Trie> trierUn(String nom) throws IOException {
+        for (Path pdf : classeur.enAttente()) {
+            if (pdf.getFileName().toString().equals(nom)) {
+                ResultatTri r = trier(pdf);
+                long id = documents.idParFichier(r.rangeDans()).orElse(-1L);
+                return java.util.Optional.of(new Trie(id, r));
+            }
+        }
+        return java.util.Optional.empty();
+    }
+
+    /** Un PDF trié et l'id du document créé en base. */
+    public record Trie(long documentId, ResultatTri tri) {}
+
+    private ResultatTri trier(Path pdf) throws IOException {
+        ResultatTri r = trieur.trier(pdf.getFileName().toString(), Files.readAllBytes(pdf));
+        r = classeur.ranger(r, pdf);
+        Provenance p = r.provenance();
+        documents.enregistrerTri(r.rangeDans(), r.categorie(), statut(r), motifs(r),
+                LocalDate.now(), Map.of("tri", r), p.origine(), p.courrielId());
+        return r;
     }
 
     /** Statut provisoire : les factures et les offres seront lues aux étapes 3 et 4. */

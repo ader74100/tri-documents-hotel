@@ -28,6 +28,9 @@
   <a th:href="@{/courrier}" th:classappend="${page == 'courrier'} ? 'actif'">Courrier<span class="non-ouverts" title="pas encore ouverts" th:if="${nonOuvertsCourrier != null and nonOuvertsCourrier > 0}" th:text="| (${nonOuvertsCourrier})|"></span></a>
   <a th:href="@{/historique}" th:classappend="${page == 'historique'} ? 'actif'">Historique</a>
 
+  <div class="menu-groupe">Automatisation</div>
+  <a th:href="@{/automatisation/n8n}" th:classappend="${page == 'n8n'} ? 'actif'">n8n</a>
+
   <div class="menu-groupe">Administration</div>
   <a th:href="@{/base-de-donnees}" th:classappend="${page == 'base'} ? 'actif'">Base de données</a>
   <a th:href="@{/parametres}" th:classappend="${page == 'parametres'} ? 'actif'">Paramètres</a>

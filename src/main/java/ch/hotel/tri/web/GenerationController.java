@@ -24,8 +24,11 @@ public class GenerationController {
     private final Generateur generateur;
     private final Classeur classeur;
     private final Messagerie messagerie;
+    private final ch.hotel.tri.generation.EnvoiGeneration envoi;
 
-    public GenerationController(Generateur generateur, Classeur classeur, Messagerie messagerie) {
+    public GenerationController(Generateur generateur, Classeur classeur, Messagerie messagerie,
+                                ch.hotel.tri.generation.EnvoiGeneration envoi) {
+        this.envoi = envoi;
         this.generateur = generateur;
         this.classeur = classeur;
         this.messagerie = messagerie;
@@ -41,34 +44,13 @@ public class GenerationController {
 
     @PostMapping("/generer")
     public String generer(@RequestParam(defaultValue = "20") int nombre, RedirectAttributes r) throws IOException {
-        int n = Math.max(1, Math.min(nombre, 100));
-        List<Map<String, String>> lot = new ArrayList<>();
-        Map<String, Integer> parType = new LinkedHashMap<>(Map.of("facture", 0, "offre", 0, "courrier", 0));
-        String erreur = null;
-        for (DocumentGenere d : generateur.generer(n, LocalDate.now())) {
-            String arrivee = "e-mail";
-            if (erreur == null) {
-                try {
-                    messagerie.envoyer(d.expediteurNom(), d.expediteurAdresse(), d.sujet(),
-                            "Bonjour,\n\nVeuillez trouver ci-joint le document « " + d.sujet() + " ».\n\nMeilleures salutations\n"
-                                    + d.expediteurNom(), d.nom(), d.pdf());
-                } catch (Exception e) {
-                    erreur = e.getMessage();
-                }
-            }
-            if (erreur != null) {             // boîte mail injoignable : dépôt direct dans le dossier
-                classeur.deposer(d.nom(), d.pdf(), ch.hotel.tri.tri.Provenance.de(ch.hotel.tri.tri.Provenance.GENERATION));
-                arrivee = "dépôt direct";
-            }
-            lot.add(Map.of("nom", d.nom(), "type", d.typeAttendu(), "description", d.description(),
-                    "de", d.expediteurAdresse(), "sujet", d.sujet(), "arrivee", arrivee));
-            parType.merge(d.typeAttendu(), 1, Integer::sum);
-        }
-        r.addFlashAttribute("lot", lot);
-        r.addFlashAttribute("erreur", erreur == null ? null
-                : "La boîte mail ne répond pas (" + erreur + ") : les documents ont été déposés directement dans le dossier.");
-        r.addFlashAttribute("message", n + " documents générés et envoyés par e-mail à " + messagerie.adresse() + " : "
-                + parType.get("facture") + " factures, " + parType.get("offre") + " offres, "
+        var bilan = envoi.generer(nombre);
+        var parType = bilan.parType();
+        r.addFlashAttribute("lot", bilan.documents());
+        r.addFlashAttribute("erreur", bilan.erreur() == null ? null
+                : "La boîte mail ne répond pas (" + bilan.erreur() + ") : les documents ont été déposés directement dans le dossier.");
+        r.addFlashAttribute("message", bilan.documents().size() + " documents générés et envoyés par e-mail à "
+                + messagerie.adresse() + " : " + parType.get("facture") + " factures, " + parType.get("offre") + " offres, "
                 + parType.get("courrier") + " courriers.");
         return "redirect:/generer";
     }

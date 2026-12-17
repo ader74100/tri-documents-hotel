@@ -48,5 +48,35 @@ services:
       - "127.0.0.1:${COURRIEL_SMTP_PORT_PC:-3025}:3025"   # envoi (SMTP) depuis votre PC
       - "127.0.0.1:${COURRIEL_IMAP_PORT_PC:-3143}:3143"   # lecture (IMAP), ex. avec Thunderbird
 
+  # Automatisation : n8n orchestre le processus en appelant l'API de l'application.
+  # Éditeur : http://localhost:5678 (compte propriétaire créé à la première ouverture).
+  # Le workflow n8n/traitement-documents.json est importé au démarrage quand il a changé.
+  n8n:
+    image: n8nio/n8n:2.49.9
+    environment:
+      GENERIC_TIMEZONE: Europe/Zurich
+      TZ: Europe/Zurich
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        f=/workflows/traitement-documents.json
+        marque=/home/node/.n8n/importe-$$(md5sum $$f | cut -c1-12)
+        if [ ! -f $$marque ]; then
+          n8n import:workflow --input=$$f && touch $$marque
+          n8n update:workflow --id=TraitementDocs01 --active=true || n8n publish:workflow --id=TraitementDocs01 || true
+        fi
+        exec n8n start
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+
 volumes:
   mysql-data:
+  n8n-data:

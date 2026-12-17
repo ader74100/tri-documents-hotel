@@ -143,4 +143,29 @@ class GenerationTest {
         mvc.perform(get("/base-de-donnees").param("table", "users; DROP TABLE documents")).andExpect(status().isOk());
         assertThat(jdbc.sql("SELECT COUNT(*) FROM documents").query(Long.class).single()).isEqualTo(20);
     }
+
+    @Test
+    void processusParApiCommeN8n() throws Exception {
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        mvc.perform(post("/api/generer").param("nombre", "5")).andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.erreur").doesNotExist());
+        mvc.perform(post("/api/relever")).andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.pdfs").value(5));
+        String attente = mvc.perform(get("/api/en-attente")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        var fichiers = json.readTree(attente).get("fichiers");
+        assertThat(fichiers).hasSize(5);
+        for (var f : fichiers) {
+            String rep = mvc.perform(post("/api/trier").param("fichier", f.asText())).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            var r = json.readTree(rep);
+            assertThat(r.get("categorie").asText()).isIn("facture", "offre", "courrier");
+            assertThat(r.get("provenance").asText()).isEqualTo("e-mail");
+            assertThat(r.get("documentId").asLong()).isPositive();
+        }
+        mvc.perform(post("/api/trier").param("fichier", "absent.pdf")).andExpect(status().isNotFound());
+        mvc.perform(post("/automatisation/n8n/lancer")).andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attribute("erreur", org.hamcrest.Matchers.startsWith("n8n injoignable")));
+    }
 }

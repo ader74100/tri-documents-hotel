@@ -63,6 +63,10 @@ public class DocumentRepository {
         }
     }
 
+    public Optional<Long> idParFichier(String fichier) {
+        return jdbc.sql("SELECT id FROM documents WHERE fichier = :f").param("f", fichier).query(Long.class).optional();
+    }
+
     /** Note qu'un document a été ouvert (la première fois seulement). */
     public void marquerOuvert(long id) {
         jdbc.sql("UPDATE documents SET ouvert_le = :t WHERE id = :id AND ouvert_le IS NULL")

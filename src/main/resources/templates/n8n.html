@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('n8n')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Automatisation avec n8n</h1>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="alerte" th:if="${erreur}" th:text="${erreur}"></p>
+
+    <section class="carte">
+      <p>Le processus complet tourne dans n8n, une étape par nœud. Chaque PDF devient un élément
+        qu'on voit passer du tri à sa branche (facture, offre, courrier, à trier à la main).</p>
+      <p>
+        <a class="bouton" th:href="${editeur}" target="_blank">Ouvrir n8n</a>
+        <a class="bouton secondaire" th:href="${executions}" target="_blank">Voir les exécutions</a>
+      </p>
+      <form method="post" th:action="@{/automatisation/n8n/lancer}">
+        <label>Nombre de documents <input type="number" name="nombre" value="20" min="1" max="100"></label>
+        <button type="submit">Lancer le processus dans n8n</button>
+      </form>
+    </section>
+
+    <h2>Le workflow « Traitement des documents de l'hôtel »</h2>
+    <ol class="etapes">
+      <li><strong>Déclencheur</strong> : bouton ci-dessus (webhook) ou « Execute workflow » dans n8n.</li>
+      <li><strong>Générer</strong> les documents : ils partent par e-mail à la boîte de l'hôtel. <code>POST /api/generer</code></li>
+      <li><strong>Relever</strong> la boîte mail : les PDF joints arrivent dans la boîte de réception. <code>POST /api/relever</code></li>
+      <li><strong>Lister</strong> les PDF en attente, puis un élément n8n par PDF. <code>GET /api/en-attente</code></li>
+      <li><strong>Trier</strong> chaque PDF avec Claude, le ranger et l'enregistrer dans MySQL. <code>POST /api/trier</code></li>
+      <li><strong>Aiguiller</strong> selon la catégorie : facture → lecture (étape 3), offre → lecture (étape 4),
+        courrier rangé, ou à trier à la main.</li>
+    </ol>
+    <p class="note">Première ouverture de n8n : créez le compte propriétaire (local, sur votre PC).
+      Le workflow est importé et activé automatiquement au démarrage du conteneur.</p>
+  </main>
+</div>
+</body>
+</html>
