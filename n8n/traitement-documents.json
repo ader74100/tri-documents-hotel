@@ -147,17 +147,6 @@
     },
     {
       "parameters": {},
-      "name": "Facture → lire (étape 3)",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
-        1700,
-        -80
-      ],
-      "id": "b0f213c3-f398-5ccb-a2d7-d2313dceeaad"
-    },
-    {
-      "parameters": {},
       "name": "Offre → lire (étape 4)",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
@@ -188,6 +177,60 @@
         280
       ],
       "id": "74d99f27-78dc-5462-b3e9-e34c592e953d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://app:8000/api/factures/{{ $json.documentId }}/lire",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "name": "5. Lire la facture (QR + Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        -80
+      ],
+      "id": "a1d07749-a132-5e55-bed0-a4b5830a5312"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $json.statut === 'ok' ? 0 : 1 }}"
+      },
+      "name": "Contrôle de la facture",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1960,
+        -80
+      ],
+      "id": "33b049a9-bbce-5566-a355-201864b73040"
+    },
+    {
+      "parameters": {},
+      "name": "Facture ok",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        -160
+      ],
+      "id": "bfa4c5e0-518a-5cfc-b898-ea6ff049bb2f"
+    },
+    {
+      "parameters": {},
+      "name": "Facture à vérifier",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2220,
+        0
+      ],
+      "id": "8c81be83-cda7-57a9-a9e1-d581d4f32513"
     }
   ],
   "connections": {
@@ -272,7 +315,7 @@
       "main": [
         [
           {
-            "node": "Facture → lire (étape 3)",
+            "node": "5. Lire la facture (QR + Claude)",
             "type": "main",
             "index": 0
           }
@@ -294,6 +337,35 @@
         [
           {
             "node": "À trier à la main",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Lire la facture (QR + Claude)": {
+      "main": [
+        [
+          {
+            "node": "Contrôle de la facture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrôle de la facture": {
+      "main": [
+        [
+          {
+            "node": "Facture ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Facture à vérifier",
             "type": "main",
             "index": 0
           }

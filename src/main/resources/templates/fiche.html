@@ -13,6 +13,10 @@
       <span class="badge manuel" th:if="${d.retire()}" th:text="'retiré du dossier le ' + ${@formats.horodatage(d.retireLe)}"></span>
     </p>
 
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <form th:if="${d.type == 'facture'}" method="post" th:action="@{/documents/{id}/lire(id=${d.id})}" class="action">
+      <button type="submit">Relire la facture</button>
+    </form>
     <div class="alerte" th:if="${!#lists.isEmpty(d.motifs)}">
       <strong>À vérifier :</strong>
       <ul><li th:each="m : ${d.motifs}" th:text="${m}"></li></ul>

@@ -126,6 +126,9 @@ public class PagesController {
         m.addAttribute("titre", titre);
         m.addAttribute("type", type);
         m.addAttribute("documents", documents.actuels(type));
+        if (Document.FACTURE.equals(type)) {
+            m.addAttribute("nonLues", documents.facturesNonLues().size());
+        }
         return "liste";
     }
 

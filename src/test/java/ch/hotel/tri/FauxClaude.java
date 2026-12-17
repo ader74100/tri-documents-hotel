@@ -21,6 +21,9 @@ public class FauxClaude implements Claude {
         if (forcer != null) {
             return forcer;
         }
+        if (pdf != null && consigne.startsWith("Voici une facture")) {
+            return facture(pdf);
+        }
         String t = consigne.substring(consigne.indexOf("Texte du document :")).toLowerCase();
         if (t.contains("offre") || t.contains("devis")) {
             return "{\"categorie\":\"offre\",\"confiance\":0.96,\"raison\":\"proposition de prix avec validité\"}";
@@ -29,6 +32,37 @@ public class FauxClaude implements Claude {
             return "{\"categorie\":\"facture\",\"confiance\":0.98,\"raison\":\"demande de paiement avec QR\"}";
         }
         return "{\"categorie\":\"courrier\",\"confiance\":0.93,\"raison\":\"invitation\"}";
+    }
+
+    /** Lit la facture comme Claude le ferait, à partir du texte du PDF. */
+    static String facture(byte[] pdf) {
+        try {
+            String t = ch.hotel.tri.tri.PdfTexte.extraire(pdf);
+            String fournisseur = t.lines().findFirst().orElse("").strip();
+            String numero = cherche(t, "(?:Facture n°|Rechnung Nr\\.)\\s*(\\S+)");
+            String date = cherche(t, "(\\d{2}\\.\\d{2}\\.\\d{4})");
+            String ht = montant(t, "(?:Total hors TVA|Total HT|Total exkl\\. MWST)\\s+([\\d'.]+)");
+            String tva = montant(t, "(?:TVA|MWST) 8\\.1 %\\s+([\\d'.]+)");
+            String ttc = montant(t, "(?:TOTAL À PAYER|TOTAL ZU BEZAHLEN|Total TTC à payer|Total inkl\\. MWST)\\s+([\\d'.]+)");
+            return "{\"fournisseur\":" + q(fournisseur) + ",\"date\":" + q(date) + ",\"numero\":" + q(numero)
+                    + ",\"montant_ht\":" + ht + ",\"montant_tva\":" + tva + ",\"montant_ttc\":" + ttc + "}";
+        } catch (java.io.IOException e) {
+            throw new ClaudeException("PDF illisible");
+        }
+    }
+
+    private static String cherche(String t, String re) {
+        var m = java.util.regex.Pattern.compile(re).matcher(t);
+        return m.find() ? m.group(1) : null;
+    }
+
+    private static String montant(String t, String re) {
+        String v = cherche(t, re);
+        return v == null ? "null" : v.replace("'", "");
+    }
+
+    private static String q(String v) {
+        return v == null ? "null" : "\"" + v.replace("\"", "\\\"") + "\"";
     }
 
     @Override

@@ -84,3 +84,5 @@ tr.non-ouvert td:first-child { box-shadow: inset 3px 0 0 #2563eb; }
 a.bouton { display: inline-block; background: #1f2937; color: #fff; border-radius: 8px; padding: .55rem 1.1rem; text-decoration: none; margin-right: .5rem; }
 a.bouton.secondaire { background: #e5e7eb; color: #1f2937; }
 ol.etapes li { margin: .35rem 0; }
+form.action { display: flex; gap: 1rem; align-items: center; margin: .5rem 0 1rem; }
+button:disabled { background: #9ca3af; cursor: default; }

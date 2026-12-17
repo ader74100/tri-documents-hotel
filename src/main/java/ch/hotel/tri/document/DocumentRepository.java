@@ -63,6 +63,48 @@ public class DocumentRepository {
         }
     }
 
+    /** Factures encore dans le dossier et pas encore lues (étape 3). */
+    public List<Document> facturesNonLues() {
+        return jdbc.sql("""
+                SELECT * FROM documents WHERE type = 'facture' AND retire_le IS NULL AND numero IS NULL
+                  AND montant_ttc IS NULL AND (fiche IS NULL OR fiche NOT LIKE '%"lecture"%') ORDER BY id""")
+                .query(this::document).list();
+    }
+
+    /** Enregistre la lecture d'une facture : champs, statut, motifs et fiche complète. */
+    public void enregistrerFacture(long id, ch.hotel.tri.facture.LectureFacture l, String statut,
+                                   List<String> motifs, String ficheJson) {
+        var e = l.extraction();
+        var q = l.qr();
+        jdbc.sql("""
+                UPDATE documents SET fournisseur = :fo, date_document = :d, numero = :n, montant_ht = :ht,
+                  montant_tva = :tva, montant_ttc = :ttc, iban = :iban, montant_qr = :mq, reference = :ref,
+                  statut = :s, motifs = :m, fiche = :fi, mis_a_jour_le = :maj WHERE id = :id""")
+                .param("fo", e == null ? null : e.fournisseur())
+                .param("d", e == null ? null : dateSuisse(e.date()))
+                .param("n", e == null ? null : e.numero())
+                .param("ht", e == null ? null : e.montantHt())
+                .param("tva", e == null ? null : e.montantTva())
+                .param("ttc", e == null ? null : e.montantTtc())
+                .param("iban", q == null ? null : q.iban())
+                .param("mq", q == null ? null : q.montant())
+                .param("ref", q == null ? null : q.reference())
+                .param("s", statut).param("m", ecrire(motifs)).param("fi", ficheJson)
+                .param("maj", LocalDateTime.now()).param("id", id).update();
+    }
+
+    /** JJ.MM.AAAA → date, ou null si illisible. */
+    public static java.time.LocalDate dateSuisse(String v) {
+        if (v == null) {
+            return null;
+        }
+        try {
+            return java.time.LocalDate.parse(v, java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+        } catch (java.time.format.DateTimeParseException ex) {
+            return null;
+        }
+    }
+
     public Optional<Long> idParFichier(String fichier) {
         return jdbc.sql("SELECT id FROM documents WHERE fichier = :f").param("f", fichier).query(Long.class).optional();
     }

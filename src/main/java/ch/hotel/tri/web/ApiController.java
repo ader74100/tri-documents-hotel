@@ -25,8 +25,11 @@ public class ApiController {
     private final EnvoiGeneration envoi;
     private final BoiteDeReception boite;
     private final Classeur classeur;
+    private final ch.hotel.tri.facture.LectureFactures factures;
 
-    public ApiController(EnvoiGeneration envoi, BoiteDeReception boite, Classeur classeur) {
+    public ApiController(EnvoiGeneration envoi, BoiteDeReception boite, Classeur classeur,
+                         ch.hotel.tri.facture.LectureFactures factures) {
+        this.factures = factures;
         this.envoi = envoi;
         this.boite = boite;
         this.classeur = classeur;
@@ -69,6 +72,22 @@ public class ApiController {
         m.put("motif", r.motif());
         m.put("rangeDans", r.rangeDans());
         m.put("provenance", r.provenance() == null ? null : r.provenance().origine());
+        return m;
+    }
+
+    /** 5. Lire une facture : QR-facture (sans IA) puis Claude, contrôles, statut. */
+    @PostMapping("/factures/{id}/lire")
+    public Map<String, Object> lireFacture(@org.springframework.web.bind.annotation.PathVariable long id) throws IOException {
+        var r = factures.lire(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "facture inconnue : " + id));
+        var l = r.lecture();
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("documentId", r.documentId());
+        m.put("fichier", r.fichier());
+        m.put("statut", r.statut());
+        m.put("motifs", r.motifs());
+        m.put("qr", l.qr());
+        m.put("extraction", l.extraction());
         return m;
     }
 }
