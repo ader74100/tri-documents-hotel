@@ -21,7 +21,9 @@ public class AutomatisationController {
 
     private final String interne;
     private final String navigateur;
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private final HttpClient http = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)   // n8n ferme la connexion si Java tente HTTP/2
+            .connectTimeout(Duration.ofSeconds(5)).build();
 
     public AutomatisationController(@Value("${tri.n8n.interne}") String interne,
                                     @Value("${tri.n8n.navigateur}") String navigateur) {
