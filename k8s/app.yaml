@@ -64,7 +64,7 @@ spec:
           startupProbe:
             httpGet: {path: /actuator/health, port: 8000}
             periodSeconds: 5
-            failureThreshold: 36        # jusqu'à 3 minutes pour démarrer
+            failureThreshold: 72        # jusqu'à 6 minutes pour démarrer (Spring AI, PC chargé)
           readinessProbe:
             httpGet: {path: /actuator/health, port: 8000}
             periodSeconds: 10
