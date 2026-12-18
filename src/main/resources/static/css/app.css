@@ -306,3 +306,14 @@ td.horodatage, .horodatage { white-space: nowrap; color: var(--doux); font-varia
 table.liste td.resultat { color: var(--texte); font-size: .85rem; }
 .bloc.socle { margin-top: 1rem; background: var(--sapin-900, #1d3328); border-color: transparent; } .bloc.socle strong { color: #fff; } .bloc.socle small, .bloc.socle code { color: rgba(255,255,255,.8); }
 .bloc.socle code { background: rgba(255,255,255,.12); color: #fff; }
+
+/* Base de données : schéma relationnel */
+.schema-carte { margin: 1.5rem 0; }
+.schema-defile { overflow-x: auto; }
+.schema-bd { width: 100%; min-width: 860px; height: auto; display: block; font-family: var(--police); }
+.schema-bd .sbd-titre { fill: #fff; font-size: 13px; font-weight: 600; }
+.schema-bd .sbd-col { fill: var(--texte); font-size: 12px; }
+.schema-bd .sbd-cle { fill: var(--texte); font-size: 12px; font-weight: 700; }
+.schema-bd .sbd-type { fill: var(--or-fonce); font-size: 10.5px; font-weight: 600; }
+.schema-bd .sbd-lien { fill: var(--or-fonce); font-size: 11px; font-weight: 600; }
+.schema-bd .sbd-groupe { fill: var(--doux); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }

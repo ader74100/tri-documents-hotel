@@ -93,4 +93,13 @@ class SauvegardeTest {
         mvc.perform(get("/guide")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Au quotidien")));
     }
+
+    @Test
+    void methodologieEtSchema() throws Exception {
+        mvc.perform(get("/methode")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Les 7 principes de la méthode")));
+        mvc.perform(get("/base-de-donnees")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Schéma relationnel")))
+                .andExpect(content().string(containsString("SPRING_SESSION_ATTRIBUTES")));
+    }
 }

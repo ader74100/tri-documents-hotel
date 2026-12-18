@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Méthodologie')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main class="guide">
+    <h1>Méthodologie : comment ce site a été construit avec des prompts</h1>
+    <p class="intro">Ce site a été construit du 16 au 18 décembre 2026 en dialoguant avec Claude, sans écrire de code à la main.
+      Cette page reprend la démarche, phase par phase, pour pouvoir la refaire ou l'enseigner.</p>
+
+    <ol class="flux" aria-label="Les phases du projet">
+      <li><span>1</span>Cadrer</li>
+      <li><span>2</span>Prototype</li>
+      <li><span>3</span>Base de données</li>
+      <li><span>4</span>Vrai site</li>
+      <li><span>5</span>Fiabiliser</li>
+      <li><span>6</span>Industrialiser</li>
+    </ol>
+
+    <section class="carte">
+      <h2>Les 7 principes de la méthode</h2>
+      <ol class="etapes">
+        <li><strong>Partir d'un cahier des charges</strong> et de vrais exemples : 8 PDF réels (5 factures dont une en allemand, 2 offres, 1 invitation) ont servi de référence du début à la fin.</li>
+        <li><strong>Avancer module par module</strong> : une seule brique à la fois, testée, puis validée explicitement (« je valide ») avant de passer à la suivante.</li>
+        <li><strong>S'en tenir à ce qui est demandé</strong> : « exactement les champs du cahier des charges, sans ajouts ». Moins de surprises, plus facile à vérifier.</li>
+        <li><strong>Voir avant d'installer</strong> : chaque changement visible est montré en capture d'écran, puis installé seulement après un « oui ».</li>
+        <li><strong>Garder la main sur ce qui coûte ou ne se défait pas</strong> : les traitements par Claude (payants) sont lancés par l'utilisateur lui-même ; suppressions, arrêts et fusions seulement sur demande explicite, toujours après une sauvegarde.</li>
+        <li><strong>Ne jamais donner un secret dans la conversation</strong> : la clé API et les mots de passe sont saisis par l'utilisateur dans le fichier <code>.env</code>, exclu de GitHub.</li>
+        <li><strong>Poser une question plutôt que tout spécifier</strong> : « que faire ? », « il en a créé un nouveau ? ». L'IA propose des options, l'humain choisit.</li>
+      </ol>
+    </section>
+
+    <section class="carte">
+      <h2>Phase 1 : cadrer (16.12)</h2>
+      <ul>
+        <li><strong>Demande</strong> : trier automatiquement les PDF de l'hôtel (facture, offre, courrier) et en extraire les champs utiles.</li>
+        <li><strong>Prompts clés</strong> : le cahier des charges, les 8 exemples, et la consigne de méthode (module par module, validation à chaque étape).</li>
+        <li><strong>Décisions prises en répondant aux questions</strong> : utiliser Claude (le seul compte disponible), seuil de confiance de 80 %, catégorie « à trier à la main », dates au format JJ.MM.AAAA.</li>
+        <li><strong>À retenir</strong> : l'IA repère les pièges dans les exemples (QR sans montant, QR différent du total, invitation qui cite un prix). Ils sont devenus les cas de test.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Phase 2 : prototype (16.12)</h2>
+      <ul>
+        <li>4 modules en Python : tri, lecture des factures (QR-facture lu sans IA + Claude), lecture des offres, tableau de contrôle.</li>
+        <li>Premier vrai test sur les 8 PDF : 6 documents justes, et les 2 pièges correctement signalés « à vérifier ».</li>
+        <li><strong>À retenir</strong> : tester avec de vrais documents dès le premier module, et comparer à un résultat attendu écrit à l'avance.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Phase 3 : base de données (17.12)</h2>
+      <ul>
+        <li><strong>Prompt</strong> : passer à MySQL dans une V2, sur une branche séparée.</li>
+        <li><strong>Précision décisive</strong> : « je souhaite garder l'historique ». Rien n'est effacé, un document retiré est seulement marqué.</li>
+        <li><strong>À retenir</strong> : une phrase courte sur une règle métier change toute la conception. Mieux vaut la dire tôt.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Phase 4 : le vrai site (17.12)</h2>
+      <ul>
+        <li><strong>Prompt</strong> : réécrire en Java avec MySQL et un site web à menu. Plan en 5 étapes, chacune validée.</li>
+        <li><strong>Ajouts au fil de l'eau</strong>, chacun en une phrase : générer des documents de test avec pièges, une boîte mail de réception, n8n pour l'automatisation, Grafana pour les tableaux de bord, nouveau design, onglets puis barre latérale, nom « BF IA Les Creas ».</li>
+        <li><strong>Corrections par l'usage</strong> : « Rechnung » doit être une facture, ne traiter que 5 documents à la fois, des raisons plus claires dans « à vérifier ».</li>
+        <li><strong>À retenir</strong> : utiliser le site, puis demander ce qui manque. Une remarque concrète vaut mieux qu'une longue spécification.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Phase 5 : fiabiliser (17-18.12)</h2>
+      <ul>
+        <li><strong>Sécurité</strong> : un audit demandé, puis connexion obligatoire, protection des formulaires, ports limités au PC, aucun secret dans le code.</li>
+        <li><strong>Données de test</strong> : génération calquée sur les 8 originaux, avec des sociétés anonymes « Entreprise 1, 2… ».</li>
+        <li><strong>Question ouverte</strong> sur le « harnais » et le RAG. Réponse retenue, plus simple : une mémoire des fournisseurs déjà vérifiés et une page Règles et mémoire.</li>
+        <li><strong>Suivi</strong> : heure de traitement dans les pages, puis nom du fichier en cours dans « Suivi en direct ».</li>
+        <li><strong>À retenir</strong> : demander la solution la plus simple qui répond au besoin, pas la technologie à la mode.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Phase 6 : industrialiser (18.12)</h2>
+      <ul>
+        <li><strong>Prompt</strong> : « faire tourner l'application sur Kubernetes pour la haute disponibilité, que faire ? », puis « sur mon poste, donne-moi la démarche ».</li>
+        <li><strong>Étape par étape</strong> : activer Kubernetes, déployer à côté de l'ancienne version, copier les données, tester, choisir un accès local seulement (tunnel), arrêter l'ancienne version, déplacer Grafana.</li>
+        <li><strong>Vérifier soi-même</strong> : un pod supprimé à la main est bien recréé. Une 2e copie de l'app a été jugée inutile.</li>
+        <li><strong>Un incident comme exercice</strong> : l'erreur 403 après connexion a été décrite telle quelle (message copié, « après la connexion »), cause trouvée, puis corrigée en gardant les sessions en base.</li>
+        <li><strong>Fin</strong> : pages Technique et Guide mises à jour, code poussé et fusionné sur GitHub.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Modèles de prompts réutilisables</h2>
+      <ul>
+        <li><strong>Démarrer</strong> : « Voici le cahier des charges et des exemples. Avance module par module, pose-moi tes questions et attends ma validation avant le module suivant. »</li>
+        <li><strong>Ajouter</strong> : « Dans la page X, j'aimerais Y. » (une seule demande par message)</li>
+        <li><strong>Corriger</strong> : « J'ai ça comme erreur : [message copié]. Ça arrive quand [action]. »</li>
+        <li><strong>Choisir</strong> : « Je veux [objectif], que faire ? » puis « fais seulement l'étape 1 ».</li>
+        <li><strong>Valider</strong> : « montre-moi avant d'installer », puis « je valide » ou « oui ».</li>
+        <li><strong>Protéger</strong> : « je le lance moi-même », « sauvegarde avant de supprimer », « garde ma clé hors de GitHub ».</li>
+      </ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>
