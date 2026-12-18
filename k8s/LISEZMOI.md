@@ -6,9 +6,10 @@ La version Kubernetes tourne à côté de la version Docker, sur d'autres ports,
 |---|---|---|
 | Site | http://localhost:8001 | http://localhost:8002 |
 | n8n | http://localhost:5679 | http://localhost:5680 |
-| MySQL, mail | ports 3307, 3025, 3143 | dans le cluster seulement |
+| Grafana | http://localhost:3001 | http://localhost:3001 |
+| MySQL, mail, Prometheus | ports 3307, 3025, 3143 | dans le cluster seulement |
 
-Tout est dans l'espace de noms `bf-ia`. Les ports 8002 et 5680 sont ouverts sur ce PC seulement
+Tout est dans l'espace de noms `bf-ia`. Les ports 8002 (site), 5680 (n8n) et 3001 (Grafana) sont ouverts sur ce PC seulement
 (127.0.0.1), par deux tunnels kubectl : rien n'est joignable depuis le réseau local.
 
 ## Accès au site et à n8n (après chaque redémarrage du PC)
@@ -47,6 +48,8 @@ kubectl rollout undo deployment/app -n bf-ia   # revenir à la version précéde
 
 Ne jamais supprimer l'espace de noms ni les PVC : ce sont les données.
 
-## Pas encore dans Kubernetes
+## Supervision
 
-Grafana, Prometheus et les exporteurs restent dans la version Docker pour l'instant.
+Prometheus, mysqld-exporter, blackbox-exporter et Grafana tournent aussi dans `bf-ia`. Les mesures CPU,
+mémoire et réseau des conteneurs viennent de cAdvisor intégré au nœud Kubernetes (lu par l'API, en lecture seule),
+avec les mêmes étiquettes que dans Docker : le tableau de bord « Technique » est le même.

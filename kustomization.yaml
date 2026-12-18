@@ -8,6 +8,7 @@ resources:
   - k8s/mail.yaml
   - k8s/app.yaml
   - k8s/n8n.yaml
+  - k8s/supervision.yaml
 generatorOptions:
   disableNameSuffixHash: false
 configMapGenerator:
@@ -21,3 +22,20 @@ configMapGenerator:
   - name: mysql-init
     files:
       - docker/mysql-init/10-grafana.sh
+  - name: prometheus-config
+    files:
+      - k8s/supervision/prometheus.yml
+  - name: blackbox-config
+    files:
+      - supervision/blackbox.yml
+  - name: grafana-tableaux
+    files:
+      - grafana/dashboards/documents.json
+      - grafana/dashboards/technique.json
+  - name: grafana-sources
+    files:
+      - grafana/provisioning/datasources/mysql.yml
+      - grafana/provisioning/datasources/prometheus.yml
+  - name: grafana-fournisseurs
+    files:
+      - grafana/provisioning/dashboards/hotel.yml

@@ -1,0 +1,88 @@
+# Prometheus de l'application dans Kubernetes (aucun port ouvert, espace de noms bf-ia)
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: application
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["app:8000"]
+
+  - job_name: mysql
+    static_configs:
+      - targets: ["mysqld-exporter:9104"]
+
+  # CPU, mémoire et réseau de chaque conteneur : cAdvisor intégré au nœud Kubernetes (kubelet),
+  # lu par l'API Kubernetes. Les étiquettes sont ramenées à celles de la version Docker
+  # (name = conteneur, container_label_com_docker_compose_project = espace de noms) pour que
+  # le tableau de bord « Technique » marche sans changement.
+  - job_name: conteneurs
+    scheme: https
+    kubernetes_sd_configs: [{role: node}]
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      insecure_skip_verify: true
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    relabel_configs:
+      - target_label: __address__
+        replacement: kubernetes.default.svc:443
+      - source_labels: [__meta_kubernetes_node_name]
+        regex: (.+)
+        target_label: __metrics_path__
+        replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor
+    metric_relabel_configs:
+      - source_labels: [namespace]
+        regex: bf-ia
+        action: keep
+      # CPU, mémoire, démarrage : par conteneur (on écarte les totaux du pod)
+      - source_labels: [__name__, container]
+        regex: "container_(cpu|memory|start)[^;]*;(|POD)"
+        action: drop
+      - source_labels: [container]
+        regex: (.+)
+        target_label: name
+      # réseau : mesuré par pod, nommé d'après le pod
+      - source_labels: [__name__, pod]
+        regex: "container_network[^;]*;(.+)"
+        target_label: name
+      - source_labels: [namespace]
+        target_label: container_label_com_docker_compose_project
+
+  # Disponibilité des services (vu depuis Kubernetes) : HTTP et TCP
+  - job_name: disponibilite-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://app:8000/actuator/health"]
+        labels: {service: "Application"}
+      - targets: ["http://n8n:5678/healthz"]
+        labels: {service: "n8n"}
+      - targets: ["http://grafana:3000/api/health"]
+        labels: {service: "Grafana"}
+    relabel_configs: &sonde
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: disponibilite-tcp
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    static_configs:
+      - targets: ["mysql:3306"]
+        labels: {service: "MySQL"}
+      - targets: ["mail:3025"]
+        labels: {service: "Mail (SMTP)"}
+      - targets: ["mail:3143"]
+        labels: {service: "Mail (IMAP)"}
+    relabel_configs: *sonde

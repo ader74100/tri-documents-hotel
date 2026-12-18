@@ -1,5 +1,5 @@
 # Ouvre l'accès à la version Kubernetes depuis CE PC seulement (127.0.0.1), par deux tunnels kubectl :
-#   site : http://localhost:8002     n8n : http://localhost:5680
+#   site : http://localhost:8002     n8n : http://localhost:5680     Grafana : http://localhost:3001
 # Rien n'est ouvert au réseau local. À relancer après chaque redémarrage du PC :
 #   powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1
 # Les tunnels tournent en arrière-plan (fenêtres cachées) et se rouvrent tout seuls si l'application
@@ -21,5 +21,6 @@ function Lancer($service, $local, $distant) {
 
 Lancer "app" 8002 8000
 Lancer "n8n" 5680 5678
+Lancer "grafana" 3001 3000
 Start-Sleep -Seconds 4
-Write-Host "Site : http://localhost:8002   n8n : http://localhost:5680 (ce PC seulement)"
+Write-Host "Site : http://localhost:8002   n8n : http://localhost:5680   Grafana : http://localhost:3001 (ce PC seulement)"

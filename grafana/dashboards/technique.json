@@ -20,23 +20,23 @@
       {
         "type": "query",
         "name": "projet",
-        "label": "Projet Docker",
+        "label": "Projet / espace de noms",
         "datasource": {
           "type": "prometheus",
           "uid": "prometheus-hotel"
         },
         "query": {
-          "query": "label_values(container_last_seen, container_label_com_docker_compose_project)",
+          "query": "label_values(container_memory_working_set_bytes, container_label_com_docker_compose_project)",
           "refId": "projet"
         },
-        "definition": "label_values(container_last_seen, container_label_com_docker_compose_project)",
+        "definition": "label_values(container_memory_working_set_bytes, container_label_com_docker_compose_project)",
         "refresh": 2,
         "includeAll": true,
         "allValue": ".*",
         "multi": false,
         "current": {
-          "text": "tri-documents-hotel",
-          "value": "tri-documents-hotel"
+          "text": "All",
+          "value": "$__all"
         },
         "sort": 1,
         "hide": 0
