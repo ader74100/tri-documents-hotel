@@ -49,7 +49,7 @@ class SecuriteTest {
         mvc.perform(get("/factures")).andExpect(redirectedUrl("/installation"));
         mvc.perform(get("/installation")).andExpect(status().isOk()).andExpect(content().string(containsString("Créer le compte")));
         mvc.perform(post("/installation").param("identifiant", "redah").param("motDePasse", "Melezes-2026!")
-                .param("confirmation", "Melezes-2026!")).andExpect(status().isForbidden());   // sans jeton CSRF
+                .param("confirmation", "Melezes-2026!")).andExpect(redirectedUrl("/connexion?expiree"));   // sans jeton CSRF
         mvc.perform(post("/installation").with(csrf()).param("identifiant", "redah").param("motDePasse", "court")
                 .param("confirmation", "court")).andExpect(content().string(containsString("au moins 10 caractères")));
         creerCompte();
@@ -74,7 +74,7 @@ class SecuriteTest {
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(content().string(containsString("Déconnexion")));
         // formulaire sans jeton CSRF : refusé, même connecté
-        mvc.perform(post("/documents/marquer-lus").with(user("redah"))).andExpect(status().isForbidden());
+        mvc.perform(post("/documents/marquer-lus").with(user("redah"))).andExpect(redirectedUrl("/connexion?expiree"));
     }
 
     @Test

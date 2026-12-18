@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class LectureOffres {
 
-    public record Resultat(long documentId, String fichier, String statut, List<String> motifs, LectureOffre lecture) {}
+    public record Resultat(long documentId, String fichier, String statut, List<String> motifs, LectureOffre lecture) implements java.io.Serializable {}
 
     private final DocumentRepository documents;
     private final LecteurOffre lecteur;

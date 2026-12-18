@@ -7,7 +7,7 @@ import java.util.Optional;
  * Contenu utile d'un QR-facture suisse (Swiss Payments Code, SPC 0200), une donnée par ligne :
  * ligne 4 = IBAN, ligne 19 = montant (vide si non imprimé), ligne 29 = référence.
  */
-public record QrFacture(String iban, BigDecimal montant, String reference) {
+public record QrFacture(String iban, BigDecimal montant, String reference) implements java.io.Serializable {
 
     public static Optional<QrFacture> depuisTexte(String texte) {
         String[] l = texte.replace("\r\n", "\n").replace('\r', '\n').split("\n", -1);

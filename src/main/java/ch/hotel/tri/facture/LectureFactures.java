@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 public class LectureFactures {
 
     /** Résultat pour un document : statut et motifs après contrôle. */
-    public record Resultat(long documentId, String fichier, String statut, List<String> motifs, LectureFacture lecture) {}
+    public record Resultat(long documentId, String fichier, String statut, List<String> motifs, LectureFacture lecture) implements java.io.Serializable {}
 
     private final DocumentRepository documents;
     private final LecteurFacture lecteur;

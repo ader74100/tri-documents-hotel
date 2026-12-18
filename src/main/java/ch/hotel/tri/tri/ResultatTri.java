@@ -9,7 +9,7 @@ package ch.hotel.tri.tri;
  * @param rangeDans   chemin relatif au dossier documents (ex. factures/01-facture.pdf)
  */
 public record ResultatTri(String fichier, String categorie, String choixModele, Double confiance,
-                          String raison, String motif, String rangeDans, Provenance provenance) {
+                          String raison, String motif, String rangeDans, Provenance provenance) implements java.io.Serializable {
 
     public ResultatTri(String fichier, String categorie, String choixModele, Double confiance,
                        String raison, String motif, String rangeDans) {

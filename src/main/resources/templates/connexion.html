@@ -8,6 +8,7 @@
     <h1>Connexion</h1>
     <p class="message" th:if="${message}" th:text="${message}"></p>
     <p class="message" th:if="${param.deconnecte}">Vous êtes déconnecté.</p>
+    <p class="message" th:if="${param.expiree}">Votre session a expiré ou la page était trop ancienne : reconnectez-vous, puis refaites l'action.</p>
     <p class="erreur" th:if="${param.erreur}">Identifiant ou mot de passe incorrect.</p>
     <form method="post" th:action="@{/connexion}" class="formulaire">
       <label>Identifiant <input type="text" name="username" autocomplete="username" required autofocus></label>

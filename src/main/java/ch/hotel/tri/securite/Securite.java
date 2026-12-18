@@ -72,6 +72,15 @@ public class Securite {
                 .formLogin(f -> f.loginPage("/connexion").defaultSuccessUrl("/", true).failureUrl("/connexion?erreur").permitAll())
                 .logout(l -> l.logoutUrl("/deconnexion").logoutSuccessUrl("/connexion?deconnecte").permitAll())
                 .addFilterBefore(new FiltreInstallation(utilisateurs), UsernamePasswordAuthenticationFilter.class)
+                // jeton de sécurité d'un formulaire périmé (session expirée) : retour à la connexion avec un message,
+                // au lieu d'une page d'erreur 403
+                .exceptionHandling(e -> e.accessDeniedHandler((req, rep, ex) -> {
+                    if (ex instanceof org.springframework.security.web.csrf.CsrfException) {
+                        rep.sendRedirect(req.getContextPath() + "/connexion?expiree");
+                    } else {
+                        rep.sendError(403);
+                    }
+                }))
                 .headers(h -> h
                         .frameOptions(f -> f.deny())
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.SAME_ORIGIN))
