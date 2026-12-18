@@ -21,8 +21,10 @@ kubectl create secret generic bf-ia-secrets -n bf-ia --from-env-file=.env --dry-
 
 Write-Host "4/4 Application des fichiers Kubernetes"
 kubectl apply -k .
+# anciens services publiés sur toutes les interfaces : remplacés par le tunnel local (k8s/acces-local.ps1)
+kubectl delete service app-navigateur n8n-navigateur -n bf-ia --ignore-not-found
 # nouvelle image avec le même nom : on redémarre l'application sans coupure
 kubectl rollout restart deployment/app -n bf-ia
 kubectl rollout status deployment/app -n bf-ia --timeout=300s
 kubectl get pods,svc -n bf-ia
-Write-Host "Site : http://localhost:8002   n8n : http://localhost:5680"
+Write-Host "Accès depuis ce PC seulement : lancer k8s\acces-local.ps1, puis http://localhost:8002 (site) et http://localhost:5680 (n8n)"

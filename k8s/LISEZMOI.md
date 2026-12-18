@@ -8,7 +8,15 @@ La version Kubernetes tourne à côté de la version Docker, sur d'autres ports,
 | n8n | http://localhost:5679 | http://localhost:5680 |
 | MySQL, mail | ports 3307, 3025, 3143 | dans le cluster seulement |
 
-Tout est dans l'espace de noms `bf-ia`.
+Tout est dans l'espace de noms `bf-ia`. Les ports 8002 et 5680 sont ouverts sur ce PC seulement
+(127.0.0.1), par deux tunnels kubectl : rien n'est joignable depuis le réseau local.
+
+## Accès au site et à n8n (après chaque redémarrage du PC)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1            # ouvrir
+powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1 -Arreter   # fermer
+```
 
 ## Déployer ou mettre à jour
 
