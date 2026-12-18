@@ -25,6 +25,8 @@
         <li><strong>Contrôler</strong> : onglet « À vérifier ». La colonne Remarques donne la raison exacte de chaque alerte.</li>
         <li><strong>Valider</strong> : sur la fiche, « Marquer comme vérifié » (avec un commentaire si besoin), ou « Tout marquer comme vérifié ».</li>
       </ol>
+      <p class="note">Après un redémarrage du PC, rouvrez d'abord l'accès au site (dans le dossier du projet) :
+        <code>powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1</code>, puis http://localhost:8002.</p>
     </section>
 
     <section class="carte">
@@ -67,6 +69,8 @@
           </ul>
         </div>
       </div>
+      <p>Avant chaque lecture, Claude reçoit aussi <strong>vos règles</strong> et <strong>la mémoire</strong> : jusqu'à 3 documents
+        déjà validés du même fournisseur (voir Administration &gt; Règles et mémoire). Le journal de la fiche indique ce qui a servi.</p>
       <p class="note">Le bouton « Relire » d'une fiche refait la lecture et les contrôles (et annule une vérification faite à la main).</p>
     </section>
 
@@ -87,6 +91,7 @@
       <ul>
         <li><strong>Marquer comme vérifié</strong> : le statut repasse à ok, mais les motifs restent visibles sur la fiche, avec la date et votre commentaire.</li>
         <li><strong>Non ouverts</strong> : les pastilles dorées des onglets comptent les documents jamais ouverts. Ouvrir la fiche, ou « Tout marquer comme lu », les fait disparaître.</li>
+        <li><strong>Heure de traitement</strong> : les listes montrent, sous la provenance, la date et l'heure du dernier traitement ; la fiche donne aussi l'heure d'arrivée.</li>
         <li><strong>Journal</strong> : chaque fiche montre l'historique du document (reçu, trié, lu, vérifié…) et qui l'a fait (Claude ou vous).</li>
         <li><strong>Rien n'est effacé</strong> : un PDF retiré du dossier reste consultable dans Documents &gt; Historique.</li>
       </ul>
@@ -98,7 +103,8 @@
       <ul>
         <li><strong>Traiter N documents en attente</strong> : relève la boîte mail et traite seulement les N premiers PDF qui attendent. Aucun document n'est généré.</li>
         <li><strong>Générer puis traiter</strong> : crée d'abord des documents de test, puis traite tout.</li>
-        <li>Suivi dans n8n, onglet Executions. n8n appelle le site avec un jeton secret ; sans ce jeton, l'accès est refusé.</li>
+        <li><strong>Suivi en direct</strong> (Automatisation) : le nom du fichier en cours de traitement, l'étape et la durée, puis les derniers traitements avec leur résultat. La page se met à jour toute seule.</li>
+        <li>Dans n8n, onglet Executions : chaque exécution « Traiter un PDF » garde le nom de son fichier. n8n appelle le site avec un jeton secret ; sans ce jeton, l'accès est refusé.</li>
       </ul>
     </section>
 
@@ -109,7 +115,10 @@
         <li><strong>Tableaux de bord &gt; Dashboard documents</strong> : volumes, montants et statuts dans le temps (Grafana).</li>
         <li><strong>Tableaux de bord &gt; Dashboard technique</strong> : santé de la base, des conteneurs et du site.</li>
         <li><strong>Administration &gt; Base de données</strong> : contenu des tables, en lecture seule.</li>
+        <li><strong>Administration &gt; Règles et mémoire</strong> : vos règles pour Claude (ajouter, retirer, remettre ; rien n'est effacé) et la liste des fournisseurs que l'application a retenus.</li>
+        <li><strong>Administration &gt; Sauvegardes</strong> : sauvegarde de la base (.sql) ou du site complet (.zip).</li>
         <li><strong>Administration &gt; Paramètres</strong> : modèle Claude, seuil du tri, changement de mot de passe.</li>
+        <li><strong>Technique</strong> : les technologies utilisées, et ce qui tourne dans Kubernetes.</li>
       </ul>
     </section>
 
@@ -118,7 +127,8 @@
       <ul>
         <li>Chaque <strong>tri</strong> et chaque <strong>lecture</strong> coûtent un appel à Claude. Le QR-facture, les contrôles, la vérification et les tableaux de bord ne coûtent rien.</li>
         <li>Le site demande une connexion. La session se ferme après 8 heures ; « Déconnexion » est en haut à droite.</li>
-        <li>Le site, n8n, Grafana et la boîte mail ne sont accessibles que depuis ce PC.</li>
+        <li>Le site, n8n, Grafana et la boîte mail ne sont accessibles que depuis ce PC (tunnels sur 127.0.0.1).</li>
+        <li>Kubernetes relance tout seul un service qui ne répond plus ; les données (base, documents, n8n) sont gardées sur des volumes.</li>
       </ul>
     </section>
   </main>

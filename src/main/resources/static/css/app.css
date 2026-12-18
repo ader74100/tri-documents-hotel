@@ -304,3 +304,5 @@ td.horodatage, .horodatage { white-space: nowrap; color: var(--doux); font-varia
   margin-left: 8px; vertical-align: middle; animation: direct 1.6s ease-in-out infinite; }
 @keyframes direct { 50% { opacity: .25; } }
 table.liste td.resultat { color: var(--texte); font-size: .85rem; }
+.bloc.socle { margin-top: 1rem; background: var(--sapin-900, #1d3328); border-color: transparent; } .bloc.socle strong { color: #fff; } .bloc.socle small, .bloc.socle code { color: rgba(255,255,255,.8); }
+.bloc.socle code { background: rgba(255,255,255,.12); color: #fff; }
