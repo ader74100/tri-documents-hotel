@@ -18,6 +18,17 @@ public class Formats {
         return d == null ? "–" : d.format(DATE);
     }
 
+    private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter HORODATAGE_SECONDES = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
+
+    public String heure(LocalDateTime d) {
+        return d == null ? "–" : d.format(HEURE);
+    }
+
+    public String horodatageSecondes(LocalDateTime d) {
+        return d == null ? "–" : d.format(HORODATAGE_SECONDES);
+    }
+
     public String horodatage(LocalDateTime d) {
         return d == null ? "–" : d.format(HORODATAGE);
     }

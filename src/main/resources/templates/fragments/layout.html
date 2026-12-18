@@ -57,6 +57,7 @@
     <a th:href="${grafana + '/d/hotel-documents'}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Ouvrir Grafana</span></a>
     <div class="cote-groupe">Automatisation</div>
     <a th:href="@{/automatisation/n8n}" th:classappend="${page == 'n8n'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM9 6h5a4 4 0 0 1 4 4v5"/></svg><span>n8n</span></a>
+    <a th:href="@{/suivi}" th:classappend="${page == 'suivi'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Suivi en direct</span></a>
     <div class="cote-groupe">Technique</div>
     <a th:href="@{/technique}" th:classappend="${page == 'technique'} ? 'actif'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg><span>Technique</span></a>
     <div class="cote-groupe">Administration</div>

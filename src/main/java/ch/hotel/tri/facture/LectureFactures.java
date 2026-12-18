@@ -24,10 +24,13 @@ public class LectureFactures {
 
     private final DocumentRepository documents;
     private final LecteurFacture lecteur;
+    private final ch.hotel.tri.suivi.Suivi suivi;
     private final Classeur classeur;
     private final ObjectMapper json = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 
-    public LectureFactures(DocumentRepository documents, LecteurFacture lecteur, Classeur classeur) {
+    public LectureFactures(DocumentRepository documents, LecteurFacture lecteur, Classeur classeur,
+                           ch.hotel.tri.suivi.Suivi suivi) {
+        this.suivi = suivi;
         this.documents = documents;
         this.lecteur = lecteur;
         this.classeur = classeur;
@@ -48,6 +51,11 @@ public class LectureFactures {
     }
 
     private Resultat lire(Document d) throws IOException {
+        return suivi.suivre(d.nom(), "lecture de la facture (QR + Claude)", () -> lireSansSuivi(d),
+                r -> r.statut() + (r.motifs().isEmpty() ? "" : " : " + String.join(" ; ", r.motifs())));
+    }
+
+    private Resultat lireSansSuivi(Document d) throws IOException {
         Path pdf = classeur.racine().resolve(d.fichier()).normalize();
         LectureFacture l;
         if (!pdf.startsWith(classeur.racine()) || !Files.isRegularFile(pdf)) {

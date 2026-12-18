@@ -297,3 +297,10 @@ input[type=password] { font: inherit; font-size: .9rem; padding: .5rem .7rem; bo
 tr.retiree td { color: var(--doux); }
 @media (max-width: 900px) { .formulaire-regle { grid-template-columns: 1fr; } }
 td.horodatage, .horodatage { white-space: nowrap; color: var(--doux); font-variant-numeric: tabular-nums; }
+
+/* Suivi en direct */
+.cache { display: none !important; }
+.pastille-direct { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2f9e5b;
+  margin-left: 8px; vertical-align: middle; animation: direct 1.6s ease-in-out infinite; }
+@keyframes direct { 50% { opacity: .25; } }
+table.liste td.resultat { color: var(--texte); font-size: .85rem; }

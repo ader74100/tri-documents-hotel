@@ -24,10 +24,13 @@ public class LectureOffres {
 
     private final DocumentRepository documents;
     private final LecteurOffre lecteur;
+    private final ch.hotel.tri.suivi.Suivi suivi;
     private final Classeur classeur;
     private final ObjectMapper json = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 
-    public LectureOffres(DocumentRepository documents, LecteurOffre lecteur, Classeur classeur) {
+    public LectureOffres(DocumentRepository documents, LecteurOffre lecteur, Classeur classeur,
+                           ch.hotel.tri.suivi.Suivi suivi) {
+        this.suivi = suivi;
         this.documents = documents;
         this.lecteur = lecteur;
         this.classeur = classeur;
@@ -47,6 +50,11 @@ public class LectureOffres {
     }
 
     private Resultat lire(Document d) throws IOException {
+        return suivi.suivre(d.nom(), "lecture de l'offre (Claude)", () -> lireSansSuivi(d),
+                r -> r.statut() + (r.motifs().isEmpty() ? "" : " : " + String.join(" ; ", r.motifs())));
+    }
+
+    private Resultat lireSansSuivi(Document d) throws IOException {
         Path pdf = classeur.racine().resolve(d.fichier()).normalize();
         LectureOffre l = !pdf.startsWith(classeur.racine()) || !Files.isRegularFile(pdf)
                 ? new LectureOffre(null, List.of("PDF introuvable dans le dossier : " + d.fichier()))

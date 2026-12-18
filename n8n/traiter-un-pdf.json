@@ -23,6 +23,26 @@
     },
     {
       "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "fichier",
+              "value": "={{ $json.fichiers }}"
+            }
+          ]
+        }
+      },
+      "name": "Fichier traité",
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        240,
+        100
+      ],
+      "id": "9a1c2b3d-4e5f-5a6b-8c7d-0e1f2a3b4c5d"
+    },
+    {
+      "parameters": {
         "method": "POST",
         "url": "http://app:8000/api/trier",
         "options": {
@@ -44,7 +64,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        240,
+        480,
         100
       ],
       "id": "87f51a7a-e420-5380-a7d9-e9bde44bd32e",
@@ -65,7 +85,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3,
       "position": [
-        480,
+        720,
         100
       ],
       "id": "41b71ce2-0e35-5884-bb56-df54ad38ad83"
@@ -84,7 +104,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        740,
+        980,
         -80
       ],
       "id": "789f96e3-9f1e-5632-8570-b4ade1e4595e",
@@ -105,7 +125,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3,
       "position": [
-        1000,
+        1240,
         -80
       ],
       "id": "e9ff0181-5e70-50ee-9d08-195db247e0d7"
@@ -116,7 +136,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1260,
+        1500,
         -160
       ],
       "id": "f16da195-892b-5157-b395-d3ff670dca2c"
@@ -127,7 +147,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1260,
+        1500,
         0
       ],
       "id": "11b2e638-160d-5304-ab8b-329c985e70ea"
@@ -146,7 +166,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        740,
+        980,
         160
       ],
       "id": "a02a4b0e-e818-569c-accc-a90fb2eeef6a",
@@ -167,7 +187,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3,
       "position": [
-        1000,
+        1240,
         160
       ],
       "id": "db958ee5-de77-5322-b690-d7067fcc9765"
@@ -178,7 +198,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1260,
+        1500,
         100
       ],
       "id": "fc8d9d2e-7889-532d-bb88-bb1eab0bf23b"
@@ -189,7 +209,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1260,
+        1500,
         220
       ],
       "id": "08fadbd1-7533-5768-9ded-118af876f35d"
@@ -200,7 +220,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        740,
+        980,
         320
       ],
       "id": "fd6bd1e9-bdab-5884-8696-0f8cd85337bd"
@@ -211,7 +231,7 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        740,
+        980,
         440
       ],
       "id": "b79b7042-53c2-5376-aa7e-3609441d75aa"
@@ -320,6 +340,17 @@
       ]
     },
     "Un PDF reçu": {
+      "main": [
+        [
+          {
+            "node": "Fichier traité",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fichier traité": {
       "main": [
         [
           {

@@ -33,8 +33,11 @@ public class BoiteDeReception {
     private final Messagerie messagerie;
     private final JdbcClient jdbc;
 
+    private final ch.hotel.tri.suivi.Suivi suivi;
+
     public BoiteDeReception(Classeur classeur, Trieur trieur, DocumentRepository documents,
-                            Messagerie messagerie, JdbcClient jdbc) {
+                            Messagerie messagerie, JdbcClient jdbc, ch.hotel.tri.suivi.Suivi suivi) {
+        this.suivi = suivi;
         this.classeur = classeur;
         this.trieur = trieur;
         this.documents = documents;
@@ -112,6 +115,13 @@ public class BoiteDeReception {
     public record Trie(long documentId, ResultatTri tri) {}
 
     private ResultatTri trier(Path pdf) throws IOException {
+        return suivi.suivre(pdf.getFileName().toString(), "tri par Claude", () -> trierSansSuivi(pdf),
+                r -> r.categorie() + (r.confiance() == null ? "" : " (" + Math.round(r.confiance() * 100) + " %)")
+                        + (r.rangeDans() == null || !r.rangeDans().contains("/") ? ""
+                        : " → dossier " + r.rangeDans().substring(0, r.rangeDans().lastIndexOf('/'))));
+    }
+
+    private ResultatTri trierSansSuivi(Path pdf) throws IOException {
         ResultatTri r = trieur.trier(pdf.getFileName().toString(), Files.readAllBytes(pdf));
         r = classeur.ranger(r, pdf);
         Provenance p = r.provenance();
