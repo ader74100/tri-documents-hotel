@@ -74,6 +74,7 @@ public class ReceptionController {
         Releve releve = boite.relever();
         var resultats = boite.trierTout();
         r.addFlashAttribute("resultats", resultats);
+        r.addFlashAttribute("trieLe", java.time.LocalDateTime.now());
         r.addFlashAttribute("message", texte(releve) + " "
                 + (resultats.isEmpty() ? "Aucun PDF en attente." : resultats.size() + " PDF trié(s) et rangé(s)."));
         return "redirect:/boite-de-reception";

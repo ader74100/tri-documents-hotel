@@ -55,12 +55,13 @@
     <h2>À vérifier</h2>
     <p class="vide" th:if="${#lists.isEmpty(aVerifier)}">Rien à vérifier : tous les contrôles sont bons.</p>
     <table th:unless="${#lists.isEmpty(aVerifier)}">
-      <thead><tr><th>Type</th><th>Fournisseur</th><th>Document</th><th>Pourquoi</th></tr></thead>
+      <thead><tr><th>Type</th><th>Fournisseur</th><th>Document</th><th>Traité le</th><th>Pourquoi</th></tr></thead>
       <tbody>
       <tr th:each="d : ${aVerifier}" class="cliquable" th:data-href="@{/documents/{id}(id=${d.id})}">
         <td><span class="badge" th:classappend="${d.type == 'facture'} ? 'facture' : (${d.type == 'offre'} ? 'offre' : 'manuel')" th:text="${d.type}"></span></td>
         <td th:text="${d.fournisseur} ?: '–'"></td>
         <td><a th:href="@{/documents/{id}(id=${d.id})}" th:text="${d.nom()}"></a></td>
+        <td class="horodatage" th:text="${@formats.horodatage(d.misAJourLe)}"></td>
         <td th:text="${#strings.listJoin(d.motifs, ' ; ')}"></td>
       </tr>
       </tbody>

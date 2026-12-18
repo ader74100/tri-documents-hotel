@@ -56,7 +56,7 @@
     </section>
 
     <section th:if="${resultats}">
-      <h2>Résultat du tri</h2>
+      <h2>Résultat du tri <small class="horodatage" th:if="${trieLe}" th:text="|du ${@formats.horodatage(trieLe)}|"></small></h2>
       <p th:if="${!#maps.isEmpty(attendus)}" class="note">« Type réel » : connu pour les documents générés ; ✓ si Claude a trouvé juste.</p>
       <table>
         <thead><tr><th>Fichier</th><th>Provenance</th><th>Type réel</th><th>Catégorie</th><th>Confiance</th><th>Raison</th><th>Rangé dans</th></tr></thead>

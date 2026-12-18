@@ -296,3 +296,4 @@ input[type=password] { font: inherit; font-size: .9rem; padding: .5rem .7rem; bo
 .formulaire-regle textarea { width: 100%; resize: vertical; font: inherit; }
 tr.retiree td { color: var(--doux); }
 @media (max-width: 900px) { .formulaire-regle { grid-template-columns: 1fr; } }
+td.horodatage, .horodatage { white-space: nowrap; color: var(--doux); font-variant-numeric: tabular-nums; }

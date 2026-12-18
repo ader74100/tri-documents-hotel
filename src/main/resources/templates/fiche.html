@@ -68,8 +68,8 @@
         <th:block th:if="${d.type != 'facture' and d.type != 'offre'}">
           <dt>Reçu le</dt><dd th:text="${@formats.date(d.dateReception)}"></dd>
         </th:block>
-        <dt>Traité le</dt><dd th:text="${@formats.horodatage(d.creeLe)}"></dd>
-        <dt>Mis à jour le</dt><dd th:text="${@formats.horodatage(d.misAJourLe)}"></dd>
+        <dt>Arrivé le</dt><dd th:text="${@formats.horodatage(d.creeLe)}"></dd>
+        <dt>Dernier traitement le</dt><dd th:text="${@formats.horodatage(d.misAJourLe)}"></dd>
       </dl>
     </section>
 
