@@ -22,13 +22,16 @@ public class PagesController {
     private final boolean cleClaude;
 
     private final ch.hotel.tri.agents.AgentVerification agentVerification;
+    private final ch.hotel.tri.agents.AgentCourriel agentCourriel;
 
     public PagesController(DocumentRepository documents, ch.hotel.tri.tri.Classeur classeur,
                            @Value("${tri.claude.modele}") String modele,
                            @Value("${tri.seuil-confiance}") double seuil,
                            @Value("${ANTHROPIC_API_KEY:}") String cle,
-                           ch.hotel.tri.agents.AgentVerification agentVerification) {
+                           ch.hotel.tri.agents.AgentVerification agentVerification,
+                           ch.hotel.tri.agents.AgentCourriel agentCourriel) {
         this.agentVerification = agentVerification;
+        this.agentCourriel = agentCourriel;
         this.documents = documents;
         this.classeur = classeur;
         this.modele = modele;
@@ -101,6 +104,7 @@ public class PagesController {
         m.addAttribute("journal", documents.journal(id));
         m.addAttribute("propositions", agentVerification.propositions(id));
         m.addAttribute("agentDisponible", agentVerification.disponible());
+        m.addAttribute("brouillons", agentCourriel.brouillons(id));
         return "fiche";
     }
 

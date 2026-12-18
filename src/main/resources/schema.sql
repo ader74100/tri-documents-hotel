@@ -122,6 +122,10 @@ CREATE TABLE IF NOT EXISTS propositions_agent (
     decide_le DATETIME,
     jetons_entree BIGINT,
     jetons_sortie BIGINT,
+    destinataire VARCHAR(255),
+    objet VARCHAR(500),
+    corps VARCHAR(8000),
+    envoye_le DATETIME,
     PRIMARY KEY (id),
     FOREIGN KEY (document_id) REFERENCES documents (id) ON DELETE CASCADE
 );

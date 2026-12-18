@@ -13,9 +13,47 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AgentsController {
 
     private final AgentVerification verification;
+    private final ch.hotel.tri.agents.AgentCourriel courriel;
 
-    public AgentsController(AgentVerification verification) {
+    public AgentsController(AgentVerification verification, ch.hotel.tri.agents.AgentCourriel courriel) {
         this.verification = verification;
+        this.courriel = courriel;
+    }
+
+    @PostMapping("/documents/{id}/agent-courriel")
+    public String rediger(@PathVariable long id, RedirectAttributes r) {
+        try {
+            courriel.rediger(id);
+            r.addFlashAttribute("message", "Brouillon d'e-mail prêt : relisez-le, modifiez-le si besoin, puis envoyez-le.");
+        } catch (ClaudeException | IllegalStateException | IllegalArgumentException e) {
+            r.addFlashAttribute("erreur", "Agent courriel : " + e.getMessage());
+        }
+        return "redirect:/documents/" + id + "#courriel";
+    }
+
+    @PostMapping("/brouillons/{id}/envoyer")
+    public String envoyer(@PathVariable long id, @RequestParam long document, @RequestParam String destinataire,
+                          @RequestParam String objet, @RequestParam String corps, RedirectAttributes r) {
+        try {
+            courriel.envoyer(id, destinataire, objet, corps);
+            r.addFlashAttribute("message", "E-mail envoyé à " + destinataire.strip() + ".");
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            r.addFlashAttribute("erreur", e.getMessage());
+        } catch (jakarta.mail.MessagingException e) {
+            r.addFlashAttribute("erreur", "Envoi impossible : " + e.getMessage());
+        }
+        return "redirect:/documents/" + document + "#courriel";
+    }
+
+    @PostMapping("/brouillons/{id}/abandonner")
+    public String abandonner(@PathVariable long id, @RequestParam long document, RedirectAttributes r) {
+        try {
+            courriel.abandonner(id);
+            r.addFlashAttribute("message", "Brouillon abandonné.");
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            r.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/documents/" + document + "#courriel";
     }
 
     @PostMapping("/documents/{id}/agent-verification")
