@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
 public class Sauvegardes {
 
     /** Tables sauvegardées, dans l'ordre de restauration. */
-    static final List<String> TABLES = List.of("documents", "lignes_offre", "journal", "courriels", "utilisateurs", "regles");
+    static final List<String> TABLES = List.of("documents", "lignes_offre", "journal", "courriels", "utilisateurs", "regles", "propositions_agent");
     static final Pattern NOM = Pattern.compile("(base|site)-\\d{8}-\\d{6}\\.(sql|zip)");
     private static final DateTimeFormatter HORODATAGE = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 

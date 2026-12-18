@@ -334,3 +334,10 @@ td.rouge { color: var(--rouge); font-weight: 600; white-space: nowrap; }
 .cote-verrouiller button { width: 100%; justify-content: center; background: var(--carte); color: var(--sapin-800); border-color: var(--bord-fort); box-shadow: none; }
 .cote-verrouiller button:hover { background: var(--sapin-50); color: var(--sapin-900); }
 .deverrouillage { max-width: 480px; }
+
+/* Agent « À vérifier » */
+.agent .proposition { border-top: 1px solid var(--bord); padding-top: .9rem; margin-top: .9rem; }
+.agent .proposition-tete { display: flex; gap: .6rem; align-items: center; color: var(--doux); font-size: .9rem; }
+.agent .boutons { display: flex; gap: .6rem; margin-top: .8rem; }
+.agent details { margin-top: .6rem; font-size: .88rem; color: var(--doux); }
+.etapes-agent { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; }

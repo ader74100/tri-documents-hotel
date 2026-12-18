@@ -13,6 +13,30 @@ public class FauxClaude implements Claude {
     public static volatile String forcer;   // réponse imposée (null = réponse selon le texte)
     public static volatile boolean refuser;
 
+    /** Réponse finale imposée à l'agent (paramètres de l'outil final). */
+    public static volatile String reponseAgent;
+
+    @Override
+    public ch.hotel.tri.claude.ResultatAgent agent(String consigne, byte[] pdf, java.util.List<ch.hotel.tri.claude.OutilAgent> outils,
+                                                  ch.hotel.tri.claude.OutilAgent fin, String effort, int toursMax) {
+        if (refuser) {
+            throw new ClaudeException("Claude a refusé de traiter ce document");
+        }
+        // comme un agent : consulte la fiche du document cité dans la consigne, puis conclut
+        var m = java.util.regex.Pattern.compile("document n° (\\d+)").matcher(consigne);
+        java.util.List<String> etapes = new java.util.ArrayList<>();
+        if (m.find()) {
+            for (var o : outils) {
+                if (o.nom().equals("lire_document")) {
+                    o.executer().apply(java.util.Map.of("id", Integer.parseInt(m.group(1))));
+                    etapes.add("lire_document {\"id\":" + m.group(1) + "}");
+                }
+            }
+        }
+        etapes.add("réponse finale");
+        return new ch.hotel.tri.claude.ResultatAgent(reponseAgent, etapes, 1000, 200);
+    }
+
     @Override
     public String json(String consigne, byte[] pdf, Map<String, Object> schema, String effort, long maxTokens) {
         if (refuser) {
