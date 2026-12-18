@@ -37,11 +37,14 @@ spec:
           readinessProbe:
             exec: {command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u root -p\"$MYSQL_ROOT_PASSWORD\" --silent"]}
             periodSeconds: 5
+            timeoutSeconds: 5
             failureThreshold: 30
           livenessProbe:
             exec: {command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u root -p\"$MYSQL_ROOT_PASSWORD\" --silent"]}
             initialDelaySeconds: 60
             periodSeconds: 20
+            timeoutSeconds: 5           # PC chargé (construction de l'image) : ping plus lent
+            failureThreshold: 6
           resources:
             requests: {memory: 512Mi, cpu: 200m}
             limits: {memory: 1Gi}

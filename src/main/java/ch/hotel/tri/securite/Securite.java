@@ -52,8 +52,21 @@ public class Securite {
         http.securityMatcher("/api/**")
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(new FiltreJeton(jeton), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new FiltreJeton(jeton, "ROLE_API"), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(a -> a.anyRequest().hasRole("API"))
+                .exceptionHandling(e -> e.authenticationEntryPoint((req, rep, ex) -> rep.sendError(401, "jeton manquant ou invalide")));
+        return http.build();
+    }
+
+    /** Serveur MCP (lecture seule) : même principe que l'API, avec son propre jeton MCP_JETON. */
+    @Bean
+    @Order(0)
+    SecurityFilterChain mcp(HttpSecurity http, @Value("${tri.mcp.jeton:}") String jeton) throws Exception {
+        http.securityMatcher("/mcp", "/mcp/**")
+                .csrf(c -> c.disable())
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(new FiltreJeton(jeton, "ROLE_MCP"), UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(a -> a.anyRequest().hasRole("MCP"))
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, rep, ex) -> rep.sendError(401, "jeton manquant ou invalide")));
         return http.build();
     }
@@ -106,8 +119,10 @@ public class Securite {
     /** API : accepte la requête si l'en-tête X-Api-Jeton correspond (comparaison à temps constant). */
     static final class FiltreJeton extends OncePerRequestFilter {
         private final byte[] attendu;
+        private final String role;
 
-        FiltreJeton(String jeton) {
+        FiltreJeton(String jeton, String role) {
+            this.role = role;
             this.attendu = jeton == null || jeton.isBlank() ? null : jeton.strip().getBytes(StandardCharsets.UTF_8);
         }
 
@@ -118,7 +133,7 @@ public class Securite {
             if (attendu != null && recu != null
                     && MessageDigest.isEqual(attendu, recu.strip().getBytes(StandardCharsets.UTF_8))) {
                 SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                        "n8n", null, List.of(new SimpleGrantedAuthority("ROLE_API"))));
+                        role.equals("ROLE_API") ? "n8n" : "claude-desktop", null, List.of(new SimpleGrantedAuthority(role))));
             }
             chaine.doFilter(req, rep);
         }

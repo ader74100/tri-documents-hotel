@@ -1,0 +1,151 @@
+{
+  "id": "AssistantBfIa01",
+  "name": "Assistant BF IA (agent)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Question",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6f1d2c55-0b1e-4c0a-9d3e-bf1a0c4e5a01",
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "options": {
+          "systemMessage": "Tu es l'assistant de BF IA Les Creas, l'application qui trie et lit les documents (factures, offres, courrier) de l'hôtel.\nRéponds toujours en français, simplement, avec des montants en CHF et des dates JJ.MM.AAAA.\nPour répondre, utilise les outils de l'application (recherche de documents, détail d'un document, documents à vérifier, totaux par fournisseur, statistiques, règles). Ils sont en lecture seule : tu ne peux rien modifier, rien envoyer et ne lancer aucun traitement. Si on te le demande, explique qu'il faut le faire sur le site (fiche du document).\nN'invente jamais un chiffre : s'il ne vient pas d'un outil, dis que tu ne sais pas. Cite le numéro du document (n° X) quand tu parles d'un document.",
+          "maxIterations": 10
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        120,
+        240
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-opus-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 4096
+        }
+      },
+      "credentials": {
+        "anthropicApi": {
+          "id": "ClaudeApi01",
+          "name": "Claude (clé de l'application)"
+        }
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Mémoire de la conversation",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        240
+      ],
+      "parameters": {
+        "contextWindowLength": 10
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Outils de l'application (MCP)",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        240
+      ],
+      "parameters": {
+        "endpointUrl": "http://app:8000/mcp",
+        "serverTransport": "httpStreamable",
+        "authentication": "headerAuth",
+        "include": "all",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonMcp01",
+          "name": "Jeton MCP application"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Question": {
+      "main": [
+        [
+          {
+            "node": "Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mémoire de la conversation": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outils de l'application (MCP)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}

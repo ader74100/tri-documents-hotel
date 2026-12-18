@@ -21,6 +21,14 @@ public class Migration implements ApplicationRunner {
             {"verifie_commentaire", "VARCHAR(1000)"},
     };
 
+    /** Colonnes ajoutées à propositions_agent pour l'agent courriel. */
+    static final String[][] COLONNES_PROPOSITIONS = {
+            {"destinataire", "VARCHAR(255)"},
+            {"objet", "VARCHAR(500)"},
+            {"corps", "VARCHAR(8000)"},
+            {"envoye_le", "DATETIME"},
+    };
+
     private final JdbcClient jdbc;
 
     public Migration(JdbcClient jdbc) {
@@ -42,6 +50,11 @@ public class Migration implements ApplicationRunner {
         for (String[] c : COLONNES_DOCUMENTS) {
             if (!colonneExiste("documents", c[0])) {
                 jdbc.sql("ALTER TABLE documents ADD COLUMN " + c[0] + " " + c[1]).update();
+            }
+        }
+        for (String[] c : COLONNES_PROPOSITIONS) {
+            if (!colonneExiste("propositions_agent", c[0])) {
+                jdbc.sql("ALTER TABLE propositions_agent ADD COLUMN " + c[0] + " " + c[1]).update();
             }
         }
     }

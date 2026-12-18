@@ -106,3 +106,26 @@ CREATE TABLE IF NOT EXISTS SPRING_SESSION_ATTRIBUTES (
     CONSTRAINT SPRING_SESSION_ATTRIBUTES_PK PRIMARY KEY (SESSION_PRIMARY_ID, ATTRIBUTE_NAME),
     CONSTRAINT SPRING_SESSION_ATTRIBUTES_FK FOREIGN KEY (SESSION_PRIMARY_ID) REFERENCES SPRING_SESSION(PRIMARY_ID) ON DELETE CASCADE
 );
+
+-- Propositions des agents (« À vérifier », courriel) : jamais appliquées sans validation de l'utilisateur.
+CREATE TABLE IF NOT EXISTS propositions_agent (
+    id INTEGER NOT NULL AUTO_INCREMENT,
+    document_id INTEGER NOT NULL,
+    agent VARCHAR(30) NOT NULL,
+    cree_le DATETIME NOT NULL,
+    diagnostic VARCHAR(2000),
+    corrections JSON,
+    action_conseillee VARCHAR(40),
+    confiance DOUBLE,
+    etapes JSON,
+    statut VARCHAR(20) NOT NULL,
+    decide_le DATETIME,
+    jetons_entree BIGINT,
+    jetons_sortie BIGINT,
+    destinataire VARCHAR(255),
+    objet VARCHAR(500),
+    corps VARCHAR(8000),
+    envoye_le DATETIME,
+    PRIMARY KEY (id),
+    FOREIGN KEY (document_id) REFERENCES documents (id) ON DELETE CASCADE
+);

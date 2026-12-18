@@ -53,3 +53,23 @@ Ne jamais supprimer l'espace de noms ni les PVC : ce sont les données.
 Prometheus, mysqld-exporter, blackbox-exporter et Grafana tournent aussi dans `bf-ia`. Les mesures CPU,
 mémoire et réseau des conteneurs viennent de cAdvisor intégré au nœud Kubernetes (lu par l'API, en lecture seule),
 avec les mêmes étiquettes que dans Docker : le tableau de bord « Technique » est le même.
+
+## Serveur MCP pour Claude Desktop (lecture seule)
+
+L'application expose `http://localhost:8002/mcp` (protocole MCP, protégé par le jeton `MCP_JETON` de `.env`).
+Outils : rechercher_documents, lire_document, documents_a_verifier, totaux_par_fournisseur, statistiques, regles_actives.
+Aucun outil n'écrit dans la base ni n'appelle Claude.
+
+```
+powershell -ExecutionPolicy Bypass -File k8s\claude-desktop.ps1   # crée le jeton et branche Claude Desktop
+powershell -ExecutionPolicy Bypass -File k8s\deployer.ps1         # l'app prend le jeton
+```
+Puis quitter et rouvrir Claude Desktop. Il faut Node.js (`npx`).
+
+## Agent n8n « Assistant BF IA »
+
+Workflow `n8n/assistant-agent.json`, importé au démarrage de n8n : un chat (bouton « Open chat » dans n8n,
+http://localhost:5680) relié à un nœud AI Agent, au modèle Claude et aux outils en lecture seule du
+serveur MCP de l'application (http://app:8000/mcp). Les identifiants « Jeton MCP application » et
+« Claude (clé de l'application) » sont recréés à chaque démarrage depuis MCP_JETON et ANTHROPIC_API_KEY
+du secret ; ils ne sont jamais écrits dans le dépôt. Chaque question est un appel Claude payant.

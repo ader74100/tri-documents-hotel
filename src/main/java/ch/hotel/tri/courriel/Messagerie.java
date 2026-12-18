@@ -77,6 +77,22 @@ public class Messagerie {
         return Session.getInstance(p);
     }
 
+    /** Envoie un e-mail texte depuis la boîte de l'hôtel (réponse à un fournisseur). */
+    public void envoyerDepuisHotel(String destinataire, String sujet, String texte) throws MessagingException {
+        MimeMessage m = new MimeMessage(session());
+        try {
+            m.setFrom(new InternetAddress(adresse, "BF IA Les Creas", "UTF-8"));
+        } catch (UnsupportedEncodingException e) {
+            throw new MessagingException(e.getMessage(), e);
+        }
+        InternetAddress a = new InternetAddress(destinataire, true);
+        m.setRecipient(Message.RecipientType.TO, a);
+        m.setSubject(sujet, "UTF-8");
+        m.setSentDate(new Date());
+        m.setText(texte, "UTF-8");
+        Transport.send(m);
+    }
+
     /** Envoie un e-mail à la boîte de l'hôtel, avec un PDF en pièce jointe. */
     public void envoyer(String deNom, String deAdresse, String sujet, String texte, String nomPdf, byte[] pdf)
             throws MessagingException {

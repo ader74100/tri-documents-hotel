@@ -14,6 +14,7 @@
     </p>
 
     <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
     <form th:if="${d.type == 'facture' or d.type == 'offre'}" method="post" th:action="@{/documents/{id}/lire(id=${d.id})}" class="action">
       <button type="submit" class="secondaire" th:text="${d.type == 'facture'} ? 'Relire la facture' : 'Relire l’offre'">Relire</button>
     </form>
@@ -96,6 +97,69 @@
         </tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="carte agent" id="agent" th:if="${d.aVerifier() or !#lists.isEmpty(propositions)}">
+      <h2>Agent « À vérifier »</h2>
+      <form th:if="${d.aVerifier() and !d.retire()}" method="post" th:action="@{/documents/{id}/agent-verification(id=${d.id})}" class="action">
+        <button type="submit" th:disabled="${!agentDisponible}">Demander une proposition à l'agent</button>
+        <span class="note">L'agent lit le PDF, la fiche, les documents déjà vérifiés du fournisseur et vos règles,
+          puis propose une correction. Appel à Claude payant, environ une minute. Rien n'est modifié sans votre accord.</span>
+      </form>
+      <div class="proposition" th:each="p : ${propositions}">
+        <p class="proposition-tete">
+          <span class="badge" th:classappend="${p.statut == 'proposée'} ? 'averifier' : (${p.statut == 'appliquée'} ? 'ok' : 'manuel')" th:text="${p.statut}"></span>
+          <span th:text="|le ${@formats.horodatage(p.creeLe)} · conseil : ${p.actionLisible()} · confiance ${#numbers.formatDecimal(p.confiance * 100, 1, 0)} %|"></span>
+        </p>
+        <p th:text="${p.diagnostic}"></p>
+        <table th:unless="${#lists.isEmpty(p.corrections)}">
+          <thead><tr><th>Champ</th><th>Valeur proposée</th><th>Pourquoi</th></tr></thead>
+          <tbody><tr th:each="c : ${p.corrections}"><td th:text="${c.champ}"></td><td><strong th:text="${c.valeur}"></strong></td><td th:text="${c.justification}"></td></tr></tbody>
+        </table>
+        <details>
+          <summary th:text="|Ce que l'agent a fait (${#lists.size(p.etapes)} étapes, ${p.jetonsEntree + p.jetonsSortie} jetons)|"></summary>
+          <ol class="etapes-agent"><li th:each="e : ${p.etapes}" th:text="${e}"></li></ol>
+        </details>
+        <div class="boutons" th:if="${p.statut == 'proposée'}">
+          <form method="post" th:action="@{/propositions/{id}/appliquer(id=${p.id})}">
+            <input type="hidden" name="document" th:value="${d.id}">
+            <button type="submit" th:text="${#lists.isEmpty(p.corrections)} ? 'Accepter (rien à corriger)' : 'Appliquer les corrections'">Appliquer</button>
+          </form>
+          <form method="post" th:action="@{/propositions/{id}/refuser(id=${p.id})}">
+            <input type="hidden" name="document" th:value="${d.id}">
+            <button type="submit" class="secondaire">Refuser</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="carte agent" id="courriel" th:if="${d.aVerifier() or !#lists.isEmpty(brouillons)}">
+      <h2>Agent courriel</h2>
+      <form th:if="${d.aVerifier() and !d.retire()}" method="post" th:action="@{/documents/{id}/agent-courriel(id=${d.id})}" class="action">
+        <button type="submit" class="secondaire" th:disabled="${!agentDisponible}">Préparer un e-mail au fournisseur</button>
+        <span class="note">L'agent rédige une demande au fournisseur (information manquante, montant à corriger). Appel à Claude payant.
+          Rien n'est envoyé sans votre relecture et votre clic sur « Envoyer ».</span>
+      </form>
+      <div class="proposition" th:each="b : ${brouillons}">
+        <p class="proposition-tete">
+          <span class="badge" th:classappend="${b.statut == 'brouillon'} ? 'averifier' : (${b.statut == 'envoyé'} ? 'ok' : 'manuel')" th:text="${b.statut}"></span>
+          <span th:text="|préparé le ${@formats.horodatage(b.creeLe)}|"></span>
+          <span th:if="${b.envoyeLe != null}" th:text="|· envoyé le ${@formats.horodatage(b.envoyeLe)} à ${b.destinataire}|"></span>
+        </p>
+        <form th:if="${b.statut == 'brouillon'}" method="post" th:action="@{/brouillons/{id}/envoyer(id=${b.id})}" class="formulaire brouillon">
+          <input type="hidden" name="document" th:value="${d.id}">
+          <label>À <input type="email" name="destinataire" th:value="${b.destinataire}" placeholder="adresse du fournisseur" required></label>
+          <label>Objet <input type="text" name="objet" th:value="${b.objet}" required></label>
+          <label>Texte <textarea name="corps" rows="12" required th:text="${b.corps}"></textarea></label>
+          <div class="boutons"><button type="submit">Envoyer</button>
+            <button type="submit" class="secondaire" th:formaction="@{/brouillons/{id}/abandonner(id=${b.id})}" formnovalidate>Abandonner</button></div>
+        </form>
+        <div th:unless="${b.statut == 'brouillon'}"><p><strong th:text="${b.objet}"></strong></p><pre class="corps-courriel" th:text="${b.corps}"></pre></div>
+        <details>
+          <summary th:text="|Ce que l'agent a fait (${#lists.size(b.etapes)} étapes, ${b.jetonsEntree + b.jetonsSortie} jetons)|"></summary>
+          <ol class="etapes-agent"><li th:each="e : ${b.etapes}" th:text="${e}"></li></ol>
+        </details>
+      </div>
     </section>
 
     <section class="carte">

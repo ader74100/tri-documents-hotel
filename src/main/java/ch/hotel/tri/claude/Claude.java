@@ -18,6 +18,16 @@ public interface Claude {
      */
     String json(String consigne, byte[] pdf, Map<String, Object> schema, String effort, long maxTokens);
 
+    /**
+     * Boucle d'agent : Claude appelle les outils autant que nécessaire (au plus toursMax fois), puis termine
+     * en appelant l'outil final, dont les paramètres sont la réponse.
+     * @throws ClaudeException si Claude refuse, s'arrête sans appeler l'outil final ou dépasse toursMax
+     */
+    default ResultatAgent agent(String consigne, byte[] pdf, java.util.List<OutilAgent> outils, OutilAgent fin,
+                                String effort, int toursMax) {
+        throw new ClaudeException("agent non disponible");
+    }
+
     /** Vrai si une clé API est configurée. */
     boolean configure();
 }

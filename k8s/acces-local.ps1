@@ -1,6 +1,7 @@
 # Ouvre l'accès à la version Kubernetes depuis CE PC seulement (127.0.0.1), par deux tunnels kubectl :
 #   site : http://localhost:8002     n8n : http://localhost:5680     Grafana : http://localhost:3001
-# Rien n'est ouvert au réseau local. À relancer après chaque redémarrage du PC :
+# Rien n'est ouvert au réseau local. Lancé à chaque ouverture de session par la tâche planifiée
+# créée par k8s\tache-tunnels.ps1 ; sinon, à relancer à la main :
 #   powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1
 # Les tunnels tournent en arrière-plan (fenêtres cachées) et se rouvrent tout seuls quand l'application
 # est mise à jour ou redémarre (vérification toutes les 10 secondes). Pour les fermer : powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1 -Arreter

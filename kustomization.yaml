@@ -16,6 +16,7 @@ configMapGenerator:
     files:
       - n8n/traitement-documents.json
       - n8n/traiter-un-pdf.json
+      - n8n/assistant-agent.json
   - name: n8n-demarrage
     files:
       - k8s/n8n-demarrage.sh
