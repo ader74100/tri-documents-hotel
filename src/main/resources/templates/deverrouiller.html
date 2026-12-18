@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accès administration')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <div class="carte deverrouillage">
+      <h1>Accès administration</h1>
+      <p>Les Dashboards, l'Automatisation, la Technique, l'Administration et la Pédagogie sont protégés.
+        Ressaisissez votre identifiant et votre mot de passe pour y accéder pendant 30 minutes.</p>
+      <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+      <form method="post" th:action="@{/administration/deverrouiller}" class="formulaire">
+        <input type="hidden" name="suite" th:value="${suite}">
+        <label>Identifiant <input type="text" name="identifiant" autocomplete="username" required autofocus></label>
+        <label>Mot de passe <input type="password" name="motDePasse" autocomplete="current-password" required></label>
+        <button type="submit">Déverrouiller</button>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
+</html>

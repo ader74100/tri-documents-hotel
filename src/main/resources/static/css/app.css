@@ -323,3 +323,14 @@ table.liste td.resultat { color: var(--texte); font-size: .85rem; }
 td.vert { color: var(--vert); font-weight: 600; white-space: nowrap; }
 td.ambre { color: var(--ambre); font-weight: 600; white-space: nowrap; }
 td.rouge { color: var(--rouge); font-weight: 600; white-space: nowrap; }
+
+/* Barre de gauche verrouillée */
+.cote-verrou { margin: .4rem .2rem; padding: 1rem; border: 1px dashed var(--bord-fort); border-radius: var(--rayon-petit); background: var(--carte); text-align: center; }
+.cote-verrou .ico { width: 26px; height: 26px; color: var(--or-fonce); }
+.cote-verrou p { font-size: .82rem; color: var(--doux); margin: .5rem 0 .8rem; }
+.cote .cote-verrou a.bouton { display: inline-flex; justify-content: center; margin: 0; padding: .5rem .9rem; color: #fff; background: var(--sapin-700); }
+.cote .cote-verrou a.bouton:hover { background: var(--sapin-600); color: #fff; }
+.cote-verrouiller { margin: 1rem .2rem .5rem; }
+.cote-verrouiller button { width: 100%; justify-content: center; background: var(--carte); color: var(--sapin-800); border-color: var(--bord-fort); box-shadow: none; }
+.cote-verrouiller button:hover { background: var(--sapin-50); color: var(--sapin-900); }
+.deverrouillage { max-width: 480px; }
