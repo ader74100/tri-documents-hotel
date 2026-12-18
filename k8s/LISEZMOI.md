@@ -65,3 +65,11 @@ powershell -ExecutionPolicy Bypass -File k8s\claude-desktop.ps1   # crée le jet
 powershell -ExecutionPolicy Bypass -File k8s\deployer.ps1         # l'app prend le jeton
 ```
 Puis quitter et rouvrir Claude Desktop. Il faut Node.js (`npx`).
+
+## Agent n8n « Assistant BF IA »
+
+Workflow `n8n/assistant-agent.json`, importé au démarrage de n8n : un chat (bouton « Open chat » dans n8n,
+http://localhost:5680) relié à un nœud AI Agent, au modèle Claude et aux outils en lecture seule du
+serveur MCP de l'application (http://app:8000/mcp). Les identifiants « Jeton MCP application » et
+« Claude (clé de l'application) » sont recréés à chaque démarrage depuis MCP_JETON et ANTHROPIC_API_KEY
+du secret ; ils ne sont jamais écrits dans le dépôt. Chaque question est un appel Claude payant.

@@ -48,6 +48,9 @@ spec:
             - {name: EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS, value: "true"}
             - {name: WEBHOOK_URL, value: "http://localhost:5680/"}
             - {name: API_JETON, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: API_JETON}}}
+            # agent n8n : jeton du serveur MCP de l'application et clé Claude (lus dans le secret, jamais affichés)
+            - {name: MCP_JETON, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: MCP_JETON, optional: true}}}
+            - {name: ANTHROPIC_API_KEY, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: ANTHROPIC_API_KEY, optional: true}}}
             - {name: N8N_PROJET_ID, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: N8N_PROJET_ID, optional: true}}}
           ports: [{containerPort: 5678}]
           readinessProbe:
