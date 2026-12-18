@@ -12,15 +12,20 @@ public class MenuAdvice {
 
     private final DocumentRepository documents;
     private final String grafana;
+    private final boolean verrou;
 
     public MenuAdvice(DocumentRepository documents,
-                      @org.springframework.beans.factory.annotation.Value("${tri.grafana.navigateur}") String grafana) {
+                      @org.springframework.beans.factory.annotation.Value("${tri.grafana.navigateur}") String grafana,
+                      @org.springframework.beans.factory.annotation.Value("${tri.administration.verrou:true}") boolean verrou) {
         this.documents = documents;
+        this.verrou = verrou;
         this.grafana = grafana.replaceAll("/+$", "");
     }
 
     @ModelAttribute
-    public void menu(Model m) {
+    public void menu(Model m, jakarta.servlet.http.HttpServletRequest req) {
+        m.addAttribute("administrationOuverte", !verrou
+                || ch.hotel.tri.securite.VerrouAdministration.ouverte(req.getSession(false)));
         var n = documents.nonOuverts();
         m.addAttribute("nonOuvertsFactures", n.get(Document.FACTURE));
         m.addAttribute("nonOuvertsOffres", n.get(Document.OFFRE));

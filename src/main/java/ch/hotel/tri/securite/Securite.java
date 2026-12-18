@@ -61,7 +61,8 @@ public class Securite {
     @Bean
     @Order(2)
     SecurityFilterChain site(HttpSecurity http, Utilisateurs utilisateurs,
-                             @Value("${tri.grafana.navigateur}") String grafana) throws Exception {
+                             @Value("${tri.grafana.navigateur}") String grafana,
+                             @Value("${tri.administration.verrou:true}") boolean verrou) throws Exception {
         String origineGrafana = origine(grafana);
         String csp = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
                 + "frame-src " + origineGrafana + "; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'";
@@ -72,6 +73,8 @@ public class Securite {
                 .formLogin(f -> f.loginPage("/connexion").defaultSuccessUrl("/", true).failureUrl("/connexion?erreur").permitAll())
                 .logout(l -> l.logoutUrl("/deconnexion").logoutSuccessUrl("/connexion?deconnecte").permitAll())
                 .addFilterBefore(new FiltreInstallation(utilisateurs), UsernamePasswordAuthenticationFilter.class)
+                // barre de gauche : identifiant et mot de passe à ressaisir avant d'y accéder
+                .addFilterAfter(new VerrouAdministration(verrou), org.springframework.security.web.access.intercept.AuthorizationFilter.class)
                 // jeton de sécurité d'un formulaire périmé (session expirée) : retour à la connexion avec un message,
                 // au lieu d'une page d'erreur 403
                 .exceptionHandling(e -> e.accessDeniedHandler((req, rep, ex) -> {

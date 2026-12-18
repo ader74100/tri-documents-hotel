@@ -10,7 +10,7 @@ La version Kubernetes tourne à côté de la version Docker, sur d'autres ports,
 | MySQL, mail, Prometheus | ports 3307, 3025, 3143 | dans le cluster seulement |
 
 Tout est dans l'espace de noms `bf-ia`. Les ports 8002 (site), 5680 (n8n) et 3001 (Grafana) sont ouverts sur ce PC seulement
-(127.0.0.1), par deux tunnels kubectl : rien n'est joignable depuis le réseau local.
+(127.0.0.1), par des tunnels kubectl surveillés (k8s/tunnel.ps1) qui se rouvrent tout seuls après une mise à jour : rien n'est joignable depuis le réseau local.
 
 ## Accès au site et à n8n (après chaque redémarrage du PC)
 
