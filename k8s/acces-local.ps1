@@ -11,6 +11,10 @@ $marque = "bf-ia-tunnel"
 Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" |
     Where-Object { $_.CommandLine -like "*$marque*" } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+# arrêter la boucle ne suffit pas : on arrête aussi les kubectl port-forward de bf-ia
+Get-CimInstance Win32_Process -Filter "Name = 'kubectl.exe'" |
+    Where-Object { $_.CommandLine -like "*port-forward*-n bf-ia*" } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 if ($Arreter) { Write-Host "Tunnels fermés."; return }
 
 function Lancer($service, $local, $distant) {

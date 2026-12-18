@@ -40,16 +40,19 @@ scrape_configs:
       - source_labels: [namespace]
         regex: bf-ia
         action: keep
-      # CPU, mémoire, démarrage : par conteneur (on écarte les totaux du pod)
-      - source_labels: [__name__, container]
-        regex: "container_(cpu|memory|start)[^;]*;(|POD)"
+      # le conteneur « pause » de chaque pod ne compte pas
+      - source_labels: [container]
+        regex: POD
         action: drop
+      # Docker Desktop ne donne CPU et mémoire qu'au niveau du pod (container vide) :
+      # la série est nommée d'après le pod, sans son suffixe (app-7c9f8d6b5-x2kq4 → app, mysql-0 → mysql)
+      - source_labels: [container, pod]
+        regex: ";(.+?)(-[a-z0-9]{5,10}-[a-z0-9]{5}|-[0-9]+)?"
+        target_label: name
+        replacement: $1
+      # si Kubernetes donne aussi le détail par conteneur, il garde le nom du conteneur
       - source_labels: [container]
         regex: (.+)
-        target_label: name
-      # réseau : mesuré par pod, nommé d'après le pod
-      - source_labels: [__name__, pod]
-        regex: "container_network[^;]*;(.+)"
         target_label: name
       - source_labels: [namespace]
         target_label: container_label_com_docker_compose_project
