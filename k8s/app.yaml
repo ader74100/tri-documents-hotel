@@ -1,0 +1,94 @@
+# L'application (Spring Boot). Kubernetes la relance si elle ne répond plus (sonde de vie),
+# ne lui envoie du trafic que quand elle est prête, et la met à jour sans coupure
+# (la nouvelle version démarre avant que l'ancienne s'arrête).
+# Les workflows n8n appellent http://app:8000/api/... : même adresse que dans Docker.
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+spec:
+  selector: {app: app}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-navigateur
+spec:
+  type: LoadBalancer           # Docker Desktop : http://localhost:8002
+  selector: {app: app}
+  ports: [{name: http, port: 8002, targetPort: 8000}]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: documents
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 5Gi}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sauvegardes
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 5Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  # Une seule copie : le dossier des documents et le suivi en direct ne sont pas encore
+  # partagés entre plusieurs copies (voir k8s/LISEZMOI.md).
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: app}
+  template:
+    metadata:
+      labels: {app: app}
+    spec:
+      enableServiceLinks: false   # pas de variables *_PORT ajoutées par Kubernetes (n8n lit N8N_PORT)
+      containers:
+        - name: app
+          image: tri-documents:local     # construite sur le PC (k8s/deployer.ps1)
+          imagePullPolicy: Never
+          envFrom:
+            - secretRef: {name: bf-ia-secrets}
+          env:
+            - {name: MYSQL_HOST, value: mysql}
+            - {name: COURRIEL_HOTE, value: mail}
+            - {name: N8N_INTERNE, value: "http://n8n:5678"}
+            - {name: N8N_NAVIGATEUR, value: "http://localhost:5680"}
+            - {name: DOSSIER_DOCUMENTS, value: /srv/documents}
+            - {name: DOSSIER_SAUVEGARDES, value: /srv/sauvegardes}
+            - {name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=70"}
+          ports: [{containerPort: 8000}]
+          startupProbe:
+            httpGet: {path: /actuator/health, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 36        # jusqu'à 3 minutes pour démarrer
+          readinessProbe:
+            httpGet: {path: /actuator/health, port: 8000}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /actuator/health, port: 8000}
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: {memory: 512Mi, cpu: 250m}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: documents, mountPath: /srv/documents}
+            - {name: sauvegardes, mountPath: /srv/sauvegardes}
+      volumes:
+        - name: documents
+          persistentVolumeClaim: {claimName: documents}
+        - name: sauvegardes
+          persistentVolumeClaim: {claimName: sauvegardes}
