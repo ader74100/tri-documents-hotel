@@ -98,6 +98,17 @@
     </section>
 
     <section class="carte">
+      <h2>5 bis. Les agents : ils proposent, vous décidez</h2>
+      <ul>
+        <li><strong>Agent « À vérifier »</strong> : sur la fiche d'un document à vérifier, « Demander une proposition à l'agent ». Claude relit le PDF, les documents déjà vérifiés du même fournisseur et vos règles, puis propose des corrections avec leur justification. Vous cliquez « Appliquer » ou « Refuser » ; les contrôles sont refaits et tout est noté au journal.</li>
+        <li><strong>Agent courriel</strong> : « Préparer un e-mail au fournisseur » rédige une demande polie quand une information manque. Vous relisez, modifiez, puis « Envoyer » ou « Abandonner ». L'adresse n'est remplie que si le document est arrivé par e-mail. La boîte de l'app est locale : l'e-mail n'atteint pas encore le vrai fournisseur.</li>
+        <li><strong>Claude Desktop</strong> : le serveur « bf-ia-les-creas » donne à Claude Desktop 6 outils en lecture seule (rechercher, lire un document, à vérifier, totaux par fournisseur, statistiques, règles). Exemple : « Combien a-t-on payé à Entreprise 3 cette année ? ».</li>
+        <li><strong>n8n</strong> : workflow « Assistant BF IA (agent) », bouton « Open chat » ; mêmes outils, mêmes limites. Rechargez l'onglet n8n (F5) avant d'ouvrir le chat.</li>
+        <li>Chaque proposition, chaque e-mail préparé et chaque question à un agent est un appel Claude payant, lancé seulement par vous.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
       <h2>6. Automatisation avec n8n</h2>
       <p>Le même processus peut tourner dans n8n, où l'on voit chaque étape et une exécution par PDF :</p>
       <ul>
@@ -127,7 +138,8 @@
       <ul>
         <li>Chaque <strong>tri</strong> et chaque <strong>lecture</strong> coûtent un appel à Claude. Le QR-facture, les contrôles, la vérification et les tableaux de bord ne coûtent rien.</li>
         <li>Le site demande une connexion. La session se ferme après 8 heures ; « Déconnexion » est en haut à droite.</li>
-        <li>Le site, n8n, Grafana et la boîte mail ne sont accessibles que depuis ce PC (tunnels sur 127.0.0.1).</li>
+        <li>Le site, n8n, Grafana et la boîte mail ne sont accessibles que depuis ce PC (tunnels sur 127.0.0.1, ouverts tout seuls à chaque ouverture de session Windows).</li>
+        <li>Les agents ne lisent la base qu'en lecture seule ; une correction ou un e-mail n'est appliqué qu'après votre clic. Le serveur MCP refuse tout appel sans son jeton.</li>
         <li>Kubernetes relance tout seul un service qui ne répond plus ; les données (base, documents, n8n) sont gardées sur des volumes.</li>
       </ul>
     </section>

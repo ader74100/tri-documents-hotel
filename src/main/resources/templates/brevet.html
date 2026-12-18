@@ -30,7 +30,7 @@
         <tr><td>B3 Comparer et prioriser les cas d'usage</td><td>obligatoire</td><td>Un seul cas d'usage traité (tri des PDF). Pas de comparaison écrite avec d'autres idées.</td><td class="ambre">à compléter</td></tr>
         <tr><td>B2 Analyser l'activité</td><td>au choix</td><td>Flux réel des documents (e-mail, dépôt, dossier), types et pièges identifiés sur 8 vrais PDF.</td><td class="vert">bon</td></tr>
         <tr><td>C1 Recueillir les besoins</td><td>au choix</td><td>Cahier des charges, champs à extraire, seuil de 80 %, catégorie « à trier à la main ».</td><td class="vert">bon</td></tr>
-        <tr><td>C3 Développer des pistes de solution</td><td>obligatoire</td><td>Choix argumentés : QR lu sans IA, Claude pour le reste, contrôles automatiques, mémoire fournisseurs plutôt qu'un RAG.</td><td class="vert">très bon</td></tr>
+        <tr><td>C3 Développer des pistes de solution</td><td>obligatoire</td><td>Choix argumentés : QR lu sans IA, Claude pour le reste, contrôles automatiques, mémoire fournisseurs plutôt qu'un RAG, agents ajoutés à côté d'un circuit fixe (et non à sa place).</td><td class="vert">très bon</td></tr>
         <tr><td>C4 Vérifier la faisabilité</td><td>obligatoire</td><td>Prototype fonctionnel testé sur de vrais documents (6/8 justes, 2 pièges détectés), génération de jeux de test.</td><td class="vert">très bon</td></tr>
         <tr><td>C5 Vérifier le bénéfice et la rentabilité</td><td>obligatoire</td><td>Pas encore de chiffres : temps gagné, coût par document, investissement, retour sur investissement.</td><td class="rouge">manquant</td></tr>
         <tr><td>C6 Préparer la décision</td><td>au choix</td><td>Pas encore de document de décision pour la direction (options, recommandation, prochaines étapes).</td><td class="ambre">à compléter</td></tr>
@@ -47,6 +47,7 @@
         <li><strong>Une faisabilité démontrée</strong>, pas seulement décrite : un prototype qui tourne, testé sur de vrais documents, avec des résultats mesurés.</li>
         <li><strong>Des choix sobres et justifiés</strong> : pas d'IA là où un algorithme suffit (QR-facture), mémoire simple plutôt que RAG, un seul fournisseur d'IA.</li>
         <li><strong>L'humain reste dans la boucle</strong> : seuil de confiance, statut « à vérifier », raison de chaque alerte, validation manuelle, historique conservé.</li>
+        <li><strong>Des agents encadrés</strong> : outils en lecture seule, nombre d'étapes limité, proposition validée par l'utilisateur, e-mail envoyé seulement sur clic. Bon exemple pour parler de gouvernance de l'IA agentique.</li>
         <li><strong>Sécurité et traçabilité</strong> : connexion, secrets hors du code, journal de chaque action, sauvegardes. Utile pour les questions sur la gouvernance.</li>
         <li><strong>Une démarche itérative documentée</strong> (page Méthodologie) : bonne matière pour l'épreuve 3 et pour montrer votre réflexion.</li>
       </ul>
@@ -75,7 +76,8 @@
         <li><strong>Traiter risques et conformité</strong> : nLPD, conservation des données, anonymisation, dépendance à un fournisseur, coûts variables, erreurs de l'IA et comment elles sont rattrapées.</li>
         <li><strong>Préparer la décision (C6)</strong> : 2 ou 3 options (ne rien faire, outil du marché, cette solution), recommandation, plan pilote, critères de succès.</li>
         <li><strong>Préparer l'épreuve 3</strong> (incidents critiques, domaines E et F) : conduite du changement, formation des utilisateurs, suivi en production, amélioration continue. Le projet donne de bons exemples, comme la panne 403 ou l'erreur « Rechnung ».</li>
-        <li><strong>Préparer les questions du jury</strong> : « Pourquoi Claude et pas un autre ? », « Que se passe-t-il si l'IA se trompe sur un montant ? », « Combien ça coûte par mois ? », « Où vont les données ? », « Qu'est-ce que vous avez fait vous-même ? ».</li>
+        <li><strong>Mesurer l'apport des agents</strong> : part des propositions acceptées, temps gagné sur un document « à vérifier », coût par proposition (jetons enregistrés en base).</li>
+        <li><strong>Préparer les questions du jury</strong> : « Pourquoi un agent ici et pas partout ? », « Pourquoi Claude et pas un autre ? », « Que se passe-t-il si l'IA se trompe sur un montant ? », « Combien ça coûte par mois ? », « Où vont les données ? », « Qu'est-ce que vous avez fait vous-même ? ».</li>
       </ol>
     </section>
 

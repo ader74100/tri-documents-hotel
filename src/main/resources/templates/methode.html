@@ -92,6 +92,17 @@
     </section>
 
     <section class="carte">
+      <h2>Phase 7 : ajouter des agents (18.12)</h2>
+      <ul>
+        <li><strong>Prompt</strong> : une proposition en 4 éléments (serveur MCP, agent « À vérifier », agent courriel, agent n8n), acceptée par « je veux construire tout cela ».</li>
+        <li><strong>Un choix d'architecture assumé</strong> : le tri reste un circuit fixe (moins cher, prévisible, contrôlable) ; les agents viennent à côté, en lecture seule, et ne font que proposer.</li>
+        <li><strong>Un élément à la fois</strong> : chacun montré par une capture, puis installé après « oui ». Aucun appel Claude payant lancé sans vous.</li>
+        <li><strong>Incidents utiles</strong> : une installation a saturé le PC et Kubernetes a redémarré les services en boucle (délais des sondes corrigés) ; Claude Desktop (version Microsoft Store) lisait sa configuration ailleurs ; les tunnels s'arrêtaient avec Claude Desktop (tâche planifiée Windows).</li>
+        <li><strong>Premier test réel</strong> : « Combien a-t-on payé à Entreprise 3 » : l'agent n8n a trouvé la facture et précisé ses limites (il voit les factures, pas les paiements).</li>
+      </ul>
+    </section>
+
+    <section class="carte">
       <h2>Modèles de prompts réutilisables</h2>
       <ul>
         <li><strong>Démarrer</strong> : « Voici le cahier des charges et des exemples. Avance module par module, pose-moi tes questions et attends ma validation avant le module suivant. »</li>
@@ -99,6 +110,7 @@
         <li><strong>Corriger</strong> : « J'ai ça comme erreur : [message copié]. Ça arrive quand [action]. »</li>
         <li><strong>Choisir</strong> : « Je veux [objectif], que faire ? » puis « fais seulement l'étape 1 ».</li>
         <li><strong>Valider</strong> : « montre-moi avant d'installer », puis « je valide » ou « oui ».</li>
+        <li><strong>Encadrer un agent</strong> : « il propose, je valide », « lecture seule », « rien n'est envoyé sans mon clic ».</li>
         <li><strong>Protéger</strong> : « je le lance moi-même », « sauvegarde avant de supprimer », « garde ma clé hors de GitHub ».</li>
       </ul>
     </section>
