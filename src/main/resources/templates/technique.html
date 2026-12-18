@@ -29,12 +29,13 @@
             </div>
           </div>
           <div class="bloc ia"><strong>API Claude (Anthropic)</strong><small>tri et lecture des PDF, avec vos règles et la mémoire des fournisseurs</small></div>
-          <div class="bloc"><strong>n8n</strong><small>orchestration, une exécution par PDF (nom du fichier gardé)</small></div>
+          <div class="bloc"><strong>n8n</strong><small>orchestration, une exécution par PDF (nom du fichier gardé) ; agent « Assistant BF IA »</small></div>
+          <div class="bloc ia"><strong>Agents</strong><small>« À vérifier » et courriel (proposent, vous décidez) ; serveur MCP en lecture seule pour Claude Desktop et n8n</small></div>
         </div>
         <div class="archi-fleche">→</div>
         <div class="archi-col">
           <div class="archi-titre">Données et supervision</div>
-          <div class="bloc"><strong>MySQL 8.4</strong><small>documents, lignes, journal, comptes, règles</small></div>
+          <div class="bloc"><strong>MySQL 8.4</strong><small>documents, lignes, journal, comptes, règles, propositions des agents, sessions</small></div>
           <div class="bloc"><strong>Grafana</strong><small>dashboards documents et technique</small></div>
           <div class="bloc"><strong>Prometheus</strong><small>+ mysqld-exporter, blackbox, cAdvisor du nœud</small></div>
         </div>
@@ -55,6 +56,8 @@
         <li><strong>Contrôles</strong> : règles en Java (montants, TVA, validité), résultat ok / à vérifier en base.</li>
         <li><strong>Suivi</strong> : pendant chaque étape, le nom du fichier s'affiche dans Automatisation &gt; Suivi en direct (mémoire de l'application, page relue toutes les 2 secondes en JavaScript) ; l'heure de traitement est enregistrée en base.</li>
         <li><strong>Affichage</strong> : pages <em>Thymeleaf</em>, protégées par <em>Spring Security</em> ; dashboards <em>Grafana</em> intégrés.</li>
+        <li><strong>Agents</strong> : sur la fiche d'un document à vérifier, <em>Claude</em> appelle lui-même des outils en lecture seule (détail, documents du même fournisseur, règles) dans une boucle limitée, puis propose une correction ou un e-mail au fournisseur. Rien ne change et rien ne part sans votre clic.</li>
+        <li><strong>Serveur MCP</strong> : <em>Spring AI</em> expose 6 outils en lecture seule sur <code>/mcp</code> (jeton <code>MCP_JETON</code>). Claude Desktop s'y branche par <em>mcp-remote</em> (Node.js) ; l'agent n8n par son nœud « MCP Client ».</li>
         <li><strong>Automatisation</strong> : <em>n8n</em> appelle l'API de l'application (avec un jeton) pour faire les mêmes étapes, PDF par PDF ; le nœud « Fichier traité » garde le nom du fichier dans chaque exécution.</li>
       </ol>
     </section>
@@ -70,12 +73,15 @@
           <tr><td><strong>Spring Security</strong> + BCrypt</td><td>6.5</td><td>Connexion, mots de passe chiffrés, CSRF, jeton de l'API</td><td>tout le site et <code>/api</code></td></tr>
           <tr><td><strong>JdbcClient</strong> + MySQL Connector/J</td><td>Spring 6.2</td><td>Lecture et écriture en base</td><td>dépôt des documents</td></tr>
           <tr><td><strong>Claude API</strong> (anthropic-java)</td><td>SDK 3.24.0</td><td>Tri des PDF, lecture des factures et des offres (avec vos règles et la mémoire des fournisseurs)</td><td>étapes tri et lecture</td></tr>
+          <tr><td><strong>Spring AI</strong> (serveur MCP)</td><td>1.1.8</td><td>Serveur MCP en lecture seule : recherche, détail, à vérifier, totaux par fournisseur, statistiques, règles</td><td><code>/mcp</code> (jeton)</td></tr>
+          <tr><td><strong>Agents Claude</strong> (boucle d'outils)</td><td>SDK 3.24.0</td><td>Agent « À vérifier » (proposition de correction) et agent courriel (brouillon au fournisseur), validés par l'utilisateur</td><td>fiche d'un document à vérifier</td></tr>
+          <tr><td><strong>Node.js</strong> + mcp-remote</td><td>24</td><td>Relie Claude Desktop au serveur MCP de l'application (<code>k8s\claude-desktop.ps1</code>)</td><td>PC, Claude Desktop</td></tr>
           <tr><td><strong>Apache PDFBox</strong></td><td>3.0.8</td><td>Texte des PDF, image pour le QR, création des PDF de test</td><td>tri, lecture, génération</td></tr>
           <tr><td><strong>ZXing</strong></td><td>3.5.4</td><td>Lecture et création des QR-factures suisses</td><td>lecture des factures, génération</td></tr>
           <tr><td><strong>Spring Mail</strong> (Jakarta Mail)</td><td>2.1</td><td>Envoi et relève des e-mails</td><td>Boîte de réception, génération</td></tr>
           <tr><td><strong>GreenMail</strong></td><td>2.1.18</td><td>Serveur mail local <code th:text="${courriel}">documents@…</code></td><td>pod <code>mail</code></td></tr>
-          <tr><td><strong>MySQL</strong></td><td>8.4</td><td>Base : documents, lignes d'offre, journal, e-mails, comptes, règles</td><td>pod <code>mysql-0</code> (dans le cluster seulement)</td></tr>
-          <tr><td><strong>n8n</strong></td><td>2.49.9</td><td>Workflows « Traitement des documents » et « Traiter un PDF »</td><td>pod <code>n8n</code>, port 5680</td></tr>
+          <tr><td><strong>MySQL</strong></td><td>8.4</td><td>Base : documents, lignes d'offre, journal, e-mails, comptes, règles, propositions des agents, sessions du site</td><td>pod <code>mysql-0</code> (dans le cluster seulement)</td></tr>
+          <tr><td><strong>n8n</strong></td><td>2.49.9</td><td>Workflows « Traitement des documents », « Traiter un PDF » et « Assistant BF IA (agent) » (AI Agent + Claude + client MCP)</td><td>pod <code>n8n</code>, port 5680</td></tr>
           <tr><td><strong>Grafana</strong></td><td>13.4.0</td><td>Dashboards documents et technique, intégrés au site</td><td>pod <code>grafana</code>, port 3001</td></tr>
           <tr><td><strong>Prometheus</strong></td><td>3.17.0</td><td>Collecte des mesures techniques</td><td>pod interne</td></tr>
           <tr><td><strong>Spring Actuator</strong> + Micrometer</td><td>Boot 3.5</td><td>Santé et mesures de l'application (mémoire, requêtes)</td><td><code>/actuator</code></td></tr>
@@ -83,7 +89,7 @@
           <tr><td><strong>cAdvisor</strong></td><td>intégré</td><td>Mesures CPU et mémoire de chaque pod, lues par l'API Kubernetes</td><td>nœud Kubernetes (kubelet)</td></tr>
           <tr><td><strong>Blackbox exporter</strong></td><td>0.30.0</td><td>Vérifie que le site, n8n et Grafana répondent</td><td>pod interne</td></tr>
           <tr><td><strong>Kubernetes</strong> (Docker Desktop)</td><td>1.36</td><td>Lance les 8 services, les surveille (sondes) et les relance ; mise à jour sans coupure ; volumes de données (PVC)</td><td>espace <code>bf-ia</code></td></tr>
-          <tr><td><strong>kubectl</strong> + Kustomize</td><td>1.36</td><td>Déploiement (<code>k8s\deployer.ps1</code>) et tunnels locaux (<code>k8s\acces-local.ps1</code>)</td><td><code>kustomization.yaml</code>, dossier <code>k8s/</code></td></tr>
+          <tr><td><strong>kubectl</strong> + Kustomize</td><td>1.36</td><td>Déploiement (<code>k8s\deployer.ps1</code>) et tunnels locaux (<code>k8s\acces-local.ps1</code>, lancés par une tâche planifiée Windows)</td><td><code>kustomization.yaml</code>, dossier <code>k8s/</code></td></tr>
           <tr><td><strong>Docker</strong> + Docker Compose</td><td>—</td><td>Construit l'image de l'application ; ancienne version arrêtée, gardée en secours</td><td><code>Dockerfile</code>, <code>docker-compose.yml</code></td></tr>
           <tr><td><strong>Maven</strong></td><td>3.9</td><td>Construction et tests de l'application (H2 et faux Claude, sans réseau)</td><td>image Docker, <code>pom.xml</code></td></tr>
           <tr><td><strong>Git / GitHub</strong></td><td>—</td><td>Code source et historique des versions</td><td>dépôt <code>tri-documents-hotel</code></td></tr>
@@ -104,10 +110,11 @@
         </tbody>
       </table>
       <ul>
-        <li><strong>Relance automatique</strong> : chaque pod a une sonde de santé ; s'il ne répond plus, Kubernetes le redémarre. Un pod supprimé est recréé tout seul.</li>
+        <li><strong>Relance automatique</strong> : chaque pod a une sonde de santé ; s'il ne répond plus, Kubernetes le redémarre. Un pod supprimé est recréé tout seul.
+          Les délais des sondes sont larges (MySQL 5 s, démarrage de l'app jusqu'à 6 min, de n8n jusqu'à 10 min) pour qu'un PC très chargé ne fasse pas redémarrer les services en boucle.</li>
         <li><strong>Mise à jour sans coupure</strong> : la nouvelle version de l'application démarre et doit être prête avant que l'ancienne s'arrête ; retour arrière possible (<code>kubectl rollout undo</code>).</li>
         <li><strong>Secrets</strong> : mots de passe et clé Claude dans le secret <code>bf-ia-secrets</code>, créé depuis <code>.env</code>, jamais dans le dépôt.</li>
-        <li><strong>Accès</strong> : aucun port ouvert au réseau ; trois tunnels <code>kubectl port-forward</code> sur 127.0.0.1, à relancer après un redémarrage du PC avec <code>k8s\acces-local.ps1</code>.</li>
+        <li><strong>Accès</strong> : aucun port ouvert au réseau ; trois tunnels <code>kubectl port-forward</code> sur 127.0.0.1, ouverts à chaque ouverture de session par la tâche planifiée « BF IA - tunnels locaux » (<code>k8s\tache-tunnels.ps1</code>) et rouverts tout seuls après une mise à jour.</li>
         <li><strong>Limites</strong> : un seul PC (s'il s'éteint, tout s'arrête) et une seule copie de l'application ; pas de mesure réseau par pod sur Docker Desktop.</li>
       </ul>
     </section>
