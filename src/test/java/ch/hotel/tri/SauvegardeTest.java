@@ -101,5 +101,7 @@ class SauvegardeTest {
         mvc.perform(get("/base-de-donnees")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Schéma relationnel")))
                 .andExpect(content().string(containsString("SPRING_SESSION_ATTRIBUTES")));
+        mvc.perform(get("/brevet")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ce qui rentre dans le cadre")));
     }
 }

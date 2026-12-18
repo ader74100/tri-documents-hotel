@@ -136,6 +136,12 @@ public class PagesController {
         return "methode";
     }
 
+    @GetMapping("/brevet")
+    public String brevet(Model m) {
+        m.addAttribute("page", "brevet");
+        return "brevet";
+    }
+
     @GetMapping("/guide")
     public String guide(Model m, @Value("${tri.courriel.adresse}") String courriel) {
         m.addAttribute("page", "guide");

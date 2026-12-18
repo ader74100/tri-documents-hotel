@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Brevet fédéral')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main class="guide">
+    <h1>Brevet fédéral AI Business Specialist : ce projet est-il présentable ?</h1>
+    <p class="intro">Évaluation du projet « BF IA Les Creas » par rapport au règlement d'examen (7.10.2025), aux directives (mai 2026)
+      et à leur annexe sur l'épreuve 1. Les critères de notation détaillés ne sont pas publiés : cette page est un avis, pas une garantie.</p>
+
+    <section class="carte verdict">
+      <h2>En bref</h2>
+      <p><strong>Oui, ce projet peut servir de base à l'épreuve 1</strong> (« Identification et test d'une application d'IA » : 15 min de présentation + 30 min d'entretien, 50 % de la note),
+        <strong>à deux conditions</strong> :</p>
+      <ol class="etapes">
+        <li><strong>Un vrai contexte professionnel.</strong> Les directives demandent un projet mené de façon autonome <em>dans votre environnement professionnel</em>.
+          Si l'hôtel et ses documents sont fictifs, il faut rattacher le projet à une organisation réelle (votre employeur, un client, une PME) et à un vrai besoin.</li>
+        <li><strong>Le présenter comme une décision d'affaires, pas comme un exploit technique.</strong> L'épreuve 1 évalue les domaines B (identifier les cas d'usage) et C (développer et tester une solution).
+          Le jury est un « comité de décision » (direction, CFO, CIO) : il attend un choix argumenté, une faisabilité vérifiée et un bénéfice chiffré.
+          Java, Kubernetes ou Grafana ne rapportent des points que s'ils prouvent la faisabilité.</li>
+      </ol>
+    </section>
+
+    <section class="carte">
+      <h2>Ce qui rentre dans le cadre</h2>
+      <table>
+        <thead><tr><th>Compétence</th><th>Exigée ?</th><th>Ce que le projet montre déjà</th><th>Niveau</th></tr></thead>
+        <tbody>
+        <tr><td>B3 Comparer et prioriser les cas d'usage</td><td>obligatoire</td><td>Un seul cas d'usage traité (tri des PDF). Pas de comparaison écrite avec d'autres idées.</td><td class="ambre">à compléter</td></tr>
+        <tr><td>B2 Analyser l'activité</td><td>au choix</td><td>Flux réel des documents (e-mail, dépôt, dossier), types et pièges identifiés sur 8 vrais PDF.</td><td class="vert">bon</td></tr>
+        <tr><td>C1 Recueillir les besoins</td><td>au choix</td><td>Cahier des charges, champs à extraire, seuil de 80 %, catégorie « à trier à la main ».</td><td class="vert">bon</td></tr>
+        <tr><td>C3 Développer des pistes de solution</td><td>obligatoire</td><td>Choix argumentés : QR lu sans IA, Claude pour le reste, contrôles automatiques, mémoire fournisseurs plutôt qu'un RAG.</td><td class="vert">très bon</td></tr>
+        <tr><td>C4 Vérifier la faisabilité</td><td>obligatoire</td><td>Prototype fonctionnel testé sur de vrais documents (6/8 justes, 2 pièges détectés), génération de jeux de test.</td><td class="vert">très bon</td></tr>
+        <tr><td>C5 Vérifier le bénéfice et la rentabilité</td><td>obligatoire</td><td>Pas encore de chiffres : temps gagné, coût par document, investissement, retour sur investissement.</td><td class="rouge">manquant</td></tr>
+        <tr><td>C6 Préparer la décision</td><td>au choix</td><td>Pas encore de document de décision pour la direction (options, recommandation, prochaines étapes).</td><td class="ambre">à compléter</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Règle de l'annexe : au moins 6 compétences, au moins 2 en B et 4 en C, avec B3, C3, C4 et C5 obligatoires.
+        Un choix réaliste : <strong>B2, B3, C1, C3, C4, C5</strong> (et C6 en bonus).</p>
+    </section>
+
+    <section class="carte">
+      <h2>Points positifs</h2>
+      <ul>
+        <li><strong>Un cas d'usage concret et compréhensible</strong> par n'importe quel décideur : moins de saisie manuelle des factures et des offres.</li>
+        <li><strong>Une faisabilité démontrée</strong>, pas seulement décrite : un prototype qui tourne, testé sur de vrais documents, avec des résultats mesurés.</li>
+        <li><strong>Des choix sobres et justifiés</strong> : pas d'IA là où un algorithme suffit (QR-facture), mémoire simple plutôt que RAG, un seul fournisseur d'IA.</li>
+        <li><strong>L'humain reste dans la boucle</strong> : seuil de confiance, statut « à vérifier », raison de chaque alerte, validation manuelle, historique conservé.</li>
+        <li><strong>Sécurité et traçabilité</strong> : connexion, secrets hors du code, journal de chaque action, sauvegardes. Utile pour les questions sur la gouvernance.</li>
+        <li><strong>Une démarche itérative documentée</strong> (page Méthodologie) : bonne matière pour l'épreuve 3 et pour montrer votre réflexion.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Manquements</h2>
+      <ul>
+        <li><strong>Pas de business case (C5)</strong> : c'est obligatoire, et c'est ce qu'un CFO demande en premier.</li>
+        <li><strong>Pas de comparaison de cas d'usage (B3)</strong> : le jury veut voir pourquoi celui-ci plutôt qu'un autre.</li>
+        <li><strong>Protection des données non traitée</strong> : les factures contiennent des IBAN et des noms, envoyés à un service d'IA hors de Suisse. Il faut parler de la nLPD (communication à l'étranger, sous-traitance), de la durée de conservation chez le fournisseur et de l'anonymisation (toujours en suspens).</li>
+        <li><strong>Mesure de qualité trop petite</strong> : 8 documents ne suffisent pas pour annoncer un taux de réussite. Il faut un jeu de test plus grand et des chiffres par champ.</li>
+        <li><strong>Utilisateurs absents</strong> : aucun retour de la comptabilité ou de la réception, ni d'adhésion des personnes concernées.</li>
+        <li><strong>Travail personnel à rendre visible</strong> : le code a été produit avec Claude. Ce n'est pas interdit, mais le jury évalue <em>votre</em> réflexion : vos choix, vos arbitrages, ce que vous avez refusé et pourquoi.</li>
+        <li><strong>Livrables formels absents</strong> : le résumé de 2 pages A4 signé, avec déclaration d'autonomie, à rendre 28 jours avant l'examen.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Axes d'amélioration, par ordre de priorité</h2>
+      <ol class="etapes">
+        <li><strong>Ancrer le projet dans une organisation réelle</strong> et nommer le décideur à qui vous le présentez.</li>
+        <li><strong>Faire une matrice de priorisation (B3)</strong> : 3 à 5 cas d'usage (tri des factures, réponses aux e-mails clients, planning…), notés sur la valeur, la faisabilité, le risque et l'effort.</li>
+        <li><strong>Chiffrer le business case (C5)</strong> : nombre de documents par mois, minutes gagnées par document, coût horaire, coût Claude par document (déjà mesurable dans l'app), coût de mise en place, délai de retour sur investissement, scénarios prudent et optimiste.</li>
+        <li><strong>Mesurer la qualité</strong> sur 50 à 100 documents : taux de bon tri, exactitude par champ, part « à vérifier », faux positifs. Les Dashboards peuvent le montrer en direct.</li>
+        <li><strong>Traiter risques et conformité</strong> : nLPD, conservation des données, anonymisation, dépendance à un fournisseur, coûts variables, erreurs de l'IA et comment elles sont rattrapées.</li>
+        <li><strong>Préparer la décision (C6)</strong> : 2 ou 3 options (ne rien faire, outil du marché, cette solution), recommandation, plan pilote, critères de succès.</li>
+        <li><strong>Préparer l'épreuve 3</strong> (incidents critiques, domaines E et F) : conduite du changement, formation des utilisateurs, suivi en production, amélioration continue. Le projet donne de bons exemples, comme la panne 403 ou l'erreur « Rechnung ».</li>
+        <li><strong>Préparer les questions du jury</strong> : « Pourquoi Claude et pas un autre ? », « Que se passe-t-il si l'IA se trompe sur un montant ? », « Combien ça coûte par mois ? », « Où vont les données ? », « Qu'est-ce que vous avez fait vous-même ? ».</li>
+      </ol>
+    </section>
+
+    <section class="carte">
+      <h2>Rappel du format de l'épreuve 1</h2>
+      <ul>
+        <li><strong>Résumé</strong> : 2 pages A4, Arial 11, interligne 1,15, en PDF, signé, avec déclaration d'autonomie, au plus tard 28 jours avant l'examen.
+          Plan imposé : titre, organisation, nom et rôle, numéro de candidat, situation initiale, compétences traitées, lieu et date, signature.</li>
+        <li><strong>Présentation</strong> : 15 minutes devant le « comité de décision », sans contrainte de forme. Une courte démo du site est possible.</li>
+        <li><strong>Entretien</strong> : 30 minutes sur les compétences choisies, avec au moins deux experts.</li>
+        <li><strong>Pertes de points possibles</strong> : compétence obligatoire absente, lien faible avec le projet, analyse superficielle, structure confuse, démarche ou faisabilité pas plausible.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.ict-berufsbildung.ch/resources/20251007-PO-AI-Business-Specialist_frz.pdf" target="_blank" rel="noopener">Règlement d'examen (ICT-Formation professionnelle, 7.10.2025)</a></li>
+        <li><a href="https://www.ict-berufsbildung.ch/resources/20260520_WL_QP_AIBS_DE1.pdf" target="_blank" rel="noopener">Directives relatives au règlement (mai 2026, en allemand)</a></li>
+        <li><a href="https://www.ict-berufsbildung.ch/resources/202605_Anhang_WL_FAAIB_DE3.pdf" target="_blank" rel="noopener">Annexe : épreuve 1, exigences formelles (mai 2026, en allemand)</a></li>
+        <li><a href="https://www.ict-berufsbildung.ch/formation-continue/brevet-federal/ai-business-specialist" target="_blank" rel="noopener">Page officielle du brevet</a></li>
+      </ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>
