@@ -42,7 +42,7 @@ class McpTest {
         jdbc.sql("""
                 INSERT INTO documents (fichier, type, statut, motifs, fournisseur, date_document, montant_ht, montant_tva, montant_ttc, mis_a_jour_le)
                 VALUES ('mcp-a.pdf', 'facture', 'ok', '[]', 'Entreprise 91', '2026-03-01', 100, 8.10, 108.10, CURRENT_TIMESTAMP),
-                       ('mcp-b.pdf', 'facture', 'a_verifier', '["QR sans montant"]', 'Entreprise 91', '2026-04-01', 200, 16.20, 216.20, CURRENT_TIMESTAMP)
+                       ('mcp-b.pdf', 'facture', 'à vérifier', '["QR sans montant"]', 'Entreprise 91', '2026-04-01', 200, 16.20, 216.20, CURRENT_TIMESTAMP)
                 """).update();
         assertThat(outils.rechercherDocuments(null, "facture", null, "entreprise 91", null, null, null)).hasSize(2);
         assertThat(outils.rechercherDocuments("mcp-b", null, null, null, null, null, null)).hasSize(1);
@@ -52,6 +52,8 @@ class McpTest {
         assertThat(((Number) e91.get("nombre")).intValue()).isEqualTo(2);
         assertThat(((Number) e91.get("total_ttc")).doubleValue()).isEqualTo(324.30);
         assertThat(outils.documentsAVerifier(null)).anyMatch(r -> "mcp-b.pdf".equals(r.get("fichier")));
+        assertThat(outils.rechercherDocuments("mcp-", null, "a_verifier", null, null, null, null)).hasSize(1);
+        assertThat(outils.rechercherDocuments("mcp-", null, "à vérifier", null, null, null, null)).hasSize(1);
         int id = jdbc.sql("SELECT id FROM documents WHERE fichier = 'mcp-b.pdf'").query(Integer.class).single();
         assertThat(outils.lireDocument(id)).containsKeys("motifs", "lignes_offre", "historique");
         assertThat(outils.lireDocument(999999)).containsKey("erreur");

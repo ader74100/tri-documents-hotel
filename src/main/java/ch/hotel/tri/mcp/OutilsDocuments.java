@@ -1,5 +1,6 @@
 package ch.hotel.tri.mcp;
 
+import ch.hotel.tri.document.Document;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -44,8 +45,8 @@ public class OutilsDocuments {
             sql.append(" AND (LOWER(fichier) LIKE :t OR LOWER(COALESCE(fournisseur,'')) LIKE :t OR LOWER(COALESCE(numero,'')) LIKE :t)");
             p.put("t", "%" + texte.strip().toLowerCase() + "%");
         }
-        if (rempli(type)) { sql.append(" AND type = :type"); p.put("type", type.strip()); }
-        if (rempli(statut)) { sql.append(" AND statut = :statut"); p.put("statut", statut.strip()); }
+        if (rempli(type)) { sql.append(" AND type = :type"); p.put("type", type(type)); }
+        if (rempli(statut)) { sql.append(" AND statut = :statut"); p.put("statut", statut(statut)); }
         if (rempli(fournisseur)) {
             sql.append(" AND LOWER(COALESCE(fournisseur,'')) LIKE :f");
             p.put("f", "%" + fournisseur.strip().toLowerCase() + "%");
@@ -82,8 +83,8 @@ public class OutilsDocuments {
     public List<Map<String, Object>> documentsAVerifier(
             @ToolParam(required = false, description = "Nombre maximal de résultats (défaut 50, max 200)") Integer limite) {
         return jdbc.sql("SELECT id, fichier, type, fournisseur, date_document, montant_ttc, montant_qr, motifs "
-                        + "FROM documents WHERE retire_le IS NULL AND statut = 'a_verifier' ORDER BY id DESC LIMIT " + borne(limite, 50))
-                .query().listOfRows();
+                        + "FROM documents WHERE retire_le IS NULL AND statut = :s ORDER BY id DESC LIMIT " + borne(limite, 50))
+                .param("s", Document.A_VERIFIER).query().listOfRows();
     }
 
     @Tool(name = "totaux_par_fournisseur", description = """
@@ -100,7 +101,7 @@ public class OutilsDocuments {
         if (rempli(depuis)) { sql.append(" AND date_document >= :depuis"); p.add(new Object[]{"depuis", LocalDate.parse(depuis.strip())}); }
         if (rempli(jusqua)) { sql.append(" AND date_document <= :jusqua"); p.add(new Object[]{"jusqua", LocalDate.parse(jusqua.strip())}); }
         sql.append(" GROUP BY COALESCE(fournisseur, '(inconnu)') ORDER BY total_ttc DESC");
-        var requete = jdbc.sql(sql.toString()).param("type", rempli(type) ? type.strip() : "facture");
+        var requete = jdbc.sql(sql.toString()).param("type", rempli(type) ? type(type) : Document.FACTURE);
         for (Object[] e : p) {
             requete = requete.param((String) e[0], e[1]);
         }
@@ -116,6 +117,18 @@ public class OutilsDocuments {
     @Tool(name = "regles_actives", description = "Règles actives que l'utilisateur a données à Claude (page Règles et mémoire).")
     public List<Map<String, Object>> reglesActives() {
         return jdbc.sql("SELECT id, texte, portee, cree_le FROM regles WHERE desactive_le IS NULL ORDER BY id").query().listOfRows();
+    }
+
+    /** Accepte « a_trier », « à trier » ou la valeur exacte de la base. */
+    static String type(String t) {
+        String v = t.strip().toLowerCase();
+        return v.startsWith("a_trier") || v.startsWith("à trier") || v.startsWith("a trier") ? Document.A_TRIER : v;
+    }
+
+    /** Accepte « a_verifier », « à vérifier » ou « ok ». */
+    static String statut(String s) {
+        String v = s.strip().toLowerCase();
+        return v.equals("ok") ? Document.OK : v.replace('_', ' ').replace("a verifier", Document.A_VERIFIER);
     }
 
     private static boolean rempli(String s) {
