@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Installation')}"></head>
+<body class="ecran-acces">
+<main class="acces">
+  <div class="acces-carte">
+    <div class="acces-logo"><span class="logo-marque" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 7 9h2.6L5.5 14.5h3.2L5 20h14l-3.7-5.5h3.2L14.4 9H17z"/><path d="M11 20h2v2.5h-2z"/></svg></span><div><div class="acces-titre">BF IA Les Creas</div><div class="acces-sous-titre">Gestion des documents</div></div></div>
+    <h1>Bienvenue</h1>
+    <p>Créez le compte qui protège l'accès au site. Le mot de passe est enregistré haché (BCrypt), jamais en clair.</p>
+    <p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+    <form method="post" th:action="@{/installation}" class="formulaire">
+      <label>Identifiant <input type="text" name="identifiant" th:value="${identifiant}" autocomplete="username" required autofocus></label>
+      <label th:text="|Mot de passe (au moins ${longueur} caractères)|">Mot de passe</label>
+      <input type="password" name="motDePasse" autocomplete="new-password" required th:attr="minlength=${longueur}">
+      <label>Confirmer le mot de passe <input type="password" name="confirmation" autocomplete="new-password" required></label>
+      <button type="submit">Créer le compte</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

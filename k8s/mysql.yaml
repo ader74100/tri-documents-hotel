@@ -1,0 +1,60 @@
+# Base de données MySQL. Les données sont gardées dans le volume « mysql-data » (PVC),
+# même quand le pod est recréé.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+spec:
+  selector: {app: mysql}
+  ports: [{name: mysql, port: 3306}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels: {app: mysql}
+  template:
+    metadata:
+      labels: {app: mysql}
+    spec:
+      enableServiceLinks: false   # pas de variables *_PORT ajoutées par Kubernetes (n8n lit N8N_PORT)
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          args: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+          env:
+            - {name: MYSQL_ROOT_PASSWORD, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: MYSQL_ROOT_PASSWORD}}}
+            - {name: MYSQL_DATABASE, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: MYSQL_DATABASE}}}
+            - {name: MYSQL_USER, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: MYSQL_USER}}}
+            - {name: MYSQL_PASSWORD, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: MYSQL_PASSWORD}}}
+            - {name: GRAFANA_MYSQL_MOT_DE_PASSE, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: GRAFANA_MYSQL_MOT_DE_PASSE}}}
+            - {name: EXPORTER_MYSQL_MOT_DE_PASSE, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: EXPORTER_MYSQL_MOT_DE_PASSE}}}
+          ports: [{containerPort: 3306}]
+          readinessProbe:
+            exec: {command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u root -p\"$MYSQL_ROOT_PASSWORD\" --silent"]}
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            exec: {command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u root -p\"$MYSQL_ROOT_PASSWORD\" --silent"]}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+          resources:
+            requests: {memory: 512Mi, cpu: 200m}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: mysql-data, mountPath: /var/lib/mysql}
+            - {name: mysql-init, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - name: mysql-init
+          configMap: {name: mysql-init}
+  volumeClaimTemplates:
+    - metadata:
+        name: mysql-data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 5Gi}

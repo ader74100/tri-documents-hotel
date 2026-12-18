@@ -1,0 +1,55 @@
+# Prometheus de l'application (interne à Docker, aucun port ouvert sur le PC)
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: application
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["app:8000"]
+
+  - job_name: mysql
+    static_configs:
+      - targets: ["mysqld-exporter:9104"]
+
+  - job_name: conteneurs
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  # Disponibilité des services (vu depuis Docker) : HTTP et TCP
+  - job_name: disponibilite-http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://app:8000/actuator/health"]
+        labels: {service: "Application"}
+      - targets: ["http://n8n:5678/healthz"]
+        labels: {service: "n8n"}
+      - targets: ["http://grafana:3000/api/health"]
+        labels: {service: "Grafana"}
+    relabel_configs: &sonde
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  - job_name: disponibilite-tcp
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    static_configs:
+      - targets: ["mysql:3306"]
+        labels: {service: "MySQL"}
+      - targets: ["mail:3025"]
+        labels: {service: "Mail (SMTP)"}
+      - targets: ["mail:3143"]
+        labels: {service: "Mail (IMAP)"}
+    relabel_configs: *sonde

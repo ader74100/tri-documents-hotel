@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Paramètres')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Paramètres</h1>
+    <section class="carte">
+      <dl>
+        <dt>Modèle Claude</dt><dd th:text="${modele}"></dd>
+        <dt>Seuil de confiance du tri</dt><dd th:text="${#numbers.formatDecimal(seuil * 100, 0, 0)} + ' %'"></dd>
+        <dt>Clé API Anthropic</dt>
+        <dd><span class="badge" th:classappend="${cleClaude} ? 'ok' : 'averifier'" th:text="${cleClaude} ? 'configurée' : 'manquante'"></span></dd>
+        <dt>Base de données</dt><dd>MySQL</dd>
+      </dl>
+      <p class="note">Ces réglages se changent dans le fichier <code>.env</code>, puis en relançant <code>docker compose up -d</code>.</p>
+    </section>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <section class="carte">
+      <h2>Changer mon mot de passe</h2>
+      <form method="post" th:action="@{/parametres/mot-de-passe}" class="formulaire etroit">
+        <label>Mot de passe actuel <input type="password" name="ancien" autocomplete="current-password" required></label>
+        <label>Nouveau mot de passe (au moins 10 caractères) <input type="password" name="nouveau" autocomplete="new-password" minlength="10" required></label>
+        <label>Confirmer <input type="password" name="confirmation" autocomplete="new-password" required></label>
+        <button type="submit">Changer le mot de passe</button>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sauvegardes')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Sauvegardes</h1>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="alerte" th:if="${erreur}" th:text="${erreur}"></p>
+
+    <div class="tuiles duo">
+      <section class="carte">
+        <h2>Base de données</h2>
+        <p>Un fichier <code>.sql</code> avec la structure et toutes les données : documents, lignes d'offre, journal, e-mails relevés, comptes (mots de passe chiffrés).</p>
+        <form method="post" th:action="@{/sauvegardes/base}"><button type="submit">Sauvegarder la base</button></form>
+      </section>
+      <section class="carte">
+        <h2>Site complet</h2>
+        <p>Une archive <code>.zip</code> avec tous les PDF rangés et leurs JSON (dossier <code>documents</code>), plus la sauvegarde de la base.</p>
+        <form method="post" th:action="@{/sauvegardes/site}"><button type="submit">Sauvegarder le site</button></form>
+      </section>
+    </div>
+    <p class="note">Les sauvegardes sont gardées sur le PC dans le dossier <code>sauvegardes</code> du projet, et aucune n'est effacée.
+      Les mots de passe et la clé Claude (fichier <code>.env</code>) n'y sont jamais inclus : gardez une copie de <code>.env</code> à part.</p>
+
+    <h2>Sauvegardes existantes</h2>
+    <p class="vide" th:if="${#lists.isEmpty(sauvegardes)}">Aucune sauvegarde pour l'instant.</p>
+    <table class="liste" th:unless="${#lists.isEmpty(sauvegardes)}">
+      <thead><tr><th>Date</th><th>Type</th><th>Fichier</th><th class="nombre">Taille</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="s : ${sauvegardes}">
+          <td th:text="${#temporals.format(s.le, 'dd.MM.yyyy HH:mm:ss')}"></td>
+          <td><span class="badge" th:classappend="${s.type == 'base de données'} ? 'facture' : 'offre'" th:text="${s.type}"></span></td>
+          <td><code th:text="${s.nom}"></code></td>
+          <td class="nombre" th:text="${s.taille < 1048576} ? ${#numbers.formatDecimal(s.taille / 1024.0, 1, 1)} + ' Ko' : ${#numbers.formatDecimal(s.taille / 1048576.0, 1, 1)} + ' Mo'"></td>
+          <td><a th:href="@{/sauvegardes/{n}(n=${s.nom})}">Télécharger</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+</body>
+</html>

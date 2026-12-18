@@ -1,0 +1,235 @@
+{
+  "id": "TraitementDocs01",
+  "name": "Traitement des documents de l'hôtel",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Lancer à la main",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a33f714e-a39f-5bf9-abdb-8465e1aa9efd"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "traitement-documents",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Lancer depuis le site",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "5b0c7d1e-2f3a-4c5b-9d6e-7f8a9b0c1d2e",
+      "id": "2e77bb46-7911-55f3-8fcf-4b99c484dcaf"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:8000/api/generer",
+        "options": {
+          "timeout": 600000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "nombre",
+              "value": "={{ $json.body && $json.body.nombre !== undefined && $json.body.nombre !== null && $json.body.nombre !== \"\" ? $json.body.nombre : 20 }}"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "1. Générer 20 documents (e-mails)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        100
+      ],
+      "id": "3464b678-ef4e-520a-a401-0ee2b5ffdaa7",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:8000/api/relever",
+        "options": {
+          "timeout": 600000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "2. Relever la boîte mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        100
+      ],
+      "id": "ca3b33ca-a5da-5adf-aa95-70f0924f3503",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://app:8000/api/en-attente",
+        "options": {
+          "timeout": 600000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limite",
+              "value": "={{ (($('Lancer depuis le site').isExecuted ? $('Lancer depuis le site').first().json.body : {}) || {}).limite || 0 }}"
+            }
+          ]
+        }
+      },
+      "name": "3. PDF en attente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        100
+      ],
+      "id": "7d219f5a-be15-5e8f-9746-1333e7141342",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "fichiers",
+        "options": {}
+      },
+      "name": "Un élément par PDF",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        960,
+        100
+      ],
+      "id": "954b7185-3d98-554d-ab1f-11f78d7bbd87"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "TraiterUnPdf01",
+          "mode": "id"
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "4. Traiter chaque PDF (une exécution par PDF)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        100
+      ],
+      "id": "de8f54fb-5ae3-5935-a0b0-d27125bc924a"
+    }
+  ],
+  "connections": {
+    "Lancer à la main": {
+      "main": [
+        [
+          {
+            "node": "1. Générer 20 documents (e-mails)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lancer depuis le site": {
+      "main": [
+        [
+          {
+            "node": "1. Générer 20 documents (e-mails)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Générer 20 documents (e-mails)": {
+      "main": [
+        [
+          {
+            "node": "2. Relever la boîte mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Relever la boîte mail": {
+      "main": [
+        [
+          {
+            "node": "3. PDF en attente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. PDF en attente": {
+      "main": [
+        [
+          {
+            "node": "Un élément par PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un élément par PDF": {
+      "main": [
+        [
+          {
+            "node": "4. Traiter chaque PDF (une exécution par PDF)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

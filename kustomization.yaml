@@ -1,0 +1,41 @@
+# Version Kubernetes de l'application (Docker Desktop) : kubectl apply -k .
+# Voir k8s/LISEZMOI.md. Le secret « bf-ia-secrets » est créé à partir de .env par k8s/deployer.ps1
+# (jamais écrit dans le dépôt).
+namespace: bf-ia
+resources:
+  - k8s/namespace.yaml
+  - k8s/mysql.yaml
+  - k8s/mail.yaml
+  - k8s/app.yaml
+  - k8s/n8n.yaml
+  - k8s/supervision.yaml
+generatorOptions:
+  disableNameSuffixHash: false
+configMapGenerator:
+  - name: n8n-workflows
+    files:
+      - n8n/traitement-documents.json
+      - n8n/traiter-un-pdf.json
+  - name: n8n-demarrage
+    files:
+      - k8s/n8n-demarrage.sh
+  - name: mysql-init
+    files:
+      - docker/mysql-init/10-grafana.sh
+  - name: prometheus-config
+    files:
+      - k8s/supervision/prometheus.yml
+  - name: blackbox-config
+    files:
+      - supervision/blackbox.yml
+  - name: grafana-tableaux
+    files:
+      - grafana/dashboards/documents.json
+      - grafana/dashboards/technique.json
+  - name: grafana-sources
+    files:
+      - grafana/provisioning/datasources/mysql.yml
+      - grafana/provisioning/datasources/prometheus.yml
+  - name: grafana-fournisseurs
+    files:
+      - grafana/provisioning/dashboards/hotel.yml

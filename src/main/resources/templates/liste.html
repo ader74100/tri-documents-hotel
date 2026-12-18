@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titre})}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1 th:text="${titre}">Liste</h1>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <form th:if="${type == 'facture'}" method="post" th:action="@{/factures/lire}" class="action">
+      <button type="submit" th:disabled="${nonLues == 0}"
+              th:text="${nonLues == 0} ? 'Toutes les factures sont lues' : |Lire les factures pas encore lues (${nonLues})|"></button>
+      <span class="note">QR-facture lu sans IA, puis fournisseur, date, numéro et montants lus par Claude.</span>
+    </form>
+    <form th:if="${type == 'offre'}" method="post" th:action="@{/offres/lire}" class="action">
+      <button type="submit" th:disabled="${nonLues == 0}"
+              th:text="${nonLues == 0} ? 'Toutes les offres sont lues' : |Lire les offres pas encore lues (${nonLues})|"></button>
+      <span class="note">Fournisseur, date, validité, total HT et chaque ligne lus par Claude.</span>
+    </form>
+    <form th:if="${page == 'a-verifier' and !documents.isEmpty()}" method="post" th:action="@{/a-verifier/tout-verifier}" class="action">
+      <button type="submit" th:text="|Tout marquer comme vérifié (${documents.size()})|"></button>
+    </form>
+    <form th:if="${type != null and nonOuvertsParType.get(type) > 0}" method="post" th:action="@{/documents/marquer-lus}" class="action">
+      <input type="hidden" name="type" th:value="${type}">
+      <button type="submit" class="secondaire" th:text="|Tout marquer comme lu (${nonOuvertsParType.get(type)})|"></button>
+    </form>
+    <p class="vide" th:if="${#lists.isEmpty(documents)}">Aucun document.</p>
+
+    <table class="liste" th:unless="${#lists.isEmpty(documents)}">
+      <thead>
+      <tr>
+        <th>Statut</th>
+        <th th:if="${type == null}">Type</th>
+        <th>Fournisseur</th>
+        <th>Date</th>
+        <th th:if="${type == 'facture'}">N°</th>
+        <th th:if="${type == 'offre'}">Valable jusqu'au</th>
+        <th class="num" th:if="${type == null or type == 'facture' or type == 'offre'}">Montant</th>
+        <th>Fichier</th>
+        <th>Arrivé par · traité le</th>
+        <th>Remarques</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="d : ${documents}" class="cliquable" th:classappend="${d.retire()} ? 'retire' : (${d.nonOuvert()} ? 'non-ouvert')"
+          th:data-href="@{/documents/{id}(id=${d.id})}">
+        <td><span class="badge" th:classappend="${d.aVerifier()} ? 'averifier' : 'ok'" th:text="${d.statut}"></span></td>
+        <td th:if="${type == null}"><span class="badge" th:classappend="${d.type == 'facture'} ? 'facture' : (${d.type == 'offre'} ? 'offre' : (${d.type == 'courrier'} ? 'autre' : 'manuel'))" th:text="${d.type}"></span></td>
+        <td th:text="${d.fournisseur} ?: '–'"></td>
+        <td th:text="${@formats.date(d.date())}"></td>
+        <td th:if="${type == 'facture'}" th:text="${d.numero} ?: '–'"></td>
+        <td th:if="${type == 'offre'}" th:text="${@formats.date(d.validite)}"></td>
+        <td class="num" th:if="${type == null or type == 'facture' or type == 'offre'}">
+          <span th:text="${@formats.chf(d.montant())}"></span>
+          <small th:if="${d.montant() != null}" th:text="${d.type == 'offre'} ? 'HT' : (${d.type == 'facture'} ? 'TTC' : '')"></small>
+        </td>
+        <td><a th:href="@{/documents/{id}(id=${d.id})}" th:text="${d.nom()}"></a></td>
+        <td><span th:text="${d.provenance} ?: '–'"></span><br><small class="horodatage" th:text="${@formats.horodatage(d.misAJourLe)}"></small></td>
+        <td>
+          <span th:if="${d.retire()}" th:text="'retiré du dossier le ' + ${@formats.horodatage(d.retireLe)}"></span>
+          <span th:unless="${d.retire()}" th:text="${#strings.listJoin(d.motifs, ' ; ')}"></span>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

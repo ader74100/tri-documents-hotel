@@ -1,5 +1,9 @@
 # Tri des documents de l'hôtel
 
+> **Branche `v3`** : l'application est réécrite en **Java (Spring Boot)** avec **MySQL**,
+> sous forme de site web avec un menu à gauche. Voir [docs/V3.md](docs/V3.md).
+> La description ci-dessous est celle de la version Python (V1/V2) ; les règles restent les mêmes.
+
 L'hôtel reçoit tout dans la même boîte : factures, offres, courrier.
 Cette application trie les PDF, en tire les informations utiles et les range dans un tableau.
 Elle utilise **Claude** (API Anthropic, modèle `claude-opus-5-5`) pour trier et extraire,
@@ -88,7 +92,8 @@ et la menuiserie (QR 2'932.65 ≠ total 2'954.35) sont « à vérifier ».
 
 ```bash
 copy .env.example .env        # Windows (ou : cp .env.example .env)
-# ouvrir .env et mettre votre clé ANTHROPIC_API_KEY (créée sur https://platform.claude.com)
+# ouvrir .env : mettre votre clé ANTHROPIC_API_KEY (créée sur https://platform.claude.com)
+# et choisir les mots de passe MySQL (V2)
 docker compose up --build
 ```
 

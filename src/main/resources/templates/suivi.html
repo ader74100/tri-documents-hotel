@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Suivi en direct')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Suivi en direct</h1>
+    <p class="note">Le nom de chaque fichier pendant son traitement (tri, lecture de facture ou d'offre), qu'il soit lancé
+      par n8n ou depuis le site. Mise à jour toutes les 2 secondes.</p>
+
+    <section class="carte">
+      <h2>En cours <span class="pastille-direct" aria-hidden="true"></span></h2>
+      <p class="vide" id="aucun-en-cours" th:classappend="${#lists.isEmpty(enCours)} ? '' : 'cache'">Aucun fichier en cours de traitement.</p>
+      <table class="liste" id="table-en-cours" th:classappend="${#lists.isEmpty(enCours)} ? 'cache' : ''">
+        <thead><tr><th>Fichier</th><th>Étape</th><th>Depuis</th><th class="num">Durée</th></tr></thead>
+        <tbody id="en-cours">
+          <tr th:each="e : ${enCours}">
+            <td><strong th:text="${e.fichier}"></strong></td>
+            <td th:text="${e.etape}"></td>
+            <td class="horodatage" th:text="${@formats.heure(e.depuis)}"></td>
+            <td class="num" th:text="${e.secondes()} + ' s'"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2>Derniers traitements</h2>
+    <p class="vide" id="aucun-termine" th:classappend="${#lists.isEmpty(termines)} ? '' : 'cache'">Rien depuis le dernier démarrage de l'application. Le journal de chaque document reste dans sa fiche et dans l'historique.</p>
+    <table class="liste" id="table-termines" th:classappend="${#lists.isEmpty(termines)} ? 'cache' : ''">
+      <thead><tr><th>Début</th><th>Fichier</th><th>Étape</th><th class="num">Durée</th><th>Résultat</th></tr></thead>
+      <tbody id="termines">
+        <tr th:each="t : ${termines}">
+          <td class="horodatage" th:text="${@formats.horodatageSecondes(t.debut)}"></td>
+          <td th:text="${t.fichier}"></td>
+          <td th:text="${t.etape}"></td>
+          <td class="num" th:text="${t.secondes()} + ' s'"></td>
+          <td th:class="${t.erreur} ? 'faux' : 'resultat'" th:text="${t.resultat}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+<script th:src="@{/js/suivi.js}"></script>
+</body>
+</html>

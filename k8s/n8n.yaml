@@ -1,0 +1,74 @@
+# n8n : orchestre le traitement en appelant l'API de l'application (http://app:8000).
+# L'application appelle n8n sur http://n8n:5678 (comme dans Docker).
+apiVersion: v1
+kind: Service
+metadata:
+  name: n8n
+spec:
+  selector: {app: n8n}
+  ports: [{name: http, port: 5678, targetPort: 5678}]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: n8n-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 2Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # base SQLite : une seule copie à la fois
+  selector:
+    matchLabels: {app: n8n}
+  template:
+    metadata:
+      labels: {app: n8n}
+    spec:
+      enableServiceLinks: false   # pas de variables *_PORT ajoutées par Kubernetes (n8n lit N8N_PORT)
+      securityContext: {fsGroup: 1000}
+      containers:
+        - name: n8n
+          image: n8nio/n8n:2.49.9
+          command: ["/bin/sh", "/demarrage/n8n-demarrage.sh"]
+          env:
+            - {name: GENERIC_TIMEZONE, value: Europe/Zurich}
+            - {name: TZ, value: Europe/Zurich}
+            - {name: N8N_SECURE_COOKIE, value: "false"}
+            - {name: N8N_DIAGNOSTICS_ENABLED, value: "false"}
+            - {name: N8N_PERSONALIZATION_ENABLED, value: "false"}
+            - {name: EXECUTIONS_DATA_SAVE_ON_SUCCESS, value: all}
+            - {name: EXECUTIONS_DATA_SAVE_ON_ERROR, value: all}
+            - {name: EXECUTIONS_DATA_SAVE_ON_PROGRESS, value: "true"}
+            - {name: EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS, value: "true"}
+            - {name: WEBHOOK_URL, value: "http://localhost:5680/"}
+            - {name: API_JETON, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: API_JETON}}}
+            - {name: N8N_PROJET_ID, valueFrom: {secretKeyRef: {name: bf-ia-secrets, key: N8N_PROJET_ID, optional: true}}}
+          ports: [{containerPort: 5678}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: 5678}
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: {path: /healthz, port: 5678}
+            initialDelaySeconds: 120
+            periodSeconds: 30
+          resources:
+            requests: {memory: 384Mi, cpu: 100m}
+            limits: {memory: 1Gi}
+          volumeMounts:
+            - {name: n8n-data, mountPath: /home/node/.n8n}
+            - {name: workflows, mountPath: /workflows, readOnly: true}
+            - {name: demarrage, mountPath: /demarrage, readOnly: true}
+      volumes:
+        - name: n8n-data
+          persistentVolumeClaim: {claimName: n8n-data}
+        - name: workflows
+          configMap: {name: n8n-workflows}
+        - name: demarrage
+          configMap: {name: n8n-demarrage}

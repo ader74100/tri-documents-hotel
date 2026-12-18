@@ -2,7 +2,188 @@ services:
   app:
     build: .
     ports:
-      - "${PORT:-8000}:8000"   # autre port : PORT=8001 dans .env
+      - "127.0.0.1:${PORT:-8000}:8000"   # votre PC seulement ; autre port : PORT=8001 dans .env
     env_file: .env
+    environment:
+      MYSQL_HOST: mysql
+      API_JETON: ${API_JETON:?à définir dans .env}
+      DOSSIER_DOCUMENTS: /srv/documents
+      DOSSIER_SAUVEGARDES: /srv/sauvegardes
     volumes:
       - ./documents:/srv/documents
+      - ./sauvegardes:/srv/sauvegardes   # Administration > Sauvegardes
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mail:
+        condition: service_started
+
+  # Base de données MySQL (depuis la V2). Les données sont gardées dans le volume « mysql-data »,
+  # même quand les conteneurs sont arrêtés ou reconstruits.
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?à définir dans .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?à définir dans .env}
+      GRAFANA_MYSQL_MOT_DE_PASSE: ${GRAFANA_MYSQL_MOT_DE_PASSE:?à définir dans .env}
+      EXPORTER_MYSQL_MOT_DE_PASSE: ${EXPORTER_MYSQL_MOT_DE_PASSE:?à définir dans .env}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"   # accès depuis votre PC (ex. MySQL Workbench)
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Boîte mail générique de BF IA Les Creas : documents@bf-ia-les-creas.local (serveur GreenMail).
+  # Serveur de test local : les e-mails restent en mémoire et disparaissent au redémarrage
+  # du conteneur (les PDF déjà relevés sont gardés dans documents/ et dans MySQL).
+  mail:
+    image: greenmail/standalone:2.1.18
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.users=documents:${COURRIEL_MOT_DE_PASSE:?à définir dans .env}@bf-ia-les-creas.local
+    ports:
+      - "127.0.0.1:${COURRIEL_SMTP_PORT_PC:-3025}:3025"   # envoi (SMTP) depuis votre PC
+      - "127.0.0.1:${COURRIEL_IMAP_PORT_PC:-3143}:3143"   # lecture (IMAP), ex. avec Thunderbird
+
+  # Automatisation : n8n orchestre le processus en appelant l'API de l'application.
+  # Éditeur : http://localhost:5678 (compte propriétaire créé à la première ouverture).
+  # Le workflow n8n/traitement-documents.json est importé au démarrage quand il a changé.
+  n8n:
+    image: n8nio/n8n:2.49.9
+    environment:
+      GENERIC_TIMEZONE: Europe/Zurich
+      TZ: Europe/Zurich
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # garder toutes les exécutions et les montrer pendant qu'elles tournent
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: all
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+      EXECUTIONS_DATA_SAVE_ON_PROGRESS: "true"
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "true"
+      WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
+      N8N_PROJET_ID: ${N8N_PROJET_ID:-}
+      # Jeton envoyé par les workflows à l'API de l'application (en-tête X-Api-Jeton)
+      API_JETON: ${API_JETON:?à définir dans .env}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        # N8N_PROJET_ID (dans .env) : projet personnel du compte n8n de l'utilisateur, pour qu'il
+        # voie les workflows et leurs exécutions ; vide = import sans propriétaire indiqué
+        projet=$${N8N_PROJET_ID:+--projectId=$$N8N_PROJET_ID}
+        # identifiant n8n « Header Auth » X-Api-Jeton, recréé à chaque démarrage depuis API_JETON
+        # (fichier temporaire effacé tout de suite après l'import)
+        cred=/tmp/jeton-api.json
+        umask 077
+        printf '[{"id":"JetonApi01","name":"Jeton API application","type":"httpHeaderAuth","data":{"name":"X-Api-Jeton","value":"%s"}}]' "$$API_JETON" > $$cred
+        n8n import:credentials --input=$$cred $$projet || true
+        rm -f $$cred
+        marque=/home/node/.n8n/importe-$$(cat /workflows/*.json | md5sum | cut -c1-12)-$${N8N_PROJET_ID:-aucun}
+        if [ ! -f $$marque ]; then
+          n8n import:workflow --separate --input=/workflows/ $$projet && touch $$marque
+          for id in TraiterUnPdf01 TraitementDocs01; do
+            n8n update:workflow --id=$$id --active=true || n8n publish:workflow --id=$$id || true
+          done
+        fi
+        exec n8n start
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+
+  # Tableau de bord Grafana sur la base MySQL (lecture seule), provisionné automatiquement.
+  # http://localhost:3000 (GRAFANA_PORT) : consultation sans compte ; admin / GRAFANA_MOT_DE_PASSE.
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      GRAFANA_MYSQL_MOT_DE_PASSE: ${GRAFANA_MYSQL_MOT_DE_PASSE:?à définir dans .env}
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_MOT_DE_PASSE:?à définir dans .env}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_SECURITY_COOKIE_SAMESITE: lax
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_AUTH_ANONYMOUS_HIDE_VERSION: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"   # affiché dans le site (Vue d'ensemble > Dashboard ...)
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+      GF_DATE_FORMATS_DEFAULT_TIMEZONE: Europe/Zurich
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/documents.json
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # --- Supervision technique (tableau de bord Grafana « Technique ») : rien n'est ouvert sur le PC ---
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./supervision/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  # État du serveur MySQL (utilisateur « exporter », lecture de l'état seulement)
+  mysqld-exporter:
+    image: prom/mysqld-exporter:v0.21.0
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=exporter
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: ${EXPORTER_MYSQL_MOT_DE_PASSE:?à définir dans .env}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # CPU, mémoire et réseau de chaque conteneur Docker (lecture seule)
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service
+      - --disable_metrics=percpu,sched,tcp,udp,disk,diskIO,hugetlb,referenced_memory,cpu_topology,resctrl,advtcp,process,cpuset,memory_numa
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+
+  # Disponibilité des services (application, n8n, Grafana, MySQL, mail)
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.30.0
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./supervision/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  mysql-data:
+  n8n-data:

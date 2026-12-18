@@ -1,0 +1,365 @@
+{
+  "id": "TraiterUnPdf01",
+  "name": "Traiter un PDF (une exécution par document)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "name": "Un PDF reçu",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        100
+      ],
+      "id": "86b87040-7e64-59c8-bb3b-5bb677d91b4e"
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "fichier",
+              "value": "={{ $json.fichiers }}"
+            }
+          ]
+        }
+      },
+      "name": "Fichier traité",
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        240,
+        100
+      ],
+      "id": "9a1c2b3d-4e5f-5a6b-8c7d-0e1f2a3b4c5d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:8000/api/trier",
+        "options": {
+          "timeout": 600000
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fichier",
+              "value": "={{ $json.fichiers }}"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "4. Trier avec Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        100
+      ],
+      "id": "87f51a7a-e420-5380-a7d9-e9bde44bd32e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ ({facture: 0, offre: 1, courrier: 2})[$json.categorie] ?? 3 }}"
+      },
+      "name": "Selon la catégorie",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        720,
+        100
+      ],
+      "id": "41b71ce2-0e35-5884-bb56-df54ad38ad83"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://app:8000/api/factures/{{ $json.documentId }}/lire",
+        "options": {
+          "timeout": 600000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "5. Lire la facture (QR + Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        -80
+      ],
+      "id": "789f96e3-9f1e-5632-8570-b4ade1e4595e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $json.statut === 'ok' ? 0 : 1 }}"
+      },
+      "name": "Contrôle de la facture",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1240,
+        -80
+      ],
+      "id": "e9ff0181-5e70-50ee-9d08-195db247e0d7"
+    },
+    {
+      "parameters": {},
+      "name": "Facture ok",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        -160
+      ],
+      "id": "f16da195-892b-5157-b395-d3ff670dca2c"
+    },
+    {
+      "parameters": {},
+      "name": "Facture à vérifier",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        0
+      ],
+      "id": "11b2e638-160d-5304-ab8b-329c985e70ea"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://app:8000/api/offres/{{ $json.documentId }}/lire",
+        "options": {
+          "timeout": 600000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "6. Lire l'offre (Claude)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        160
+      ],
+      "id": "a02a4b0e-e818-569c-accc-a90fb2eeef6a",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JetonApi01",
+          "name": "Jeton API application"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 2,
+        "output": "={{ $json.statut === 'ok' ? 0 : 1 }}"
+      },
+      "name": "Contrôle de l'offre",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1240,
+        160
+      ],
+      "id": "db958ee5-de77-5322-b690-d7067fcc9765"
+    },
+    {
+      "parameters": {},
+      "name": "Offre ok",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        100
+      ],
+      "id": "fc8d9d2e-7889-532d-bb88-bb1eab0bf23b"
+    },
+    {
+      "parameters": {},
+      "name": "Offre à vérifier",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        220
+      ],
+      "id": "08fadbd1-7533-5768-9ded-118af876f35d"
+    },
+    {
+      "parameters": {},
+      "name": "Courrier rangé",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        980,
+        320
+      ],
+      "id": "fd6bd1e9-bdab-5884-8696-0f8cd85337bd"
+    },
+    {
+      "parameters": {},
+      "name": "À trier à la main",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        980,
+        440
+      ],
+      "id": "b79b7042-53c2-5376-aa7e-3609441d75aa"
+    }
+  ],
+  "connections": {
+    "4. Trier avec Claude": {
+      "main": [
+        [
+          {
+            "node": "Selon la catégorie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selon la catégorie": {
+      "main": [
+        [
+          {
+            "node": "5. Lire la facture (QR + Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "6. Lire l'offre (Claude)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Courrier rangé",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "À trier à la main",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Lire la facture (QR + Claude)": {
+      "main": [
+        [
+          {
+            "node": "Contrôle de la facture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrôle de la facture": {
+      "main": [
+        [
+          {
+            "node": "Facture ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Facture à vérifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. Lire l'offre (Claude)": {
+      "main": [
+        [
+          {
+            "node": "Contrôle de l'offre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrôle de l'offre": {
+      "main": [
+        [
+          {
+            "node": "Offre ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Offre à vérifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un PDF reçu": {
+      "main": [
+        [
+          {
+            "node": "Fichier traité",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fichier traité": {
+      "main": [
+        [
+          {
+            "node": "4. Trier avec Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

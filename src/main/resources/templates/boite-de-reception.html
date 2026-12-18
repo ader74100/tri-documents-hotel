@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Boîte de réception')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Boîte de réception</h1>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+    <p class="alerte" th:unless="${cleClaude}">
+      Aucune clé Claude configurée : ajoutez ANTHROPIC_API_KEY dans le fichier .env, sinon chaque PDF partira « à trier à la main ».
+    </p>
+
+    <section class="carte">
+      <h2>E-mails</h2>
+      <p>Boîte mail générique : <code th:text="${adresse}"></code>. Les PDF joints aux e-mails arrivent ici.</p>
+      <form method="post" th:action="@{/boite-de-reception/relever}">
+        <button type="submit">Relever les e-mails</button>
+      </form>
+      <p class="vide" th:if="${#lists.isEmpty(courriels)}">Aucun e-mail relevé pour l'instant.</p>
+      <details th:unless="${#lists.isEmpty(courriels)}">
+        <summary th:text="|Derniers e-mails relevés (${#lists.size(courriels)})|"></summary>
+        <table>
+          <thead><tr><th>De</th><th>Sujet</th><th>Relevé le</th><th>PDF joints</th></tr></thead>
+          <tbody>
+          <tr th:each="c : ${courriels}">
+            <td th:text="${c.get('expediteur')}"></td>
+            <td th:text="${c.get('sujet')}"></td>
+            <td th:text="${@formats.horodatage(c.get('releve_le'))}"></td>
+            <td th:text="${c.get('pieces_jointes')}"></td>
+          </tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="carte">
+      <h2>Déposer des PDF à la main</h2>
+      <form method="post" th:action="@{/boite-de-reception/deposer}" enctype="multipart/form-data">
+        <input type="file" name="fichiers" accept="application/pdf,.pdf" multiple required>
+        <button type="submit">Déposer</button>
+      </form>
+      <p class="note">Vous pouvez aussi copier les PDF directement dans le dossier <code>documents</code> du projet.</p>
+    </section>
+
+    <section class="carte">
+      <h2>Trier avec Claude</h2>
+      <p th:if="${#lists.isEmpty(enAttente)}" class="vide">Aucun PDF en attente.</p>
+      <div th:unless="${#lists.isEmpty(enAttente)}">
+        <p th:text="|${#lists.size(enAttente)} PDF en attente :|"></p>
+        <ul><li th:each="n : ${enAttente}" th:text="${n}"></li></ul>
+      </div>
+      <form method="post" th:action="@{/boite-de-reception/trier}">
+        <button type="submit">Relever les e-mails et trier</button>
+      </form>
+    </section>
+
+    <section th:if="${resultats}">
+      <h2>Résultat du tri <small class="horodatage" th:if="${trieLe}" th:text="|du ${@formats.horodatage(trieLe)}|"></small></h2>
+      <p th:if="${!#maps.isEmpty(attendus)}" class="note">« Type réel » : connu pour les documents générés ; ✓ si Claude a trouvé juste.</p>
+      <table>
+        <thead><tr><th>Fichier</th><th>Provenance</th><th>Type réel</th><th>Catégorie</th><th>Confiance</th><th>Raison</th><th>Rangé dans</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${resultats}">
+          <td th:text="${r.fichier}"></td>
+          <td th:text="${r.provenance != null} ? ${r.provenance.origine} : '–'"></td>
+          <td th:with="a=${attendus.get(r.fichier)}">
+            <span th:if="${a == null}">–</span>
+            <span th:if="${a != null}" th:text="${a == r.categorie} ? |${a} ✓| : |${a} ✗|"
+                  th:class="${a == r.categorie} ? 'juste' : 'faux'"></span>
+          </td>
+          <td><span class="badge" th:classappend="${r.categorie == 'facture'} ? 'facture' : (${r.categorie == 'offre'} ? 'offre' : (${r.categorie == 'courrier'} ? 'autre' : 'manuel'))"
+                    th:text="${r.categorie}"></span></td>
+          <td th:text="${r.confiance != null} ? ${#numbers.formatPercent(r.confiance, 1, 0)} : '–'"></td>
+          <td th:text="${r.motif == 'ok'} ? ${r.raison} : ${r.motif}"></td>
+          <td><code th:text="${r.rangeDans}"></code></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
