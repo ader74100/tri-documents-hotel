@@ -27,4 +27,5 @@ kubectl delete service app-navigateur n8n-navigateur -n bf-ia --ignore-not-found
 kubectl rollout restart deployment/app -n bf-ia
 kubectl rollout status deployment/app -n bf-ia --timeout=300s
 kubectl get pods,svc -n bf-ia
-Write-Host "Accès depuis ce PC seulement : lancer k8s\acces-local.ps1, puis http://localhost:8002 (site) et http://localhost:5680 (n8n)"
+# les tunnels se rouvrent tout seuls ; on les (re)lance au cas où ils ne tournaient pas encore
+& (Join-Path $PSScriptRoot "acces-local.ps1")

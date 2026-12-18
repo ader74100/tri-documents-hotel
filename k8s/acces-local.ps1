@@ -2,8 +2,8 @@
 #   site : http://localhost:8002     n8n : http://localhost:5680     Grafana : http://localhost:3001
 # Rien n'est ouvert au réseau local. À relancer après chaque redémarrage du PC :
 #   powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1
-# Les tunnels tournent en arrière-plan (fenêtres cachées) et se rouvrent tout seuls si l'application
-# redémarre. Pour les fermer : powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1 -Arreter
+# Les tunnels tournent en arrière-plan (fenêtres cachées) et se rouvrent tout seuls quand l'application
+# est mise à jour ou redémarre (vérification toutes les 10 secondes). Pour les fermer : powershell -ExecutionPolicy Bypass -File k8s\acces-local.ps1 -Arreter
 param([switch]$Arreter)
 
 $marque = "bf-ia-tunnel"
@@ -17,10 +17,11 @@ Get-CimInstance Win32_Process -Filter "Name = 'kubectl.exe'" |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 if ($Arreter) { Write-Host "Tunnels fermés."; return }
 
+$script = Join-Path $PSScriptRoot "tunnel.ps1"
 function Lancer($service, $local, $distant) {
-    # boucle : si le tunnel tombe (pod redémarré), il est rouvert après 2 secondes
-    $boucle = "`$null = '$marque'; while (`$true) { kubectl port-forward --address 127.0.0.1 -n bf-ia service/$service ${local}:${distant}; Start-Sleep -Seconds 2 }"
-    Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile", "-Command", $boucle | Out-Null
+    # chaque tunnel est surveillé et rouvert tout seul après une mise à jour de l'app (voir tunnel.ps1)
+    Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$script`"",
+        "-Service", $service, "-Local", $local, "-Distant", $distant, "-Marque", $marque | Out-Null
 }
 
 Lancer "app" 8002 8000
