@@ -4,6 +4,22 @@
 (function () {
   "use strict";
   var CLE = "bf-ia-demo";
+  var CLE_SON = "bf-ia-demo-son";
+  // narration : une voix par bulle (static/audio/demo/nNN.mp3, générées une fois avec ElevenLabs)
+  var voix = new Audio();
+  function sonActif() { return sessionStorage.getItem(CLE_SON) !== "non"; }
+  function numeroVoix(numPage, index) {
+    var n = index + 1;
+    for (var i = 0; i < numPage; i++) n += PAGES[i].etapes.length;
+    return (n < 10 ? "0" : "") + n;
+  }
+  function dire(numPage, index, bouton) {
+    voix.pause();
+    if (!sonActif()) return;
+    voix.src = "/audio/demo/n" + numeroVoix(numPage, index) + ".mp3";
+    // le navigateur peut refuser la lecture automatique sur une nouvelle page : le bouton reste là pour relancer
+    voix.play().catch(function () { if (bouton) bouton.textContent = "▶ Écouter"; });
+  }
 
   var PAGES = [
     { chemin: "/", etapes: [
@@ -56,13 +72,31 @@
       doneBtnText: derniere ? "Terminer" : "Page suivante",
       allowClose: true,
       steps: etapes,
+      onPopoverRender: function (popover, opts) {
+        var index = opts.state.activeIndex;
+        var bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = "demo-son";
+        bouton.textContent = sonActif() ? "🔊 Son" : "🔇 Muet";
+        bouton.title = "Couper ou remettre la voix";
+        bouton.addEventListener("click", function () {
+          if (bouton.textContent.indexOf("Écouter") >= 0) { sessionStorage.setItem(CLE_SON, "oui"); }
+          else { sessionStorage.setItem(CLE_SON, sonActif() ? "non" : "oui"); }
+          bouton.textContent = sonActif() ? "🔊 Son" : "🔇 Muet";
+          if (sonActif()) dire(numPage, index, bouton); else voix.pause();
+        });
+        popover.footerButtons.insertBefore(bouton, popover.footerButtons.firstChild);
+        dire(numPage, index, bouton);
+      },
       onNextClick: function () {
+        voix.pause();
         if (d.hasNextStep()) { d.moveNext(); return; }
         if (derniere) { arreter(); d.destroy(); return; }
         sessionStorage.setItem(CLE, String(numPage + 1));
         location.href = PAGES[numPage + 1].chemin;
       },
-      onCloseClick: function () { arreter(); d.destroy(); }
+      onPrevClick: function () { voix.pause(); d.movePrevious(); },
+      onCloseClick: function () { voix.pause(); arreter(); d.destroy(); }
     });
     d.drive();
   }
