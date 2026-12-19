@@ -37,7 +37,7 @@
           <div class="archi-titre">Données et supervision</div>
           <div class="bloc"><strong>MySQL 8.4</strong><small>documents, lignes, journal, comptes, règles, propositions des agents, sessions</small></div>
           <div class="bloc"><strong>Grafana</strong><small>dashboards documents et technique</small></div>
-          <div class="bloc"><strong>Prometheus</strong><small>+ mysqld-exporter, blackbox, cAdvisor du nœud</small></div>
+          <div class="bloc"><strong>Prometheus</strong><small>+ mysqld-exporter, blackbox, cAdvisor du nœud ; 18 règles d'alerte</small></div>
         </div>
       </div>
       <div class="bloc socle"><strong>Kubernetes (Docker Desktop)</strong><small>espace <code>bf-ia</code> : un pod par service, sondes de santé,
@@ -58,6 +58,7 @@
         <li><strong>Affichage</strong> : pages <em>Thymeleaf</em>, protégées par <em>Spring Security</em> ; dashboards <em>Grafana</em> intégrés.</li>
         <li><strong>Agents</strong> : sur la fiche d'un document à vérifier, <em>Claude</em> appelle lui-même des outils en lecture seule (détail, documents du même fournisseur, règles) dans une boucle limitée, puis propose une correction ou un e-mail au fournisseur. Rien ne change et rien ne part sans votre clic.</li>
         <li><strong>Serveur MCP</strong> : <em>Spring AI</em> expose 6 outils en lecture seule sur <code>/mcp</code> (jeton <code>MCP_JETON</code>). Claude Desktop s'y branche par <em>mcp-remote</em> (Node.js) ; l'agent n8n par son nœud « MCP Client ».</li>
+        <li><strong>Alerting</strong> : l'application publie ses propres compteurs (<code>bf_documents_a_verifier</code>, <code>bf_pdf_en_attente</code>, <code>bf_offres_expirant_7j</code>, <code>bf_montant_a_verifier_chf</code>, <code>bf_traitements_total</code>) ; <em>Prometheus</em> évalue 18 règles toutes les 15 secondes (<code>k8s/supervision/alertes.yml</code>) et la page Alerting &gt; Alertes Prometheus lit leur état par son API.</li>
         <li><strong>Automatisation</strong> : <em>n8n</em> appelle l'API de l'application (avec un jeton) pour faire les mêmes étapes, PDF par PDF ; le nœud « Fichier traité » garde le nom du fichier dans chaque exécution.</li>
       </ol>
     </section>
@@ -83,7 +84,7 @@
           <tr><td><strong>MySQL</strong></td><td>8.4</td><td>Base : documents, lignes d'offre, journal, e-mails, comptes, règles, propositions des agents, sessions du site</td><td>pod <code>mysql-0</code> (dans le cluster seulement)</td></tr>
           <tr><td><strong>n8n</strong></td><td>2.49.9</td><td>Workflows « Traitement des documents », « Traiter un PDF » et « Assistant BF IA (agent) » (AI Agent + Claude + client MCP)</td><td>pod <code>n8n</code>, port 5680</td></tr>
           <tr><td><strong>Grafana</strong></td><td>13.4.0</td><td>Dashboards documents et technique, intégrés au site</td><td>pod <code>grafana</code>, port 3001</td></tr>
-          <tr><td><strong>Prometheus</strong></td><td>3.17.0</td><td>Collecte des mesures techniques</td><td>pod interne</td></tr>
+          <tr><td><strong>Prometheus</strong></td><td>3.17.0</td><td>Collecte des mesures techniques et métier, évaluation des 18 règles d'alerte</td><td>pod interne</td></tr>
           <tr><td><strong>Spring Actuator</strong> + Micrometer</td><td>Boot 3.5</td><td>Santé et mesures de l'application (mémoire, requêtes)</td><td><code>/actuator</code></td></tr>
           <tr><td><strong>mysqld-exporter</strong></td><td>0.21.0</td><td>Mesures de MySQL pour Prometheus</td><td>pod interne</td></tr>
           <tr><td><strong>cAdvisor</strong></td><td>intégré</td><td>Mesures CPU et mémoire de chaque pod, lues par l'API Kubernetes</td><td>nœud Kubernetes (kubelet)</td></tr>
