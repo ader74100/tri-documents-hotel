@@ -365,3 +365,4 @@ details.expression code { display: block; white-space: pre-wrap; word-break: bre
 .driver-popover-description { color: var(--texte); line-height: 1.45; }
 .driver-popover-footer button { font-family: var(--police); border-radius: var(--rayon-petit); text-shadow: none; }
 .driver-popover-next-btn { background: var(--sapin-700) !important; color: #fff !important; border-color: var(--sapin-700) !important; }
+.driver-popover .driver-popover-footer button.demo-son { margin-left: .5rem; margin-right: auto; background: var(--gris-clair) !important; color: var(--texte) !important; border: 1px solid var(--bord-fort) !important; padding: 3px 8px !important; font-size: 12px !important; font-weight: 500; box-shadow: none !important; }
