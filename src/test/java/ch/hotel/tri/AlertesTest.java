@@ -32,6 +32,13 @@ class AlertesTest {
     @Autowired io.micrometer.core.instrument.MeterRegistry registre;
 
     @Test
+    void compteursCreesAZero() {
+        for (String etape : Suivi.ETAPES) {
+            assertThat(registre.find("bf_traitements").tags("etape", etape, "resultat", "erreur").counter()).isNotNull();
+        }
+    }
+
+    @Test
     void mesuresMetierExposees() throws Exception {
         try {
             suivi.suivre("x.pdf", "tri par Claude", () -> { throw new IllegalStateException("panne"); }, r -> "ok");
