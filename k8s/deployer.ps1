@@ -30,5 +30,17 @@ kubectl delete service app-navigateur n8n-navigateur -n bf-ia --ignore-not-found
 if ($avant -eq $apres) { kubectl rollout restart deployment/app -n bf-ia }
 kubectl rollout status deployment/app -n bf-ia --timeout=600s
 kubectl get pods,svc -n bf-ia
-# les tunnels se rouvrent tout seuls ; on les (re)lance au cas où ils ne tournaient pas encore
-& (Join-Path $PSScriptRoot "acces-local.ps1")
+# Les tunnels se rouvrent tout seuls après le changement de pod : on ne les relance que s'ils ne tournent pas.
+# On passe alors par la tâche planifiée, pour qu'ils ne dépendent pas de la fenêtre qui a lancé ce script
+# (sinon ils s'arrêtent avec elle, par exemple quand Claude Desktop redémarre).
+$tunnels = Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" |
+    Where-Object { $_.CommandLine -like "*bf-ia-tunnel*" }
+$tache = Get-ScheduledTask -TaskName "BF IA - tunnels locaux" -ErrorAction SilentlyContinue
+if ($tunnels) {
+    Write-Host "Tunnels déjà ouverts : ils suivent le nouveau pod tout seuls."
+} elseif ($tache) {
+    Start-ScheduledTask -TaskName "BF IA - tunnels locaux"
+    Write-Host "Tunnels relancés par la tâche planifiée."
+} else {
+    & (Join-Path $PSScriptRoot "acces-local.ps1")
+}

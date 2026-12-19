@@ -4,7 +4,7 @@
 <body class="ecran-acces">
 <main class="acces">
   <div class="acces-carte">
-    <h1 th:text="${status == 404} ? 'Page introuvable' : (${status == 403} ? 'Accès refusé' : 'Une erreur s''est produite')">Une erreur s'est produite</h1>
+    <h1 th:text="${status == 404} ? 'Page introuvable' : (${status == 403} ? 'Accès refusé' : 'Une erreur est survenue')">Une erreur est survenue</h1>
     <p th:if="${status == 403}">Votre session a peut-être expiré. Rechargez la page ou reconnectez-vous.</p>
     <p th:if="${status == 404}">Cette adresse n'existe pas sur le site.</p>
     <p th:if="${status != 403 and status != 404}">Réessayez dans un instant. Si l'erreur revient, regardez le journal de l'application.</p>
