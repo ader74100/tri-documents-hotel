@@ -366,3 +366,147 @@ details.expression code { display: block; white-space: pre-wrap; word-break: bre
 .driver-popover-footer button { font-family: var(--police); border-radius: var(--rayon-petit); text-shadow: none; }
 .driver-popover-next-btn { background: var(--sapin-700) !important; color: #fff !important; border-color: var(--sapin-700) !important; }
 .driver-popover .driver-popover-footer button.demo-son { margin-left: .5rem; margin-right: auto; background: var(--gris-clair) !important; color: var(--texte) !important; border: 1px solid var(--bord-fort) !important; padding: 3px 8px !important; font-size: 12px !important; font-weight: 500; box-shadow: none !important; }
+
+/* ==========================================================================
+   Refonte « Registre » (19.12.2026)
+   Sujet : le bureau d'un hôtel du Chablais qui contrôle les papiers de ses fournisseurs.
+   Neige froide plutôt que papier crème, ardoise des toits valaisans, or du mélèze réservé à
+   ce qui demande une action. Un seul élément marquant : la crête des Dents du Midi sous l'en-tête.
+   ========================================================================== */
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap;
+             src: url("../vendor/fonts/instrument-sans.woff2") format("woff2-variations"); }
+@font-face { font-family: "Instrument Sans"; font-style: italic; font-weight: 400 700; font-display: swap;
+             src: url("../vendor/fonts/instrument-sans-italique.woff2") format("woff2-variations"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap;
+             src: url("../vendor/fonts/bricolage-grotesque.woff2") format("woff2-variations"); }
+:root {
+  --ardoise: #1f2b30; --ardoise-2: #2b3a40; --ardoise-doux: #9fb0b4;
+  --neige: #f3f5f4; --brume: #dce3e1; --brume-clair: #e9eeec;
+  --meleze: #b9832a; --meleze-clair: #f7eedc; --meleze-fonce: #7d5512;
+  --sapin: #2e5e4e; --sapin-clair: #e6efeb;
+  --fond: var(--neige); --texte: #1c2629; --doux: #5f6d70; --tres-doux: #8d999b;
+  --bord: var(--brume); --bord-fort: #c6d0cd;
+  --or: var(--meleze); --or-clair: var(--meleze-clair); --or-fonce: var(--meleze-fonce);
+  --sapin-950: var(--ardoise); --sapin-900: var(--ardoise); --sapin-800: #24433a; --sapin-700: var(--sapin); --sapin-600: #3b7462;
+  --sapin-100: var(--sapin-clair); --sapin-50: #f0f4f2;
+  --rayon: 12px; --rayon-petit: 8px;
+  --ombre: 0 1px 0 rgba(31, 43, 48, .04);
+  --ombre-forte: 0 18px 40px -18px rgba(31, 43, 48, .35);
+  --police: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --police-titre: "Bricolage Grotesque", "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --crete: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%201200%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2023%20L120%2021%20L210%2018%20L290%2019%20L360%2015%20L420%2016%20L470%2011%20L500%2013%20L520%206%20L536%2010%20L550%203%20L566%209%20L580%205%20L594%2010%20L610%202%20L626%209%20L640%206%20L656%2012%20L672%208%20L700%2014%20L760%2013%20L820%2017%20L900%2016%20L980%2019%20L1080%2020%20L1200%2022%27%20fill=%27none%27%20stroke=%27%23c9953a%27%20stroke-width=%271.5%27%20vector-effect=%27non-scaling-stroke%27%20stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+}
+body { font-size: 15px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+h1, h2, .tuile-chiffre, .logo-titre, .acces-titre { font-family: var(--police-titre); font-variation-settings: "wdth" 100; }
+h1 { font-size: 2rem; font-weight: 650; letter-spacing: -.025em; color: var(--ardoise); }
+h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; color: var(--ardoise); }
+a { color: var(--sapin); }
+::selection { background: var(--meleze-clair); }
+
+/* En-tête : ardoise mate, crête des Dents du Midi en or */
+.entete { background: var(--ardoise); box-shadow: none; }
+.entete::after { height: 24px; margin-top: -1px; background: var(--ardoise) var(--crete) no-repeat bottom / 100% 100%; }
+.entete-barre { height: 62px; }
+.logo-marque { background: var(--meleze); box-shadow: none; border-radius: 10px; }
+.logo-marque svg { fill: var(--ardoise); }
+.logo-titre { font-size: 1.12rem; font-weight: 650; letter-spacing: -.015em; }
+.logo-sous-titre { text-transform: none; letter-spacing: 0; font-size: .74rem; color: var(--ardoise-doux); }
+.onglet { color: #c3cfd1; font-weight: 500; }
+.onglet::after { background: var(--meleze); height: 2px; }
+.pastille, .non-ouverts { background: var(--meleze); color: #fff; }
+.compte { border-left-color: rgba(255,255,255,.1); }
+.compte .demo-lancer { background: transparent; color: #e9c77f; border: 1px solid rgba(233,199,127,.55); font-weight: 600; }
+.compte .demo-lancer:hover { background: rgba(233,199,127,.12); color: #f6dfa8; }
+.avatar { background: var(--meleze-clair); color: var(--meleze-fonce); }
+.compte button { background: transparent; border-color: rgba(255,255,255,.16); }
+
+/* Barre de gauche : groupes en minuscules, icônes sans pastille */
+.cote { top: 85px; height: calc(100vh - 85px); background: var(--neige); border-right: 1px solid var(--brume); padding-top: 1.4rem; }
+.cote-groupe { text-transform: none; letter-spacing: 0; font-size: .78rem; font-weight: 600; color: var(--tres-doux); padding: 1.1rem .6rem .35rem; }
+.cote a { border-radius: var(--rayon-petit); font-weight: 500; color: #33403f; padding: .42rem .6rem; }
+.cote a:hover { background: var(--brume-clair); color: var(--ardoise); }
+.cote a.actif { background: #fff; color: var(--ardoise); box-shadow: inset 2px 0 0 var(--meleze), 0 0 0 1px var(--brume); }
+.cote .ico { background: none; width: 22px; height: 22px; padding: 1px; stroke: #6b7a7c; }
+.cote a.actif .ico { background: none; stroke: var(--meleze-fonce); }
+.sous-menu .ico { background: var(--brume-clair); stroke: var(--sapin); }
+.sous-menu a.actif { background: var(--meleze-clair); }
+
+/* Accueil : le bandeau devient une page de registre claire */
+.bandeau { background: #fff; color: var(--texte); border: 1px solid var(--brume); border-radius: var(--rayon); box-shadow: none; padding: 1.7rem 2rem 1.6rem; }
+.bandeau::after { right: 0; left: 0; bottom: 0; width: auto; height: 38px; opacity: 1;
+                  background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%201200%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2023%20L120%2021%20L210%2018%20L290%2019%20L360%2015%20L420%2016%20L470%2011%20L500%2013%20L520%206%20L536%2010%20L550%203%20L566%209%20L580%205%20L594%2010%20L610%202%20L626%209%20L640%206%20L656%2012%20L672%208%20L700%2014%20L760%2013%20L820%2017%20L900%2016%20L980%2019%20L1080%2020%20L1200%2022%20L1200%2024%20L0%2024%20Z%27%20fill=%27%23f3f5f4%27/%3E%3Cpath%20d=%27M0%2023%20L120%2021%20L210%2018%20L290%2019%20L360%2015%20L420%2016%20L470%2011%20L500%2013%20L520%206%20L536%2010%20L550%203%20L566%209%20L580%205%20L594%2010%20L610%202%20L626%209%20L640%206%20L656%2012%20L672%208%20L700%2014%20L760%2013%20L820%2017%20L900%2016%20L980%2019%20L1080%2020%20L1200%2022%27%20fill=%27none%27%20stroke=%27%23c6d0cd%27%20stroke-width=%271.2%27%20vector-effect=%27non-scaling-stroke%27%20stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat bottom / 100% 100%; }
+.bandeau-date { text-transform: none; letter-spacing: 0; font-size: .9rem; color: var(--meleze-fonce); font-weight: 600; }
+.bandeau-date::first-letter { text-transform: uppercase; }
+.bandeau h1 { color: var(--ardoise); font-size: 2.3rem; margin: .2rem 0 .35rem; }
+.bandeau p { color: var(--doux); }
+.bandeau .actions { margin-bottom: 1.2rem; }
+.bandeau a.bouton { background: var(--meleze); color: #fff; }
+.bandeau a.bouton:hover { background: var(--meleze-fonce); color: #fff; }
+.bandeau a.bouton.secondaire, .bandeau button.secondaire { background: #fff; color: var(--ardoise); border: 1px solid var(--bord-fort); }
+.bandeau a.bouton.secondaire:hover, .bandeau button.secondaire:hover { background: var(--neige); }
+
+/* Tuiles : une seule bande de chiffres séparés par des filets, pas des cartes */
+.tuiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tuiles, .tuiles.duo { gap: 0; background: #fff; border: 1px solid var(--brume); border-radius: var(--rayon); overflow: hidden; }
+.tuile { border: 0; border-radius: 0; box-shadow: none; border-left: 1px solid var(--brume); margin-left: -1px; padding: 1.1rem 1.35rem 1.2rem; background: none; }
+.tuile::before { display: none; }
+.tuile:hover { transform: none; box-shadow: none; background: var(--neige); }
+.tuile-chiffre { font-size: 2.3rem; font-weight: 600; letter-spacing: -.035em; color: var(--ardoise); order: -1; }
+.tuile-libelle { font-size: .9rem; }
+.tuile-alerte { background: none; padding: 0; color: var(--meleze-fonce); font-size: .82rem; }
+.tuile-alerte::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--meleze); margin-right: .4rem; vertical-align: .05em; }
+.tuile.argent .tuile-chiffre { color: var(--meleze-fonce); }
+.tuile.alerte-declenchee .tuile-chiffre { color: var(--rouge); }
+
+/* Tableaux : en-têtes en minuscules, filets fins, lignes à vérifier marquées en or */
+table { border-color: var(--brume); border-radius: var(--rayon); box-shadow: none; }
+th { text-transform: none; letter-spacing: 0; font-size: .8rem; font-weight: 600; color: var(--doux); background: var(--neige); border-bottom-color: var(--brume); }
+th, td { border-bottom-color: var(--brume-clair); padding: .7rem 1rem; }
+tr.cliquable:hover td { background: #f7f9f8; }
+tr.non-ouvert td { background: #fffcf4; }
+tr.non-ouvert td:first-child { box-shadow: inset 2px 0 0 var(--meleze); }
+td .remarque, table.liste td:last-child { color: var(--meleze-fonce); }
+
+/* Badges : étiquettes sobres, sans point */
+.badge { border-radius: 6px; padding: .1rem .5rem; font-size: .76rem; font-weight: 600; }
+.badge::before { display: none; }
+.badge.ok { background: var(--sapin-clair); color: var(--sapin); }
+.badge.averifier { background: var(--meleze-clair); color: var(--meleze-fonce); }
+.badge.facture, .badge.offre, .badge.autre { background: var(--brume-clair); color: #3d4b4e; }
+
+/* Cartes, encadrés */
+.carte { border-color: var(--brume); box-shadow: none; padding: 1.4rem 1.6rem; }
+.alerte { background: var(--meleze-clair); border: 1px solid #ecd7ac; border-left: 3px solid var(--meleze); }
+.alerte strong { color: var(--meleze-fonce); }
+.verifie { background: var(--sapin-clair); border: 1px solid #c9dcd4; border-left: 3px solid var(--sapin); }
+.verifie strong { color: var(--sapin); }
+.message { background: var(--sapin-clair); border-color: #c9dcd4; border-left: 3px solid var(--sapin); color: #24433a; }
+.vide { border-color: var(--bord-fort); }
+dd { font-weight: 500; color: var(--ardoise); }
+
+/* Boutons */
+button, a.bouton { border-radius: var(--rayon-petit); box-shadow: none; font-weight: 600; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--meleze); outline-offset: 2px; }
+button.secondaire, a.bouton.secondaire { color: var(--ardoise); }
+input[type=text], input[type=number], input[type=file], input[type=password], select, textarea { border-color: var(--bord-fort); border-radius: var(--rayon-petit); }
+
+/* Connexion : la crête au pied de l'écran */
+body.ecran-acces { background: var(--ardoise) url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%201200%2024%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2023%20L120%2021%20L210%2018%20L290%2019%20L360%2015%20L420%2016%20L470%2011%20L500%2013%20L520%206%20L536%2010%20L550%203%20L566%209%20L580%205%20L594%2010%20L610%202%20L626%209%20L640%206%20L656%2012%20L672%208%20L700%2014%20L760%2013%20L820%2017%20L900%2016%20L980%2019%20L1080%2020%20L1200%2022%20L1200%2024%20L0%2024%20Z%27%20fill=%27%2326353b%27/%3E%3Cpath%20d=%27M0%2023%20L120%2021%20L210%2018%20L290%2019%20L360%2015%20L420%2016%20L470%2011%20L500%2013%20L520%206%20L536%2010%20L550%203%20L566%209%20L580%205%20L594%2010%20L610%202%20L626%209%20L640%206%20L656%2012%20L672%208%20L700%2014%20L760%2013%20L820%2017%20L900%2016%20L980%2019%20L1080%2020%20L1200%2022%27%20fill=%27none%27%20stroke=%27%23c9953a%27%20stroke-width=%271.5%27%20vector-effect=%27non-scaling-stroke%27%20stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat bottom / 100% 22vh; }
+main.acces { width: auto; margin: 0; }
+.acces-carte { border-radius: var(--rayon); box-shadow: 0 30px 70px -30px rgba(0,0,0,.6); }
+.acces-sous-titre { text-transform: none; letter-spacing: 0; font-size: .82rem; }
+
+/* Divers */
+.archi-titre, .schema-bd .sbd-groupe { text-transform: none; letter-spacing: 0; font-size: .82rem; }
+.flux li { box-shadow: none; }
+.flux li span { background: var(--meleze); color: #fff; }
+.driver-popover-title { font-family: var(--police-titre); color: var(--ardoise); }
+.driver-popover-next-btn { background: var(--sapin) !important; border-color: var(--sapin) !important; }
+
+@media (max-width: 900px) {
+  .cote { top: 0; height: auto; }
+  .entete-barre { height: auto; padding-bottom: .2rem; }
+  .compte { flex-wrap: wrap; border-left: 0; padding-left: 0; }
+  .tuile { border-left: 0; border-top: 1px solid var(--brume); margin: -1px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
