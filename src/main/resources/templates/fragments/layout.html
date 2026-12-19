@@ -45,7 +45,8 @@
   </nav>
 
   <div class="compte" sec:authorize="isAuthenticated()">
-    <button type="button" id="demo-lancer" class="demo-lancer" title="Visite guidée du site">Démo</button>
+    <button type="button" id="demo-lancer" class="demo-lancer" data-demo="site" title="Visite guidée du site">Démo</button>
+    <button type="button" class="demo-lancer" data-demo="facture" title="Visite commentée : le trajet d'une facture">Démo facture</button>
     <span class="avatar" aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">R</span>
     <span class="compte-nom" sec:authentication="name">compte</span>
     <form method="post" th:action="@{/deconnexion}"><button type="submit" title="Se déconnecter">Déconnexion</button></form>
