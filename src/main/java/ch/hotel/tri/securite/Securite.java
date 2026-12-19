@@ -80,7 +80,7 @@ public class Securite {
         String csp = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
                 + "frame-src " + origineGrafana + "; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'";
         http.authorizeHttpRequests(a -> a
-                        .requestMatchers("/css/**", "/js/**", "/favicon.svg", "/connexion", "/installation", "/error",
+                        .requestMatchers("/css/**", "/js/**", "/vendor/**", "/favicon.svg", "/connexion", "/installation", "/error",
                                 "/actuator/health", "/actuator/prometheus").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(f -> f.loginPage("/connexion").defaultSuccessUrl("/", true).failureUrl("/connexion?erreur").permitAll())
