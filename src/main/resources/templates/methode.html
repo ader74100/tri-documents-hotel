@@ -103,6 +103,16 @@
     </section>
 
     <section class="carte">
+      <h2>Phase 8 : surveiller et alerter (19.12)</h2>
+      <ul>
+        <li><strong>Prompt</strong> : « ajouter dans la partie gauche une partie alerting avec Prometheus et créer les alertes qui vont bien ».</li>
+        <li><strong>Choix</strong> : des alertes techniques (service en panne, mémoire, MySQL) et des alertes métier (documents à vérifier, erreurs de traitement, offres qui expirent), avec trois gravités et un délai avant déclenchement pour éviter les fausses alertes.</li>
+        <li><strong>Vérifier avant d'installer</strong> : règles validées par <em>promtool</em>, page testée sur une copie, puis capture montrée.</li>
+        <li><strong>Relecture critique</strong> : après l'installation, un défaut a été repéré (la première erreur après un redémarrage n'aurait pas déclenché l'alerte) et corrigé tout de suite.</li>
+      </ul>
+    </section>
+
+    <section class="carte">
       <h2>Modèles de prompts réutilisables</h2>
       <ul>
         <li><strong>Démarrer</strong> : « Voici le cahier des charges et des exemples. Avance module par module, pose-moi tes questions et attends ma validation avant le module suivant. »</li>

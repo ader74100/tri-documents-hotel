@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,6 +23,28 @@ import org.springframework.stereotype.Component;
 public class Suivi {
 
     public static final int GARDES = 100;
+
+    /** Compteur Prometheus bf_traitements_total{etape, resultat=ok|erreur} : base des alertes sur les erreurs. */
+    private final MeterRegistry registre;
+
+    /** Étapes suivies (les mêmes libellés que dans BoiteDeReception, LectureFactures et LectureOffres). */
+    public static final List<String> ETAPES = List.of("tri par Claude", "lecture de la facture (QR + Claude)",
+            "lecture de l'offre (Claude)");
+
+    public Suivi(MeterRegistry registre) {
+        this.registre = registre;
+        // compteurs créés à 0 dès le démarrage : sinon la première erreur ferait apparaître la série
+        // directement à 1, et increase() dans la règle d'alerte ne verrait aucune hausse
+        for (String etape : ETAPES) {
+            compteur(etape, false);
+            compteur(etape, true);
+        }
+    }
+
+    private Counter compteur(String etape, boolean erreur) {
+        return Counter.builder("bf_traitements").description("Traitements de PDF terminés, par étape et résultat")
+                .tag("etape", etape).tag("resultat", erreur ? "erreur" : "ok").register(registre);
+    }
 
     public record EnCours(String fichier, String etape, LocalDateTime depuis) {
         public long secondes() {
@@ -63,6 +87,7 @@ public class Suivi {
 
     private synchronized void terminer(EnCours e, String resultat, boolean erreur) {
         termines.addFirst(new Termine(e.fichier(), e.etape(), e.depuis(), LocalDateTime.now(), resultat, erreur));
+        compteur(e.etape(), erreur).increment();
         while (termines.size() > GARDES) {
             termines.removeLast();
         }

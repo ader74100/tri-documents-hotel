@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alertes Prometheus')}"></head>
+<body>
+<div class="page">
+  <nav th:replace="~{fragments/layout :: menu(${page})}"></nav>
+  <main>
+    <h1>Alertes Prometheus</h1>
+    <p class="note">Prometheus évalue ces règles toutes les 15 secondes sur les mesures du site, de la base, de n8n, de Grafana,
+      des pods Kubernetes et du traitement des documents. Une règle passe <strong>en attente</strong> dès que sa condition est vraie,
+      puis <strong>déclenchée</strong> si elle le reste pendant la durée indiquée. Les règles sont dans <code>k8s/supervision/alertes.yml</code>.</p>
+
+    <p class="erreur" th:if="${bilan.erreur}" th:text="${bilan.erreur} + ' : les alertes ne peuvent pas être affichées.'"></p>
+
+    <section class="tuiles" th:unless="${bilan.erreur}">
+      <div class="tuile alerte-declenchee">
+        <span class="tuile-chiffre" th:text="${bilan.declenchees}">0</span>
+        <span class="tuile-libelle">Déclenchées</span>
+      </div>
+      <div class="tuile alerte-attente">
+        <span class="tuile-chiffre" th:text="${bilan.enAttente}">0</span>
+        <span class="tuile-libelle">En attente</span>
+      </div>
+      <div class="tuile alerte-ok">
+        <span class="tuile-chiffre" th:text="${bilan.ok}">0</span>
+        <span class="tuile-libelle">Règles au vert</span>
+      </div>
+    </section>
+
+    <section class="carte" th:unless="${bilan.erreur}">
+      <h2>En cours</h2>
+      <p class="vide" th:if="${#lists.isEmpty(bilan.actives)}">Aucune alerte en cours : tout est au vert.</p>
+      <table class="liste" th:unless="${#lists.isEmpty(bilan.actives)}">
+        <thead><tr><th>Gravité</th><th>État</th><th>Alerte</th><th>Depuis</th><th class="num">Valeur</th></tr></thead>
+        <tbody>
+          <tr th:each="a : ${bilan.actives}">
+            <td><span class="badge" th:classappend="'sev-' + ${a.severite}" th:text="${a.severite}">critique</span></td>
+            <td><span class="badge" th:classappend="${a.etat == 'firing'} ? 'etat-declenchee' : 'etat-attente'" th:text="${a.etatLibelle()}"></span></td>
+            <td><strong th:text="${a.resume}"></strong><br><small class="doux" th:text="${a.description}"></small></td>
+            <td class="horodatage" th:text="${@formats.horodatage(a.depuis)}"></td>
+            <td class="num" th:text="${a.valeur}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="carte" th:each="g : ${bilan.parGroupe()}" th:unless="${bilan.erreur}">
+      <h2 th:text="${g.key}">Groupe</h2>
+      <table class="liste">
+        <thead><tr><th>Règle</th><th>Gravité</th><th>Déclenche après</th><th>État</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${g.value}">
+            <td>
+              <strong th:text="${r.nom}"></strong><br>
+              <small class="doux" th:text="${r.description}"></small>
+              <details class="expression"><summary>Condition</summary><code th:text="${r.expression}"></code></details>
+              <small class="erreur" th:if="${r.erreur}" th:text="'Erreur : ' + ${r.erreur}"></small>
+            </td>
+            <td><span class="badge" th:classappend="'sev-' + ${r.severite}" th:text="${r.severite}"></span></td>
+            <td th:text="${r.pendantSecondes == 0} ? 'aussitôt' : (${r.pendantSecondes >= 3600} ? ${r.pendantSecondes / 3600} + ' h' : ${r.pendantSecondes / 60} + ' min')"></td>
+            <td><span class="badge" th:classappend="${r.etat == 'firing'} ? 'etat-declenchee' : (${r.etat == 'pending'} ? 'etat-attente' : 'ok')" th:text="${r.etatLibelle()}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</body>
+</html>
