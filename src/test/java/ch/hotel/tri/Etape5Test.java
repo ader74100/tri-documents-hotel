@@ -87,7 +87,9 @@ class Etape5Test {
         assertThat(evenements(id)).containsExactly("reçu", "trié", "lu");
         mvc.perform(get("/")).andExpect(content().string(containsString("2&#39;954.35")))
                 .andExpect(content().string(containsString("CHF de factures à vérifier")));
-        mvc.perform(get("/documents/" + id)).andExpect(content().string(containsString("Marquer comme vérifié")));
+        mvc.perform(get("/documents/" + id)).andExpect(content().string(containsString("Marquer comme vérifié")))
+                .andExpect(content().string(containsString("Agent « À vérifier »")))
+                .andExpect(content().string(containsString("Préparer un e-mail au fournisseur")));
 
         mvc.perform(post("/documents/" + id + "/verifier").param("commentaire", "payé selon le QR"))
                 .andExpect(redirectedUrl("/documents/" + id))
