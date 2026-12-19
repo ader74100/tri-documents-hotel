@@ -47,7 +47,7 @@
         <li><strong>Une faisabilité démontrée</strong>, pas seulement décrite : un prototype qui tourne, testé sur de vrais documents, avec des résultats mesurés.</li>
         <li><strong>Des choix sobres et justifiés</strong> : pas d'IA là où un algorithme suffit (QR-facture), mémoire simple plutôt que RAG, un seul fournisseur d'IA.</li>
         <li><strong>L'humain reste dans la boucle</strong> : seuil de confiance, statut « à vérifier », raison de chaque alerte, validation manuelle, historique conservé.</li>
-        <li><strong>Une exploitation surveillée</strong> : 18 alertes Prometheus, techniques et métier, visibles dans le site. Utile pour parler de suivi en production et d'amélioration continue (épreuve 3).</li>
+        <li><strong>Une exploitation surveillée</strong> : 19 alertes Prometheus, techniques et métier, visibles dans le site, et une sauvegarde automatique chaque soir, elle-même surveillée. Utile pour parler de suivi en production et d'amélioration continue (épreuve 3).</li>
         <li><strong>Des agents encadrés</strong> : outils en lecture seule, nombre d'étapes limité, proposition validée par l'utilisateur, e-mail envoyé seulement sur clic. Bon exemple pour parler de gouvernance de l'IA agentique.</li>
         <li><strong>Sécurité et traçabilité</strong> : connexion, secrets hors du code, journal de chaque action, sauvegardes. Utile pour les questions sur la gouvernance.</li>
         <li><strong>Une démarche itérative documentée</strong> (page Méthodologie) : bonne matière pour l'épreuve 3 et pour montrer votre réflexion.</li>
@@ -74,7 +74,7 @@
         <li><strong>Faire une matrice de priorisation (B3)</strong> : 3 à 5 cas d'usage (tri des factures, réponses aux e-mails clients, planning…), notés sur la valeur, la faisabilité, le risque et l'effort.</li>
         <li><strong>Chiffrer le business case (C5)</strong> : nombre de documents par mois, minutes gagnées par document, coût horaire, coût Claude par document (déjà mesurable dans l'app), coût de mise en place, délai de retour sur investissement, scénarios prudent et optimiste.</li>
         <li><strong>Mesurer la qualité</strong> sur 50 à 100 documents : taux de bon tri, exactitude par champ, part « à vérifier », faux positifs. Les Dashboards peuvent le montrer en direct.</li>
-        <li><strong>Traiter risques et conformité</strong> : nLPD, conservation des données, anonymisation, dépendance à un fournisseur, coûts variables, erreurs de l'IA et comment elles sont rattrapées.</li>
+        <li><strong>Traiter risques et conformité</strong> : copie des sauvegardes hors du PC (elles sont sur le même disque que la base), nLPD, conservation des données, anonymisation, dépendance à un fournisseur, coûts variables, erreurs de l'IA et comment elles sont rattrapées.</li>
         <li><strong>Préparer la décision (C6)</strong> : 2 ou 3 options (ne rien faire, outil du marché, cette solution), recommandation, plan pilote, critères de succès.</li>
         <li><strong>Préparer l'épreuve 3</strong> (incidents critiques, domaines E et F) : conduite du changement, formation des utilisateurs, suivi en production, amélioration continue. Le projet donne de bons exemples, comme la panne 403 ou l'erreur « Rechnung ».</li>
         <li><strong>Mesurer l'apport des agents</strong> : part des propositions acceptées, temps gagné sur un document « à vérifier », coût par proposition (jetons enregistrés en base).</li>

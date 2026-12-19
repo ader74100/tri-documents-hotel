@@ -143,3 +143,10 @@ groups:
         annotations:
           resume: "La configuration de Prometheus n'a pas pu être rechargée"
           description: "Prometheus garde l'ancienne configuration : vérifiez k8s/supervision/prometheus.yml et alertes.yml."
+      - alert: SauvegardeManquee
+        expr: time() - bf_sauvegarde_derniere_secondes > 26 * 3600
+        for: 10m
+        labels: {severite: critique}
+        annotations:
+          resume: "Aucune sauvegarde depuis plus de 26 heures"
+          description: "La sauvegarde automatique de 20h n'a pas réussi (ou n'a pas tourné) : voir Administration > Sauvegardes."
