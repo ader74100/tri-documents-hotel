@@ -63,8 +63,14 @@ public class Sauvegardes {
     public synchronized Sauvegarde sauvegarderBase() throws IOException {
         Files.createDirectories(dossier);
         Path f = dossier.resolve("base-" + LocalDateTime.now().format(HORODATAGE) + ".sql");
-        try (Writer w = Files.newBufferedWriter(f, StandardCharsets.UTF_8)) {
-            ecrireBase(w);
+        Path tmp = temporaire(f);
+        try {
+            try (Writer w = Files.newBufferedWriter(tmp, StandardCharsets.UTF_8)) {
+                ecrireBase(w);
+            }
+            Files.move(tmp, f, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(tmp);
         }
         return decrire(f);
     }
@@ -79,6 +85,23 @@ public class Sauvegardes {
         Files.createDirectories(dossier);
         String horodatage = LocalDateTime.now().format(HORODATAGE);
         Path f = dossier.resolve((automatique ? "auto-" : "") + "site-" + horodatage + ".zip");
+        // écrite sous un nom provisoire, renommée seulement une fois complète : une sauvegarde interrompue
+        // ne compte jamais comme réussie (ni pour l'alerte, ni pour le rattrapage)
+        Path tmp = temporaire(f);
+        try {
+            ecrireSite(tmp, horodatage);
+            Files.move(tmp, f, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+        return decrire(f);
+    }
+
+    private static Path temporaire(Path f) {
+        return f.resolveSibling(f.getFileName() + ".tmp");
+    }
+
+    private void ecrireSite(Path f, String horodatage) throws IOException {
         try (OutputStream out = Files.newOutputStream(f); ZipOutputStream zip = new ZipOutputStream(out)) {
             zip.putNextEntry(new ZipEntry("base-" + horodatage + ".sql"));
             Writer w = new java.io.OutputStreamWriter(zip, StandardCharsets.UTF_8);
@@ -103,7 +126,6 @@ public class Sauvegardes {
                     """.formatted(horodatage)).getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
         }
-        return decrire(f);
     }
 
     /** Sauvegardes existantes, de la plus récente à la plus ancienne. */
