@@ -21,12 +21,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdministrationController {
 
     private final Sauvegardes sauvegardes;
+    private final ch.hotel.tri.sauvegarde.SauvegardeAutomatique automatique;
     private final String modele;
     private final String courriel;
 
-    public AdministrationController(Sauvegardes sauvegardes, @Value("${tri.claude.modele}") String modele,
+    public AdministrationController(Sauvegardes sauvegardes, ch.hotel.tri.sauvegarde.SauvegardeAutomatique automatique, @Value("${tri.claude.modele}") String modele,
                                     @Value("${tri.courriel.adresse}") String courriel) {
         this.sauvegardes = sauvegardes;
+        this.automatique = automatique;
         this.modele = modele;
         this.courriel = courriel;
     }
@@ -43,6 +45,7 @@ public class AdministrationController {
     public String sauvegardes(Model m) throws IOException {
         m.addAttribute("page", "sauvegardes");
         m.addAttribute("sauvegardes", sauvegardes.liste());
+        m.addAttribute("auto", automatique);
         return "sauvegardes";
     }
 

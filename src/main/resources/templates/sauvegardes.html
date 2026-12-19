@@ -21,7 +21,18 @@
         <form method="post" th:action="@{/sauvegardes/site}"><button type="submit">Sauvegarder le site</button></form>
       </section>
     </div>
-    <p class="note">Les sauvegardes sont gardées sur le PC dans le dossier <code>sauvegardes</code> du projet, et aucune n'est effacée.
+    <section class="carte">
+      <h2>Sauvegarde automatique</h2>
+      <p th:if="${auto.active()}">Chaque soir à <strong>20h</strong>, le site complet (base + documents) est sauvegardé tout seul.
+        Prochaine : <strong th:text="${@formats.horodatage(auto.prochaine())}"></strong>.
+        Si le PC est éteint à 20h, la sauvegarde est faite à son prochain démarrage.</p>
+      <p th:unless="${auto.active()}">La sauvegarde automatique est désactivée.</p>
+      <p>Après chaque sauvegarde automatique, les sauvegardes de plus de <strong th:text="${auto.jours()} + ' jours'">3 jours</strong> sont effacées,
+        <span th:text="${auto.manuelles()} ? 'y compris celles faites avec les boutons ci-dessus.' : 'sauf celles faites avec les boutons ci-dessus.'"></span>
+        Une alerte « SauvegardeManquee » se déclenche si aucune sauvegarde n'a réussi depuis 26 heures.</p>
+      <p class="note" th:text="'Dernier résultat : ' + ${auto.dernierResultat()}"></p>
+    </section>
+    <p class="note">Les sauvegardes sont gardées sur le PC dans le dossier <code>sauvegardes</code> du projet.
       Les mots de passe et la clé Claude (fichier <code>.env</code>) n'y sont jamais inclus : gardez une copie de <code>.env</code> à part.</p>
 
     <h2>Sauvegardes existantes</h2>
