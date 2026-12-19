@@ -25,7 +25,7 @@ public final class VerrouAdministration extends OncePerRequestFilter {
     public static final String PAGE = "/administration/deverrouiller";
 
     /** Débuts de chemin des pages de la barre de gauche. */
-    static final List<String> PROTEGES = List.of("/dashboards", "/automatisation", "/suivi", "/technique",
+    static final List<String> PROTEGES = List.of("/dashboards", "/alertes", "/automatisation", "/suivi", "/technique",
             "/base-de-donnees", "/sauvegardes", "/regles", "/parametres", "/guide", "/methode", "/brevet");
 
     private final boolean actif;

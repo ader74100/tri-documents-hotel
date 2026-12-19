@@ -1,0 +1,145 @@
+# Règles d'alerte de Prometheus (BF IA Les Creas). Affichées dans le site : Supervision > Alertes.
+# Chaque alerte a :
+#   severite : critique (le service ne marche plus), attention (à regarder vite), info (à savoir)
+#   resume / description : en français, affichés tels quels dans le site
+# « for » : durée pendant laquelle la condition doit rester vraie avant de déclencher (évite les fausses alertes).
+groups:
+  - name: Disponibilité
+    rules:
+      - alert: ServiceIndisponible
+        expr: probe_success == 0
+        for: 2m
+        labels: {severite: critique}
+        annotations:
+          resume: "{{ $labels.service }} ne répond plus"
+          description: "La sonde de Prometheus n'arrive plus à joindre ce service (site, n8n, Grafana, MySQL ou mail) depuis 2 minutes."
+      - alert: MesuresNonCollectees
+        expr: up == 0
+        for: 5m
+        labels: {severite: attention}
+        annotations:
+          resume: "Prometheus ne lit plus les mesures de {{ $labels.job }}"
+          description: "Une source de mesures ne répond plus à Prometheus depuis 5 minutes : ses graphiques et ses alertes sont aveugles."
+      - alert: ServiceLent
+        expr: probe_duration_seconds{job="disponibilite-http"} > 3
+        for: 10m
+        labels: {severite: attention}
+        annotations:
+          resume: "{{ $labels.service }} répond lentement"
+          description: "La page de santé du service met plus de 3 secondes à répondre depuis 10 minutes."
+
+  - name: Application
+    rules:
+      - alert: ErreursServeur
+        expr: sum(rate(http_server_requests_seconds_count{job="application", status=~"5.."}[5m])) * 300 > 5
+        for: 5m
+        labels: {severite: attention}
+        annotations:
+          resume: "Le site renvoie des erreurs"
+          description: "Plus de 5 erreurs serveur (5xx) en 5 minutes sur le site."
+      - alert: MemoireJavaPresquePleine
+        expr: sum(jvm_memory_used_bytes{job="application", area="heap"}) / sum(jvm_memory_max_bytes{job="application", area="heap"}) > 0.9
+        for: 10m
+        labels: {severite: attention}
+        annotations:
+          resume: "Mémoire de l'application presque pleine"
+          description: "La mémoire Java de l'application est utilisée à plus de 90 % depuis 10 minutes."
+      - alert: BaseInaccessibleDepuisApp
+        expr: hikaricp_connections_pending{job="application"} > 0
+        for: 5m
+        labels: {severite: critique}
+        annotations:
+          resume: "L'application attend la base de données"
+          description: "Des requêtes attendent une connexion MySQL depuis 5 minutes."
+
+  - name: Base de données
+    rules:
+      - alert: MySQLArrete
+        expr: mysql_up == 0
+        for: 2m
+        labels: {severite: critique}
+        annotations:
+          resume: "MySQL ne répond plus"
+          description: "L'exporteur n'arrive plus à interroger MySQL depuis 2 minutes."
+      - alert: MySQLConnexionsSaturees
+        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.8
+        for: 5m
+        labels: {severite: attention}
+        annotations:
+          resume: "Trop de connexions à MySQL"
+          description: "Plus de 80 % des connexions MySQL autorisées sont utilisées."
+      - alert: MySQLRedemarre
+        expr: mysql_global_status_uptime < 600
+        labels: {severite: info}
+        annotations:
+          resume: "MySQL vient de redémarrer"
+          description: "MySQL tourne depuis moins de 10 minutes."
+
+  - name: Pods Kubernetes
+    rules:
+      - alert: PodMemoireLimite
+        expr: max by (name) (container_memory_working_set_bytes{name!=""}) / max by (name) (container_spec_memory_limit_bytes{name!=""} > 0) > 0.9
+        for: 10m
+        labels: {severite: attention}
+        annotations:
+          resume: "{{ $labels.name }} approche de sa limite de mémoire"
+          description: "Le pod utilise plus de 90 % de sa limite de mémoire : Kubernetes risque de le redémarrer."
+      - alert: PodCpuEleve
+        expr: sum by (name) (rate(container_cpu_usage_seconds_total{name!=""}[5m])) > 1.5
+        for: 15m
+        labels: {severite: info}
+        annotations:
+          resume: "{{ $labels.name }} utilise beaucoup de processeur"
+          description: "Le pod utilise plus de 1,5 cœur de processeur depuis 15 minutes."
+
+  - name: Traitement des documents
+    rules:
+      - alert: ErreursDeTraitement
+        expr: sum by (etape) (increase(bf_traitements_total{resultat="erreur"}[1h])) > 0
+        labels: {severite: attention}
+        annotations:
+          resume: "Erreur pendant « {{ $labels.etape }} »"
+          description: "Au moins un PDF a échoué pendant son traitement (tri ou lecture) dans la dernière heure. Détail : Automatisation > Suivi en direct."
+      - alert: BeaucoupDeDocumentsAVerifier
+        expr: bf_documents_a_verifier > 20
+        for: 1h
+        labels: {severite: attention}
+        annotations:
+          resume: "{{ $value }} documents à vérifier"
+          description: "Plus de 20 documents attendent une vérification depuis plus d'une heure."
+      - alert: DocumentsATrierALaMain
+        expr: bf_documents_a_trier_main > 0
+        for: 1h
+        labels: {severite: info}
+        annotations:
+          resume: "{{ $value }} document(s) à trier à la main"
+          description: "Claude n'a pas su classer ces documents : ils attendent un tri manuel."
+      - alert: PdfEnAttenteDepuisLongtemps
+        expr: bf_pdf_en_attente > 0
+        for: 24h
+        labels: {severite: info}
+        annotations:
+          resume: "{{ $value }} PDF en attente depuis plus d'un jour"
+          description: "Des PDF sont arrivés mais n'ont pas été triés depuis 24 heures (Boîte de réception ou n8n)."
+      - alert: OffresBientotExpirees
+        expr: bf_offres_expirant_7j > 0
+        labels: {severite: info}
+        annotations:
+          resume: "{{ $value }} offre(s) expirent dans les 7 jours"
+          description: "Des offres encore valables arrivent à échéance cette semaine."
+      - alert: MontantAVerifierEleve
+        expr: bf_montant_a_verifier_chf > 10000
+        for: 1h
+        labels: {severite: attention}
+        annotations:
+          resume: "{{ $value | printf \"%.2f\" }} CHF de factures à vérifier"
+          description: "Le total TTC des factures à vérifier dépasse 10 000 CHF."
+
+  - name: Supervision
+    rules:
+      - alert: ConfigurationPrometheusInvalide
+        expr: prometheus_config_last_reload_successful == 0
+        labels: {severite: attention}
+        annotations:
+          resume: "La configuration de Prometheus n'a pas pu être rechargée"
+          description: "Prometheus garde l'ancienne configuration : vérifiez k8s/supervision/prometheus.yml et alertes.yml."
