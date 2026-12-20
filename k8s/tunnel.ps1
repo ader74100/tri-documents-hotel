@@ -22,14 +22,14 @@ while ($true) {
         "port-forward", "--address", "127.0.0.1", "-n", "bf-ia", "service/$Service", "${Local}:${Distant}"
     Start-Sleep -Seconds 5
     # Sur un PC chargé (sortie de veille, antivirus), un nouveau tunnel peut mettre plus d'une minute
-    # à répondre : tant qu'il n'a jamais répondu, on lui laisse 90 secondes avant de le relancer.
+    # à répondre : tant qu'il n'a jamais répondu, on lui laisse 3 minutes avant de le relancer.
     # Ensuite, deux échecs de suite suffisent (pod remplacé par une mise à jour).
     $debut = Get-Date
     $aRepondu = $false
     $echecs = 0
     while (-not $kubectl.HasExited) {
         if (Repond $Local) { $echecs = 0; $aRepondu = $true } else { $echecs++ }
-        $trop = if ($aRepondu) { $echecs -ge 2 } else { ((Get-Date) - $debut).TotalSeconds -ge 90 }
+        $trop = if ($aRepondu) { $echecs -ge 2 } else { ((Get-Date) - $debut).TotalSeconds -ge 180 }
         if ($trop) { Stop-Process -Id $kubectl.Id -Force -ErrorAction SilentlyContinue; break }
         Start-Sleep -Seconds 10
     }
