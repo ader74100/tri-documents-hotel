@@ -1,0 +1,3 @@
+nom;ville;canton;langue;site;courriel;chambres;restaurant;note
+Hôtel Exemple du Lac;Montreux;VD;fr;www.hotel-exemple-du-lac.ch;info@hotel-exemple-du-lac.ch;42;oui;fiche fictive pour tester l'import
+Hotel Beispiel Alpen;Zermatt;VS;de;hotel-beispiel-alpen.ch;;28;oui;fiche fictive

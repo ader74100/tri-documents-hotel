@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion · Prospection</title>
+  <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body class="connexion">
+<main class="carte etroite">
+  <h1>Prospection des hôtels</h1>
+  <p class="alerte" th:if="${param.erreur}">Identifiant ou mot de passe incorrect.</p>
+  <p class="message" th:if="${param.deconnecte}">Vous êtes déconnecté.</p>
+  <form method="post" th:action="@{/connexion}">
+    <label>Identifiant <input name="username" autocomplete="username" required autofocus></label>
+    <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Se connecter</button>
+  </form>
+</main>
+</body>
+</html>
