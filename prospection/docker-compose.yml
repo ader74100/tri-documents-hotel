@@ -1,0 +1,16 @@
+# Lancer : docker compose up -d --build   puis ouvrir http://localhost:8010
+# Pas de redémarrage automatique (comme le reste du projet) : après une veille, docker compose up -d.
+services:
+  prospection:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-8010}:8010"   # votre PC seulement
+    env_file: .env
+    environment:
+      PROSPECTION_UTILISATEUR: ${PROSPECTION_UTILISATEUR:?à définir dans .env}
+      PROSPECTION_MOT_DE_PASSE: ${PROSPECTION_MOT_DE_PASSE:?à définir dans .env}
+    volumes:
+      - prospection-donnees:/srv/donnees
+
+volumes:
+  prospection-donnees:

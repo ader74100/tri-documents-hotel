@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prospection des hôtels</title>
+  <link rel="stylesheet" th:href="@{/app.css}">
+</head>
+<body>
+<header class="entete">
+  <strong>Prospection des hôtels</strong>
+  <span class="regle">L'agent prépare, vous décidez : aucun e-mail ne part sans votre clic.</span>
+  <span sec:authentication="name">compte</span>
+  <form method="post" th:action="@{/deconnexion}"><button type="submit" class="secondaire">Déconnexion</button></form>
+</header>
+<main>
+  <p class="message" th:if="${message}" th:text="${message}"></p>
+  <p class="alerte" th:if="${erreur}" th:text="${erreur}"></p>
+  <ul class="details" th:if="${details != null and !#lists.isEmpty(details)}">
+    <li th:each="d : ${details}" th:text="${d}"></li>
+  </ul>
+
+  <nav class="compteurs" aria-label="Filtrer par statut">
+    <a th:href="@{/}" th:classappend="${filtre == null or filtre == ''} ? 'actif'">Tous</a>
+    <a th:each="c : ${compteurs}" th:href="@{/(statut=${c.key})}" th:classappend="${filtre == c.key} ? 'actif'">
+      <span th:text="${c.key}"></span> <b th:text="${c.value}"></b></a>
+  </nav>
+
+  <h2>Hôtels</h2>
+  <p class="vide" th:if="${#lists.isEmpty(prospects)}">Aucun hôtel pour l'instant. Ajoutez-en un ci-dessous ou importez un fichier CSV.</p>
+  <table class="liste" th:unless="${#lists.isEmpty(prospects)}">
+    <thead><tr><th>Hôtel</th><th>Lieu</th><th>Langue</th><th>Contact publié</th><th class="nombre">Chambres</th><th>Restaurant</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="p : ${prospects}">
+      <td><strong th:text="${p.nom}"></strong>
+        <div class="petit" th:if="${p.site}"><a th:href="${p.site}" th:text="${p.domaine}" target="_blank" rel="noopener noreferrer"></a></div>
+        <div class="petit" th:if="${p.note}" th:text="${p.note}"></div></td>
+      <td th:text="${(p.ville ?: '—') + (p.canton != null ? ' (' + p.canton + ')' : '')}"></td>
+      <td th:text="${p.langue} ?: '—'"></td>
+      <td th:text="${p.courriel} ?: '—'"></td>
+      <td class="nombre" th:text="${p.chambres} ?: '—'"></td>
+      <td th:text="${p.restaurant == null ? '—' : (p.restaurant ? 'oui' : 'non')}"></td>
+      <td>
+        <form method="post" th:action="@{/prospects/{id}/statut(id=${p.id})}" class="en-ligne">
+          <select name="statut" aria-label="Statut">
+            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}" th:selected="${s == p.statut}"></option>
+          </select>
+          <button type="submit" class="secondaire">OK</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" th:action="@{/prospects/{id}/ne-plus-contacter(id=${p.id})}">
+          <button type="submit" class="danger" title="Efface la fiche et bloque l'hôtel pour toujours">STOP</button>
+        </form>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+
+  <div class="colonnes">
+    <section class="carte">
+      <h2>Ajouter un hôtel</h2>
+      <p class="petit">Seulement des informations publiques de l'hôtel (son site). Pas de nom de personne.</p>
+      <form method="post" th:action="@{/prospects}" class="grille">
+        <label class="large">Nom de l'hôtel <input name="nom" required maxlength="255"></label>
+        <label>Ville <input name="ville" maxlength="100"></label>
+        <label>Canton <input name="canton" maxlength="2" placeholder="VS"></label>
+        <label>Langue
+          <select name="langue"><option value="">—</option><option th:each="l : ${langues}" th:value="${l}" th:text="${l}"></option></select>
+        </label>
+        <label>Chambres <input name="chambres" type="number" min="1" max="5000"></label>
+        <label class="large">Site <input name="site" maxlength="255" placeholder="www.hotel-exemple.ch"></label>
+        <label class="large">Adresse e-mail publiée <input name="courriel" type="email" maxlength="255" placeholder="info@hotel-exemple.ch"></label>
+        <label>Restaurant
+          <select name="restaurant"><option value="">—</option><option value="oui">oui</option><option value="non">non</option></select>
+        </label>
+        <label class="large">Note <textarea name="note" rows="2" maxlength="1000"></textarea></label>
+        <button type="submit">Ajouter</button>
+      </form>
+    </section>
+
+    <section class="carte">
+      <h2>Importer un fichier CSV</h2>
+      <p class="petit">UTF-8, séparateur « ; » ou « , ». Première ligne : <code>nom;ville;canton;langue;site;courriel;chambres;restaurant;note</code>
+        (seul « nom » est obligatoire). Les doublons et les hôtels bloqués sont ignorés.</p>
+      <form method="post" th:action="@{/import}" enctype="multipart/form-data">
+        <input type="file" name="fichier" accept=".csv,text/csv" required>
+        <button type="submit">Importer</button>
+      </form>
+
+      <h2>Ne plus contacter</h2>
+      <p class="petit">Hôtels qui ont refusé ou répondu STOP. Cette liste n'est jamais vidée : ils ne peuvent plus être ajoutés.</p>
+      <form method="post" th:action="@{/ne-plus-contacter}" class="en-ligne">
+        <input name="domaine" placeholder="domaine (hotel-exemple.ch)" aria-label="Domaine">
+        <input name="courriel" type="email" placeholder="ou adresse e-mail" aria-label="Adresse e-mail">
+        <button type="submit" class="secondaire">Bloquer</button>
+      </form>
+      <p class="vide" th:if="${#lists.isEmpty(bloques)}">Personne pour l'instant.</p>
+      <table class="liste" th:unless="${#lists.isEmpty(bloques)}">
+        <thead><tr><th>Domaine</th><th>Adresse</th><th>Motif</th><th>Depuis le</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${bloques}">
+          <td th:text="${b.domaine} ?: '—'"></td><td th:text="${b.courriel} ?: '—'"></td>
+          <td th:text="${b.motif}"></td><td th:text="${#temporals.format(b.le, 'dd.MM.yyyy')}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>
+</body>
+</html>
